@@ -1,0 +1,19 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "PCM Nexo",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "PCM Nexo",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "App oficial PCM Nexo",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
