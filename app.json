@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "icon": "./public/icon.png",
     "web": {
-      "output": "static",
+
       "name": "PCM Nexo",
       "shortName": "PCM Nexo",
       "description": "App oficial PCM Nexo",
