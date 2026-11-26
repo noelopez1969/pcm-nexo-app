@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "PCM Nexo",
+    "slug": "pcm-nexo",
+    "version": "1.0.0",
+    "icon": "./jumbo 512.png",
+    "web": {
+      "name": "PCM Nexo",
+      "shortName": "PCM Nexo",
+      "description": "App de prueba PCM Nexo",
+      "backgroundColor": "#ffffff",
+      "themeColor": "#ffffff",
+      "display": "standalone",
+      "startUrl": "/",
+      "favicon": "./jumbo 512.png"
+    }
+  }
+}
