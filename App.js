@@ -1,3 +1,20 @@
+/**
+ * ============================================================================
+ * PCM NEXO INDUSTRIAL - PLATAFORMA INTEGRAL DE TALLER & COMUNIDAD DE PLANTA
+ * VERSIÓN OFICIAL DEL SISTEMA: v33.0 - Edición Oficial Invitación Nuevo León & Gala Animada
+ * 
+ * NOVEDADES VERSIÓN 30.0:
+ * 1. Pizarrón Digital PCM como PÁGINA 2 OFICIAL tras el Inicio de Sesión.
+ * 2. Cintillo completo de usuario visible desde el primer segundo con acceso a Permisos.
+ * 3. Animación Navideña interactiva 100% personalizable (Fecha, Sede, Horario, Rifa).
+ * 4. Generación automática de Boleto Digital de Rifa al confirmar asistencia.
+ * 5. Navegación fluida y estructurada: Pág. 1 (Login) -> Pág. 2 (Pizarrón & Navidad) 
+ *    -> Pág. 3 (Sedes PCM) -> Pág. 4 (Menú de Operaciones con roles invisibles).
+ * 6. Blindaje de estilos para garantizar 0% de pantallas rojas en cualquier teléfono.
+ * ============================================================================
+ */
+const VERSION_APP = 'v33.0 - Edición Oficial Invitación Nuevo León & Gala Animada';
+
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   StyleSheet,
@@ -11,9 +28,11 @@ import {
   Platform,
   StatusBar,
   SafeAreaView,
+  Dimensions,
   Image,
   Animated,
   Easing,
+  Linking,
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -57,6 +76,22 @@ const USUARIOS_ROLES = [
     puedeCerrar: false,
     planta: 'Guadalupe / Monterrey',
     nip: '1024',
+  },
+  {
+    id: 'OPERADOR',
+    nomina: '1030',
+    nombre: 'Miguel Ángel Torres',
+    rol: 'OPERADOR',
+    rolLabel: 'Operador de Planta MP-1',
+    rolCorto: 'Operador MP-1',
+    icono: 'person-outline',
+    color: '#00A8E8',
+    puedeCrearSolicitud: true,
+    puedeSeguridad: false,
+    puedeEjecutar: false,
+    puedeCerrar: false,
+    planta: 'Guadalupe / Monterrey',
+    nip: '1030',
   },
   {
     id: 'SEGURISTA',
@@ -1199,7 +1234,7 @@ function SplashScreenAnimado({ onFinalizar, idiomaActual, onCambiarIdioma }) {
       {/* BOTÓN DISCRETO OMITIR (ESQUINA SUPERIOR DERECHA) */}
       <View style={stylesSplash.filaTopOmitir}>
         <View style={stylesSplash.badgeVersion}>
-          <Text style={stylesSplash.badgeVersionTexto}>PCM NEXO • 2026</Text>
+          <Text style={stylesSplash.badgeVersionTexto}>PCM NEXO • v33.0 Oficial</Text>
         </View>
         <TouchableOpacity
           style={stylesSplash.btnOmitir}
@@ -1653,9 +1688,187 @@ const stylesSplash = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 16,
   },
+  // --- ESTILOS: MODO AUDITORÍA JEFATURA ---
+  bannerModoAuditoriaJefatura: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderLeftWidth: 4,
+    borderLeftColor: '#F59E0B',
+    padding: 10,
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 4,
+    borderRadius: 8,
+  },
+  bannerModoAuditoriaTitulo: {
+    color: '#F59E0B',
+    fontWeight: 'bold',
+    fontSize: 12,
+    letterSpacing: 0.5,
+  },
+  bannerModoAuditoriaSub: {
+    color: '#94A3B8',
+    fontSize: 11,
+    marginTop: 2,
+    lineHeight: 15,
+  },
+  // --- ESTILOS: PIZARRÓN MURAL PCM ---
+  cardAnuncioMural: {
+    backgroundColor: '#1C2541',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#3A506B',
+    padding: 16,
+    marginBottom: 14,
+  },
+  cardAnuncioHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  badgeAnuncioCat: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  badgeAnuncioCatTexto: {
+    fontWeight: 'bold',
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+  anuncioFechaTexto: {
+    color: '#8D99AE',
+    fontSize: 11,
+  },
+  anuncioTituloTexto: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginBottom: 6,
+  },
+  anuncioAutorTexto: {
+    color: '#00A8E8',
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  anuncioDescTexto: {
+    color: '#E2E8F0',
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  anuncioPrecioTag: {
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderWidth: 1,
+    borderColor: '#10B981',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    marginBottom: 12,
+  },
+  anuncioPrecioTexto: {
+    color: '#10B981',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  btnContactoMural: {
+    backgroundColor: '#00A8E8',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  btnContactoMuralTexto: {
+    color: '#071224',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  // --- ESTILOS: REINGRESO MASIVO Y COMPROBANTE ---
+  tablaPreviaPartidas: {
+    borderWidth: 1,
+    borderColor: '#334155',
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginTop: 10,
+    marginBottom: 14,
+  },
+  filaTablaPreviaHeader: {
+    flexDirection: 'row',
+    backgroundColor: '#0B132B',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#334155',
+  },
+  colTablaPreviaHeader: {
+    color: '#38BDF8',
+    fontWeight: 'bold',
+    fontSize: 11,
+  },
+  filaTablaPreviaItem: {
+    flexDirection: 'row',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E293B',
+    alignItems: 'center',
+  },
+  colTablaPreviaTexto: {
+    color: '#E2E8F0',
+    fontSize: 11,
+  },
+  comprobanteBoxOficial: {
+    backgroundColor: '#0B132B',
+    borderWidth: 2,
+    borderColor: '#00A8E8',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+  },
+  comprobanteTituloOficial: {
+    color: '#00A8E8',
+    fontSize: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    letterSpacing: 1,
+  },
+  comprobanteSubOficial: {
+    color: '#8D99AE',
+    fontSize: 10,
+    textAlign: 'center',
+    marginBottom: 14,
+    fontWeight: '600',
+  },
+  comprobanteDatoFila: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E293B',
+  },
+  comprobanteLabel: {
+    color: '#64748B',
+    fontSize: 11,
+  },
+  comprobanteValor: {
+    color: '#F8FAFC',
+    fontSize: 11,
+    fontWeight: '600',
+  },
 });
 
 
+
+const URL_APPS_SCRIPT_UAT = 'https://script.google.com/macros/s/AKfycbxo5IKnLDbyx02C6a4ShVPP6Mo2WszvNAkCa9JAReolvTxXF6E_ofPauEo8Bzo5YH_Q/exec';
 
 export default function App() {
   const [historialVistas, setHistorialVistas] = useState(['LOGIN']);
@@ -1678,6 +1891,8 @@ export default function App() {
             'SEGURIDAD_EHS',
             'AUDITORIA_SEGURIDAD',
             'PARO_MAQUINA',
+            'FORMULARIO_EVALUACION',
+            'DASHBOARD_EVALUACIONES',
             'BITACORA_GENERAL_MENU',
             'BITACORA_PRODUCCION_MENU',
             'BITACORA_PRODUCCION_DETALLE',
@@ -1704,7 +1919,7 @@ export default function App() {
   // 'LOGIN' | 'MENU' | 'TALLER_MANTENIMIENTO' | 'ALMACEN_PLANTAS' | 'ALMACEN_OPERATIVO' | 
   // 'ALMACEN_EN_DISENO' | 'ALMACEN_ALTERNO' | 'HERRAMIENTAS' | 'PARO_MAQUINA' | 'AUDITORIA_SEGURIDAD'
   const [mostrarSplash, setMostrarSplash] = useState(true);
-  const [vistaActual, setVistaActual] = useState('LOGIN');
+  const [vistaActual, setVistaActual] = useState('PIZARRON_MURAL');
   const [idioma, setIdioma] = useState('ES'); // 'ES' | 'EN'
   const [nominaInput, setNominaInput] = useState('');
   const [nipInput, setNipInput] = useState('');
@@ -1743,6 +1958,626 @@ export default function App() {
   const [maquinaActiva, setMaquinaActiva] = useState('PM1'); // 'PM1' | 'PM2' | 'PM3'
   const [subpestanaBitacora, setSubpestanaBitacora] = useState('PRODUCCION_TERMINADA'); // 'PRODUCCION_TERMINADA' | 'PAROS_MAQUINA' | 'MICROPAROS'
   const [filtroEspecialidadBitacora, setFiltroEspecialidadBitacora] = useState('TODAS');
+
+  // --------------------------------------------------------------------------
+  // ESTADOS DEL MÓDULO DE EVALUACIÓN Y ACEPTACIÓN UAT (FEEDBACK DE PLANTA)
+  // --------------------------------------------------------------------------
+  const [evaluacionesUAT, setEvaluacionesUAT] = useState([
+    {
+      id: 'EVAL-2026-001',
+      evaluador: 'Carlos Mendoza',
+      nomina: '1024',
+      rol: 'Técnico Especialista',
+      fechaHora: '26/11/2026 14:30',
+      estrellasVelocidad: 5,
+      estrellasNavegacion: 5,
+      estrellasUtilidad: 5,
+      promedio: 5.0,
+      moduloEvaluado: 'Taller de Instrumentación',
+      dictamen: 'ACEPTADA_SIN_CAMBIOS',
+      fallas: '',
+      mejoras: 'Sería excelente que en la siguiente versión se pueda exportar la orden en PDF directo desde el teléfono.',
+      comentarios: 'El flujo de las 5 etapas está muy claro y el cálculo de errores As-Found y As-Left ayuda bastante en la calibración.',
+    },
+    {
+      id: 'EVAL-2026-002',
+      evaluador: 'Laura Gómez',
+      nomina: '1012',
+      rol: 'Segurista / EHS',
+      fechaHora: '26/11/2026 14:45',
+      estrellasVelocidad: 5,
+      estrellasNavegacion: 4,
+      estrellasUtilidad: 5,
+      promedio: 4.7,
+      moduloEvaluado: 'Seguridad LOTO',
+      dictamen: 'ACEPTADA_CON_OBSERVACIONES',
+      fallas: '',
+      mejoras: 'Agregar un campo opcional para número de candado maestro de planta.',
+      comentarios: 'Muy buena segregación de funciones, me parece correcto que el técnico no pueda auto-aprobarse la libranza LOTO.',
+    },
+  ]);
+
+  const [evalEstrellasVelocidad, setEvalEstrellasVelocidad] = useState(5);
+  const [evalEstrellasNavegacion, setEvalEstrellasNavegacion] = useState(5);
+  const [evalEstrellasUtilidad, setEvalEstrellasUtilidad] = useState(5);
+  const [evalModulo, setEvalModulo] = useState('Toda la Plataforma');
+  const [evalDictamen, setEvalDictamen] = useState('ACEPTADA_SIN_CAMBIOS');
+  const [evalFallas, setEvalFallas] = useState('');
+  const [evalMejoras, setEvalMejoras] = useState('');
+  const [evalComentarios, setEvalComentarios] = useState('');
+  const [filtroDictamenDashboard, setFiltroDictamenDashboard] = useState('TODAS');
+  const [cargandoMuroUAT, setCargandoMuroUAT] = useState(false);
+  const [enviandoEvaluacionUAT, setEnviandoEvaluacionUAT] = useState(false);
+
+  const cargarEvaluacionesNube = async (mostrarAlerta = false) => {
+    setCargandoMuroUAT(true);
+    try {
+      const res = await fetch(`${URL_APPS_SCRIPT_UAT}?accion=OBTENER_EVALUACIONES`);
+      const data = await res.json();
+      if (data && data.exito && Array.isArray(data.evaluaciones)) {
+        if (data.evaluaciones.length > 0) {
+          setEvaluacionesUAT(data.evaluaciones);
+        }
+        if (mostrarAlerta) {
+          Alert.alert('☁️ Nube Sincronizada', `Se cargaron ${data.evaluaciones.length} evaluaciones desde Google Sheets.`);
+        }
+      } else if (mostrarAlerta) {
+        Alert.alert('Aviso', 'No se encontraron evaluaciones registradas en Google Sheets.');
+      }
+    } catch (err) {
+      console.log('Error sincronizando muro UAT:', err);
+      if (mostrarAlerta) {
+        Alert.alert('Conexión', 'No se pudo conectar con Google Sheets. Se muestran las evaluaciones en memoria.');
+      }
+    } finally {
+      setCargandoMuroUAT(false);
+    }
+  };
+
+  useEffect(() => {
+    if (vistaActual === 'DASHBOARD_EVALUACIONES') {
+      cargarEvaluacionesNube(false);
+    }
+  }, [vistaActual]);
+
+
+  // ==========================================================================
+  // ESTADOS Y DATOS: PIZARRON DIGITAL PCM (MURAL, CUMPLEAÑOS & CLASIFICADOS)
+  // ==========================================================================
+  const ANUNCIOS_MURAL_INICIALES = [
+    {
+      id: 'ANUN-NAV-2026',
+      tipo: 'EMPRESA',
+      categoria: 'EVENTO',
+      titulo: '🎄 INVITACIÓN OFICIAL: Gran Fiesta Navideña PCM Nuevo León 🎅',
+      descripcion: 'Te invitamos cordialmente a nuestra Fiesta Navideña este 06 de Diciembre a las 12:00 p.m. en el Salón El Palacio de las Rosas (Av. las Américas Nte. 402, Valles de Linda Vista, Guadalupe, N.L.). Ven con tu familia a celebrar un gran año de logros con banquete de gala, música y la tradicional Gran Rifa de Fin de Año. PCM • ¡Te esperamos!',
+      autor: 'Dirección General & Recursos Humanos',
+      nomina: 'PCM-CORP',
+      depto: 'Corporativo & Planta Guadalupe / Nuevo León',
+      fecha: '27/11/2026',
+      icono: 'gift-outline',
+      colorBadge: '#DC2626',
+      categoriaLabel: '🎄 Fiesta Navideña',
+      esNavidad: true,
+    },
+
+    {
+      id: 'ANUN-001',
+      tipo: 'EMPRESA',
+      categoria: 'CUMPLEANOS',
+      titulo: '🎂 ¡Feliz Cumpleaños a los compañeros de Noviembre!',
+      descripcion: 'Felicidades de parte de toda la familia PCM a: Pedro Ramírez (Operador MP-1 Turno 1), Juan Pérez (Almacén General) y Martín Garza (Instrumentación y Control). ¡Que tengan un excelente turno y día!',
+      autor: 'Recursos Humanos PCM',
+      nomina: 'RH-OFICIAL',
+      depto: 'Relaciones Laborales & Comunicación',
+      fecha: '25/11/2026',
+      icono: 'gift-outline',
+      colorBadge: '#8B5CF6',
+      categoriaLabel: '🎂 Cumpleaños',
+    },
+    {
+      id: 'ANUN-002',
+      tipo: 'EMPRESA',
+      categoria: 'EVENTO',
+      titulo: '🏆 Jornada Anual de Calidad y Cero Incidentes PCM',
+      descripcion: 'Del 1 al 5 de Diciembre arranca la jornada anual de concientización y prevención en planta. Habrá entrega de nuevos guantes anticorte, playeras conmemorativas y pláticas de seguridad en auditorio.',
+      autor: 'Ing. Alejandro Silva',
+      nomina: '9999',
+      depto: 'Supervisión EHS & Planta',
+      fecha: '26/11/2026',
+      icono: 'shield-checkmark-outline',
+      colorBadge: '#10B981',
+      categoriaLabel: '📢 Evento Corporativo',
+    },
+    {
+      id: 'ANUN-003',
+      tipo: 'EMPRESA',
+      categoria: 'EVENTO',
+      titulo: '⚽ Convocatoria: Torneo Inter-Turnos de Fútbol Rápido 2026',
+      descripcion: 'Abierta la inscripción de equipos para MP-1, MP-2, Taller de Instrumentación, Mantenimiento Mecánico y PTAR. Partidos los sábados en cambio de turno. Registro con delegado sindical.',
+      autor: 'Comité Deportivo PCM',
+      nomina: 'SIND-01',
+      depto: 'Integración Laboral',
+      fecha: '24/11/2026',
+      icono: 'football-outline',
+      colorBadge: '#0284C7',
+      categoriaLabel: '⚽ Integración & Deportes',
+    },
+    {
+      id: 'ANUN-004',
+      tipo: 'CLASIFICADO',
+      categoria: 'AUTOS',
+      titulo: '🚗 Vendo Nissan Versa 2019 - Trato Directo Compañeros',
+      descripcion: 'Transmisión automática, clima helado, 85,000 km, factura original, placas de NL al corriente. Se puede ver en el estacionamiento de planta en cambio de turno de 2 a 3 PM.',
+      precio: '$148,000 MXN',
+      autor: 'Carlos Mendoza',
+      nomina: '1024',
+      depto: 'Taller de Instrumentación',
+      telefono: 'Ext. 1024 / Cel. 81-1500-1024',
+      fecha: '26/11/2026',
+      icono: 'car-outline',
+      colorBadge: '#F59E0B',
+      categoriaLabel: '🚗 Vehículos',
+    },
+    {
+      id: 'ANUN-005',
+      tipo: 'CLASIFICADO',
+      categoria: 'RENTAS',
+      titulo: '🏠 Renta: Casa 2 Recámaras cerca de Planta Guadalupe',
+      descripcion: 'Fraccionamiento privado con vigilancia 24/7, cerca de Av. Ruiz Cortines y Miguel Alemán. Cuenta con boiler, estufa y protectores. Trato directo y facilidad para compañeros de PCM.',
+      precio: '$6,800 / mes',
+      autor: 'Roberto Mendoza',
+      nomina: '1150',
+      depto: 'Programación & Planeación',
+      telefono: 'Ext. 1150 / Cel. 81-2300-1150',
+      fecha: '25/11/2026',
+      icono: 'home-outline',
+      colorBadge: '#06D6A0',
+      categoriaLabel: '🏠 Vivienda',
+    },
+    {
+      id: 'ANUN-006',
+      tipo: 'CLASIFICADO',
+      categoria: 'BAZAR',
+      titulo: '🔧 Venta de Juego de Herramientas Husky & Manómetros',
+      descripcion: 'Juego de autoclé milimétrico y estándar nuevo en estuche, más 2 manómetros de glicerina carátula 2.5 pulgadas de 0-100 PSI acero inoxidable sin uso.',
+      precio: '$1,800 MXN',
+      autor: 'Miguel Ángel Torres',
+      nomina: '1030',
+      depto: 'Operación Máquina MP-1',
+      telefono: 'Ext. 1030 / Planta',
+      fecha: '27/11/2026',
+      icono: 'cube-outline',
+      colorBadge: '#EC4899',
+      categoriaLabel: '🏷️ Bazar & Herramientas',
+    },
+  ];
+
+  
+  // ==========================================================================
+  // ESTADOS Y ANIMACIÓN: FESTEJO NAVIDEÑO PCM 2026
+  // ==========================================================================
+  // ============================================================================
+// CONFIGURACIÓN PERSONALIZABLE DE LA INVITACIÓN & ANIMACIÓN NAVIDEÑA PCM 2026
+// Modifica aquí los textos, sede, horarios, premios de rifa y colores para personalizar
+// ============================================================================
+// ============================================================================
+// ASSET VISUAL OFICIAL: INVITACIÓN FIESTA NAVIDEÑA NUEVO LEÓN (PCM 2026)
+// ============================================================================
+const INVITACION_NUEVO_LEON_BASE64 = 'data:image/jpeg;base64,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';
+
+const CONFIG_NAVIDAD_DEFAULT = {
+  titulo: 'GRAN FIESTA NAVIDEÑA PCM NUEVO LEÓN',
+  subtitulo: 'Convivencia Oficial • Salón El Palacio de las Rosas',
+  empresa: 'PAPEL Y EMPAQUE PCM • NUEVO LEÓN',
+  fecha: '06 de Diciembre de 2026',
+  horario: '12:00 p.m.',
+  lugar: 'Salón: El Palacio de las Rosas',
+  direccion: 'Av. las Américas Nte. 402, Valles de Linda Vista, Guadalupe, N.L.',
+  programa: 'Fiesta Navideña oficial, banquete de gala, música en vivo, reconocimientos y Gran Rifa de Fin de Año.',
+  mensajeAgradecimiento: '¡Te invitamos a nuestra Fiesta Navideña! PCM • ¡Te esperamos con toda tu familia!',
+  videoUrl: '',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=El+Palacio+de+las+Rosas+Av+las+Americas+Nte+402+Guadalupe+NL',
+};
+
+  const [modalNavidadVisible, setModalNavidadVisible] = useState(false);
+  const [configNavidad, setConfigNavidad] = useState(CONFIG_NAVIDAD_DEFAULT);
+  const [modalPersonalizarNavidadVisible, setModalPersonalizarNavidadVisible] = useState(false);
+  const [modalVideoNavidadVisible, setModalVideoNavidadVisible] = useState(false);
+  const [editNavidadVideoUrl, setEditNavidadVideoUrl] = useState(CONFIG_NAVIDAD_DEFAULT.videoUrl);
+  const [editNavidadTitulo, setEditNavidadTitulo] = useState(CONFIG_NAVIDAD_DEFAULT.titulo);
+  const [editNavidadSubtitulo, setEditNavidadSubtitulo] = useState(CONFIG_NAVIDAD_DEFAULT.subtitulo);
+  const [editNavidadFecha, setEditNavidadFecha] = useState(CONFIG_NAVIDAD_DEFAULT.fecha);
+  const [editNavidadHorario, setEditNavidadHorario] = useState(CONFIG_NAVIDAD_DEFAULT.horario);
+  const [editNavidadLugar, setEditNavidadLugar] = useState(CONFIG_NAVIDAD_DEFAULT.lugar);
+  const [editNavidadPrograma, setEditNavidadPrograma] = useState(CONFIG_NAVIDAD_DEFAULT.programa);
+  const [editNavidadMensaje, setEditNavidadMensaje] = useState(CONFIG_NAVIDAD_DEFAULT.mensajeAgradecimiento);
+
+  const guardarPersonalizacionNavidad = () => {
+    const nuevaCfg = {
+      ...configNavidad,
+      titulo: editNavidadTitulo.trim() || configNavidad.titulo,
+      subtitulo: editNavidadSubtitulo.trim() || configNavidad.subtitulo,
+      fecha: editNavidadFecha.trim() || configNavidad.fecha,
+      horario: editNavidadHorario.trim() || configNavidad.horario,
+      lugar: editNavidadLugar.trim() || configNavidad.lugar,
+      programa: editNavidadPrograma.trim() || configNavidad.programa,
+      mensajeAgradecimiento: editNavidadMensaje.trim() || configNavidad.mensajeAgradecimiento,
+      videoUrl: editNavidadVideoUrl.trim() || configNavidad.videoUrl,
+    };
+    setConfigNavidad(nuevaCfg);
+    setModalPersonalizarNavidadVisible(false);
+    Alert.alert('🎄 Festejo Personalizado', 'Los datos del Festejo Navideño han sido actualizados exitosamente en pantalla.');
+  };
+
+  const abrirUbicacionSalon = () => {
+    const url = configNavidad.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=El+Palacio+de+las+Rosas+Av+las+Americas+Nte+402+Guadalupe+NL';
+    try {
+      if (typeof Linking !== 'undefined' && Linking.openURL) {
+        Linking.openURL(url).catch(() => {
+          if (typeof window !== 'undefined' && window.open) {
+            window.open(url, '_blank');
+          } else {
+            Alert.alert('Ubicación del Evento', `Salón: ${configNavidad.lugar}\nDirección: ${configNavidad.direccion}`);
+          }
+        });
+      } else if (typeof window !== 'undefined' && window.open) {
+        window.open(url, '_blank');
+      } else {
+        Alert.alert('Ubicación del Evento', `Salón: ${configNavidad.lugar}\nDirección: ${configNavidad.direccion}`);
+      }
+    } catch (e) {
+      Alert.alert('Ubicación del Evento', `Salón: ${configNavidad.lugar}\nDirección: ${configNavidad.direccion}`);
+    }
+  };
+
+  const confirmarAsistenciaNavidad = () => {
+    const numBoleto = Math.floor(1000 + Math.random() * 9000);
+    const folioRifa = `RIFA-PCM-NL-${numBoleto}`;
+    Alert.alert(
+      '🎄 ¡LUGAR RESERVADO & BOLETO ASIGNADO!',
+      `¡Excelente ${usuarioActivo?.nombre || 'Colaborador'} (#${usuarioActivo?.nomina || 'S/N'})!\n\nTu lugar ha sido confirmado para la Gran Fiesta Navideña PCM Nuevo León.\n\n📍 Sede: ${configNavidad.lugar}\n📅 Fecha: ${configNavidad.fecha} • ${configNavidad.horario}\n\n🎟️ TU FOLIO DE RIFA OFICIAL ES:\n👉 ${folioRifa}\n\nGuarda este número o tómale captura; participa en la gran rifa de fin de año.`,
+      [{ text: '¡Excelente, muchas gracias!', style: 'default' }]
+    );
+  };
+  const animNieve = useRef(new Animated.Value(0)).current;
+  const animBrillo = useRef(new Animated.Value(0.95)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(animNieve, {
+          toValue: 1,
+          duration: 3000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(animNieve, {
+          toValue: 0,
+          duration: 3000,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(animBrillo, {
+          toValue: 1.05,
+          duration: 1500,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(animBrillo, {
+          toValue: 0.95,
+          duration: 1500,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    ).start();
+  }, []);
+const [anunciosMural, setAnunciosMural] = useState(ANUNCIOS_MURAL_INICIALES);
+  const [filtroCategoriaMural, setFiltroCategoriaMural] = useState('TODOS');
+  const [modalPublicarAnuncioVisible, setModalPublicarAnuncioVisible] = useState(false);
+  const [nuevoAnuncioTipo, setNuevoAnuncioTipo] = useState('CLASIFICADO');
+  const [nuevoAnuncioCat, setNuevoAnuncioCat] = useState('BAZAR');
+  const [nuevoAnuncioTitulo, setNuevoAnuncioTitulo] = useState('');
+  const [nuevoAnuncioDesc, setNuevoAnuncioDesc] = useState('');
+  const [nuevoAnuncioPrecio, setNuevoAnuncioPrecio] = useState('');
+  const [nuevoAnuncioTelefono, setNuevoAnuncioTelefono] = useState('');
+
+  // ==========================================================================
+  // ESTADOS: REINGRESO MASIVO DE EXCEDENTES DE PROYECTO (ALMACÉN)
+  // ==========================================================================
+  const [modalReingresoProyectoVisible, setModalReingresoProyectoVisible] = useState(false);
+  const [proyOrigenDevolucion, setProyOrigenDevolucion] = useState('Modernización Prensa MP-1');
+  const [deptoEmisorDevolucion, setDeptoEmisorDevolucion] = useState('Instrumentación y Control');
+  const [responsableEntregaDevolucion, setResponsableEntregaDevolucion] = useState('Ing. Fernando Ruiz (#1005)');
+  const [textoMasivoDevolucion, setTextoMasivoDevolucion] = useState('');
+  const [partidasValidadasDevolucion, setPartidasValidadasDevolucion] = useState([]);
+  const [modalComprobanteVisible, setModalComprobanteVisible] = useState(false);
+  const [comprobanteActivo, setComprobanteActivo] = useState(null);
+  const [historialDevoluciones, setHistorialDevoluciones] = useState([]);
+
+  // ==========================================================================
+  // HANDLERS: PIZARRÓN MURAL & EXCEDENTES
+  // ==========================================================================
+  const publicarAnuncioMural = () => {
+    if (!nuevoAnuncioTitulo.trim() || !nuevoAnuncioDesc.trim()) {
+      Alert.alert('Campos Incompletos', 'Por favor ingresa un título y la descripción de tu anuncio.');
+      return;
+    }
+
+    let catLabel = '🏷️ Bazar General';
+    let colBadge = '#EC4899';
+    let ico = 'megaphone-outline';
+
+    if (nuevoAnuncioCat === 'AUTOS') { catLabel = '🚗 Vehículos'; colBadge = '#F59E0B'; ico = 'car-outline'; }
+    else if (nuevoAnuncioCat === 'RENTAS') { catLabel = '🏠 Vivienda'; colBadge = '#06D6A0'; ico = 'home-outline'; }
+    else if (nuevoAnuncioCat === 'CUMPLEANOS') { catLabel = '🎂 Cumpleaños'; colBadge = '#8B5CF6'; ico = 'gift-outline'; }
+    else if (nuevoAnuncioCat === 'EVENTO') { catLabel = '📢 Evento'; colBadge = '#10B981'; ico = 'calendar-outline'; }
+
+    const ahora = new Date();
+    const fechaStr = `${ahora.getDate().toString().padStart(2, '0')}/${(ahora.getMonth() + 1).toString().padStart(2, '0')}/${ahora.getFullYear()}`;
+
+    const nuevo = {
+      id: `ANUN-${String(anunciosMural.length + 1).padStart(3, '0')}`,
+      tipo: nuevoAnuncioTipo,
+      categoria: nuevoAnuncioCat,
+      titulo: nuevoAnuncioTitulo.trim(),
+      descripcion: nuevoAnuncioDesc.trim(),
+      precio: nuevoAnuncioPrecio.trim() ? nuevoAnuncioPrecio.trim() : null,
+      autor: usuarioActivo?.nombre || 'Colaborador PCM',
+      nomina: usuarioActivo?.nomina || 'S/N',
+      depto: usuarioActivo?.rolLabel || usuarioActivo?.rol || 'Planta',
+      telefono: nuevoAnuncioTelefono.trim() ? nuevoAnuncioTelefono.trim() : null,
+      fecha: fechaStr,
+      icono: ico,
+      colorBadge: colBadge,
+      categoriaLabel: catLabel,
+    };
+
+    setAnunciosMural([nuevo, ...anunciosMural]);
+    setNuevoAnuncioTitulo('');
+    setNuevoAnuncioDesc('');
+    setNuevoAnuncioPrecio('');
+    setNuevoAnuncioTelefono('');
+    setModalPublicarAnuncioVisible(false);
+
+    Alert.alert('✅ ¡Anuncio Publicado!', 'Tu publicación ya está visible para todos los compañeros en el Pizarrón PCM.');
+  };
+
+  const contactarAnuncianteMural = (contacto, autor, titulo) => {
+    if (!contacto) {
+      Alert.alert('Sin contacto registrado', 'El anunciante no proporcionó número o extensión.');
+      return;
+    }
+
+    Alert.alert(
+      '💬 Contactar al Anunciante',
+      `Compañero: ${autor}\nPublicación: "${titulo}"\n\nContacto registrado:\n📞 ${contacto}\n\nPuedes comunicarte con él por la extensión interna de planta o mensaje telefónico.`,
+      [{ text: 'Entendido', style: 'cancel' }]
+    );
+  };
+
+  const cargarEjemploMasivoExcedentes = () => {
+    const ejemplo =
+      'SWG-600-1-4, Conector Recto Swagelok 1/4" Inox 316, 25, PZA, NUEVO_CAJA\n' +
+      'TUB-316-035, Tubing Acero Inoxidable 3/8" OD x 0.035", 18, MTS, EXCEDENTE_LIMPIO\n' +
+      'VLV-NDL-SS-12, Válvula de Aguja 1/2" NPT 6000 PSI Swagelok, 4, PZA, NUEVO_CAJA\n' +
+      'CLM-PHX-25, Clemas de Paso Phoenix Contact UT 2.5 Gris, 60, PZA, NUEVO_CAJA\n' +
+      'CBL-BLD-8760, Cable Blindado Instrumentación 1 Par Cal 18 Belden, 45, MTS, EXCEDENTE_LIMPIO';
+    setTextoMasivoDevolucion(ejemplo);
+  };
+
+  const procesarTextoMasivoExcedentes = () => {
+    if (!textoMasivoDevolucion.trim()) {
+      Alert.alert('Sin datos', 'Por favor escribe o pega las partidas desde Excel o usa el botón de cargar plantilla.');
+      return;
+    }
+
+    const lineas = textoMasivoDevolucion.trim().split('\n');
+    const partidas = [];
+
+    lineas.forEach((linea, index) => {
+      const fila = linea.trim();
+      if (!fila) return;
+
+      const partes = fila.includes('\t') ? fila.split('\t') : fila.split(',');
+      if (partes.length >= 2) {
+        const codigo = partes[0] ? partes[0].trim() : `SOB-${index + 1}`;
+        const desc = partes[1] ? partes[1].trim() : 'Material Remanente';
+        const cant = partes[2] ? parseFloat(partes[2].trim()) || 1 : 1;
+        const unidad = partes[3] ? partes[3].trim().toUpperCase() : 'PZA';
+        const estado = partes[4] ? partes[4].trim() : 'EXCEDENTE_LIMPIO';
+
+        partidas.push({
+          id: `DEV-ITEM-${index + 1}`,
+          codigo: codigo,
+          descripcion: desc,
+          cantidad: cant,
+          unidad: unidad,
+          estado: estado,
+        });
+      }
+    });
+
+    if (partidas.length === 0) {
+      Alert.alert('Formato no reconocido', 'Verifica que cada línea tenga al menos: CÓDIGO, DESCRIPCIÓN, CANTIDAD.');
+      return;
+    }
+
+    setPartidasValidadasDevolucion(partidas);
+    Alert.alert('✅ Validación Exitosa', `Se reconocieron ${partidas.length} partidas listas para integrarse al stock.`);
+  };
+
+  const confirmarIngresoStockExcedentes = () => {
+    if (partidasValidadasDevolucion.length === 0) {
+      Alert.alert('Sin partidas', 'Primero presiona "Validar y Previsualizar" antes de ingresar.');
+      return;
+    }
+
+    const ahora = new Date();
+    const fechaHoraStr = `${ahora.getDate().toString().padStart(2, '0')}/${(ahora.getMonth() + 1).toString().padStart(2, '0')}/${ahora.getFullYear()} ${ahora.getHours().toString().padStart(2, '0')}:${ahora.getMinutes().toString().padStart(2, '0')}`;
+    const folioDev = `DEV-2026-${String(historialDevoluciones.length + 1).padStart(3, '0')}`;
+
+    const nuevosSobrantesItems = partidasValidadasDevolucion.map((p, idx) => ({
+      id: `SOB-${Date.now().toString().slice(-4)}-${idx + 1}`,
+      codigo: p.codigo,
+      material: p.descripcion,
+      proyecto: proyOrigenDevolucion,
+      cantidad: p.cantidad,
+      unidad: p.unidad,
+      estado: p.estado,
+      fechaIngreso: fechaHoraStr,
+    }));
+
+    setSobrantes((prev) => [...nuevosSobrantesItems, ...prev]);
+
+    const nuevoComprobante = {
+      folio: folioDev,
+      fechaHora: fechaHoraStr,
+      proyectoOrigen: proyOrigenDevolucion,
+      deptoEmisor: deptoEmisorDevolucion,
+      responsableEntrega: responsableEntregaDevolucion,
+      almacenistaRecibe: `${usuarioActivo?.nombre || 'Juan Pérez'} (#${usuarioActivo?.nomina || '1088'} - Almacén)`,
+      totalPartidas: partidasValidadasDevolucion.length,
+      partidas: partidasValidadasDevolucion,
+    };
+
+    setHistorialDevoluciones((prev) => [nuevoComprobante, ...prev]);
+    setComprobanteActivo(nuevoComprobante);
+    setPartidasValidadasDevolucion([]);
+    setTextoMasivoDevolucion('');
+    setModalReingresoProyectoVisible(false);
+    setModalComprobanteVisible(true);
+
+    Alert.alert(
+      '📦 ¡Material Ingresado a Stock!',
+      `Se agregaron las partidas al catálogo y se generó el Comprobante Oficial ${folioDev}.`
+    );
+  };
+
+  const copiarComprobanteDevolucion = () => {
+    if (!comprobanteActivo) return;
+    const txt =
+      `==========================================\n` +
+      `COMPROBANTE OFICIAL DE RETORNO DE MATERIAL\n` +
+      `PCM NEXO • ALMACÉN GENERAL DE PLANTA\n` +
+      `==========================================\n` +
+      `Folio: ${comprobanteActivo.folio}\n` +
+      `Fecha y Hora: ${comprobanteActivo.fechaHora}\n` +
+      `Proyecto de Origen: ${comprobanteActivo.proyectoOrigen}\n` +
+      `Departamento Emisor: ${comprobanteActivo.deptoEmisor}\n` +
+      `Entregó: ${comprobanteActivo.responsableEntrega}\n` +
+      `Recibió en Almacén: ${comprobanteActivo.almacenistaRecibe}\n` +
+      `Total de Partidas: ${comprobanteActivo.totalPartidas}\n\n` +
+      `PARTIDAS RECIBIDAS EN STOCK:\n` +
+      comprobanteActivo.partidas
+        .map((p, i) => `${i + 1}. [${p.codigo}] ${p.descripcion} • ${p.cantidad} ${p.unidad} (${p.estado})`)
+        .join('\n') +
+      `\n==========================================\n` +
+      `Estado: INGRESADO CONFORME A INVENTARIO\n` +
+      `Plataforma PCM NEXO • Monterrey / Guadalupe`;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(txt);
+      Alert.alert('📋 Copiado al Portapapeles', 'El comprobante oficial se copió correctamente para compartir.');
+    } else {
+      Alert.alert('Comprobante Generado', txt);
+    }
+  };
+  const copiarReporteEvaluaciones = () => {
+    if (evaluacionesUAT.length === 0) {
+      Alert.alert('Sin evaluaciones', 'Aún no se han registrado evaluaciones en el muro.');
+      return;
+    }
+    const textoResumen = evaluacionesUAT.map((ev, i) => (
+      `#${i + 1} [${ev.dictamen}] ${ev.evaluador} (${ev.nomina} - ${ev.rol})\n` +
+      `Fecha: ${ev.fechaHora} | Módulo: ${ev.moduloEvaluado}\n` +
+      `Calificación: ${ev.promedio}/5.0 (Vel: ${ev.estrellasVelocidad}⭐, Nav: ${ev.estrellasNavegacion}⭐, Utilidad: ${ev.estrellasUtilidad}⭐)\n` +
+      (ev.fallas ? `Fallas: ${ev.fallas}\n` : '') +
+      (ev.mejoras ? `Mejoras: ${ev.mejoras}\n` : '') +
+      (ev.comentarios ? `Comentarios: ${ev.comentarios}\n` : '')
+    )).join('\n----------------------------------------\n');
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textoResumen);
+        Alert.alert('📋 Copiado al Portapapeles', `Se copiaron ${evaluacionesUAT.length} evaluaciones. Puedes pegarlas en WhatsApp, correo o Excel.`);
+      } else {
+        Alert.alert('Reporte Consolidado UAT', `Se han consolidado ${evaluacionesUAT.length} evaluaciones registradas en el muro.`);
+      }
+    } catch (err) {
+      Alert.alert('Reporte Consolidado UAT', `Se han consolidado ${evaluacionesUAT.length} evaluaciones registradas en el muro.`);
+    }
+  };
+
+  const registrarEvaluacionUAT = async () => {
+    if (evalDictamen === 'REQUIERE_AJUSTES' && !evalFallas.trim()) {
+      Alert.alert(
+        'Falla requerida',
+        'Al indicar que la aplicación requiere ajustes, por favor detalla la falla o problema detectado en el campo correspondiente.'
+      );
+      return;
+    }
+
+    const prom = Number(((evalEstrellasVelocidad + evalEstrellasNavegacion + evalEstrellasUtilidad) / 3).toFixed(1));
+    const nueva = {
+      id: `EVAL-2026-${String(evaluacionesUAT.length + 1).padStart(3, '0')}`,
+      evaluador: usuarioActivo?.nombre || 'Colaborador de Planta',
+      nomina: usuarioActivo?.nomina || 'S/N',
+      rol: usuarioActivo?.rolCorto || usuarioActivo?.rol || 'Evaluador',
+      fechaHora: new Date().toLocaleDateString('es-MX') + ' ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+      estrellasVelocidad: evalEstrellasVelocidad,
+      estrellasNavegacion: evalEstrellasNavegacion,
+      estrellasUtilidad: evalEstrellasUtilidad,
+      promedio: prom,
+      moduloEvaluado: evalModulo,
+      dictamen: evalDictamen,
+      fallas: evalFallas.trim(),
+      mejoras: evalMejoras.trim(),
+      comentarios: evalComentarios.trim(),
+    };
+
+    // Actualización local inmediata
+    setEvaluacionesUAT([nueva, ...evaluacionesUAT]);
+    setEvalFallas('');
+    setEvalMejoras('');
+    setEvalComentarios('');
+    setEvalDictamen('ACEPTADA_SIN_CAMBIOS');
+    setEvalEstrellasVelocidad(5);
+    setEvalEstrellasNavegacion(5);
+    setEvalEstrellasUtilidad(5);
+
+    setVistaActual('DASHBOARD_EVALUACIONES');
+    Alert.alert(
+      '✅ ¡Evaluación Registrada!',
+      'Tu evaluación se ha guardado y se está sincronizando con la nube de Google Sheets para que todos los teléfonos la vean en vivo.'
+    );
+
+    // Envío en segundo plano al backend en Google Apps Script
+    setEnviandoEvaluacionUAT(true);
+    try {
+      await fetch(URL_APPS_SCRIPT_UAT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify({
+          accion: 'REGISTRAR_EVALUACION',
+          evaluacion: nueva,
+        }),
+      });
+      cargarEvaluacionesNube(false);
+    } catch (err) {
+      console.log('Error enviando a Apps Script:', err);
+    } finally {
+      setEnviandoEvaluacionUAT(false);
+    }
+  };
 
   // Cálculo automático de tiempo entre hora inicial y final
   const calcularDiferenciaTiempos = (inicioStr, terminoStr) => {
@@ -3047,7 +3882,7 @@ const [reportesSeguridad, setReportesSeguridad] = useState([
     }
 
     setUsuarioActivo(usuario);
-    // AVANCE OBLIGATORIO A LA PÁGINA 2: SUCURSALES / PLANTAS PCM
+    // AVANCE A LA PÁGINA DE PLANTAS TRAS INICIAR SESIÓN
     setVistaActual('ALMACEN_PLANTAS');
   };
 
@@ -3400,7 +4235,10 @@ const promedioAvanceParo = useMemo(() => {
   if (mostrarSplash) {
     return (
       <SplashScreenAnimado
-        onFinalizar={() => setMostrarSplash(false)}
+        onFinalizar={() => {
+          setMostrarSplash(false);
+          setVistaActual('PIZARRON_MURAL');
+        }}
         idiomaActual={idioma}
         onCambiarIdioma={(nuevoIdioma) => setIdioma(nuevoIdioma)}
       />
@@ -3411,6 +4249,32 @@ const promedioAvanceParo = useMemo(() => {
     return (
       <SafeAreaView style={styles.contenedorLogin}>
         <StatusBar barStyle="light-content" backgroundColor="#0B132B" />
+
+        {/* BARRA SUPERIOR DE NAVEGACIÓN UNIVERSAL */}
+        <View style={styles.barraNavGlobalUniversal}>
+          <TouchableOpacity
+            style={styles.btnAtrasUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('PIZARRON_MURAL')}
+          >
+            <Ionicons name="arrow-back" size={15} color="#00A8E8" />
+            <Text style={styles.btnAtrasUniversalTexto}>Pizarrón</Text>
+          </TouchableOpacity>
+
+          <View style={styles.indicadorPantallaActualBadge}>
+            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>🔑 Control de Acceso</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.btnInicioUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('PIZARRON_MURAL')}
+          >
+            <Ionicons name="newspaper-outline" size={15} color="#EF476F" />
+            <Text style={styles.btnInicioUniversalTexto}>Pizarrón</Text>
+          </TouchableOpacity>
+        </View>
+
         <ScrollView contentContainerStyle={styles.scrollLoginUnified} keyboardShouldPersistTaps="handled">
           
           {/* =================================================================== */}
@@ -3455,27 +4319,6 @@ const promedioAvanceParo = useMemo(() => {
             </View>
           </View>
 
-          {/* =================================================================== */}
-          {/* BANNER INDUSTRIAL: JUMBO KRAFT & PROCESO PAPELERO                   */}
-          {/* =================================================================== */}
-          <View style={styles.bannerJumboKraft}>
-            <View style={styles.circuloIconoKraft}>
-              <Ionicons name="sync-circle-outline" size={34} color="#00A8E8" />
-            </View>
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Text style={styles.bannerKraftTitulo}>{t.jumboTitulo}</Text>
-                <View style={styles.badgeKraftStatus}>
-                  <Text style={styles.badgeKraftStatusTexto}>{t.jumboStatus}</Text>
-                </View>
-              </View>
-              <Text style={styles.bannerKraftSub}>
-                {t.jumboSub}
-              </Text>
-            </View>
-          </View>
-
-          {/* =================================================================== */}
           {/* TARJETA DE CONTROL DE ACCESO (DARK MODE INDUSTRIAL)                 */}
           {/* =================================================================== */}
           <View style={styles.cardLoginUnified}>
@@ -3528,51 +4371,28 @@ const promedioAvanceParo = useMemo(() => {
               <Text style={styles.btnIngresarLoginTextoUnified}>{t.btnIngresar}</Text>
             </TouchableOpacity>
 
-            {/* BOTÓN PARA RE-VER LA INTRO ANIMADA (JUMBO KRAFT & BANDERAS) */}
+            {/* BOTÓN PARA RE-VER LA ENTRADA ANIMADA (JUMBO KRAFT & BANDERAS) */}
             <TouchableOpacity
               style={styles.btnReverIntro}
               activeOpacity={0.8}
               onPress={() => setMostrarSplash(true)}
             >
               <Ionicons name="film-outline" size={15} color="#00A8E8" style={{ marginRight: 6 }} />
-              <Text style={styles.btnReverIntroTexto}>🎬 Ver Intro Animada (Jumbo Kraft & Banderas)</Text>
+              <Text style={styles.btnReverIntroTexto}>🎬 Ver Entrada Animada (Jumbo Kraft & Banderas)</Text>
             </TouchableOpacity>
 
-            {/* =============================================================== */}
-            {/* ATAJOS DEMO CODIFICADOS POR ROL PARA EVALUACIÓN EN EXPO SNACK  */}
-            {/* =============================================================== */}
-            <View style={styles.seccionDemoUnified}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                <Ionicons name="flash-outline" size={15} color="#00A8E8" style={{ marginRight: 6 }} />
-                <Text style={styles.tituloDemoUnified}>{t.atajosTitulo}</Text>
-              </View>
-              <Text style={styles.subDemoUnified}>
-                {t.atajosSub}
+            {/* BOTÓN PARA REGRESAR AL PIZARRÓN */}
+            <TouchableOpacity
+              style={{ marginTop: 12, paddingVertical: 10, alignItems: 'center' }}
+              activeOpacity={0.8}
+              onPress={() => setVistaActual('PIZARRON_MURAL')}
+            >
+              <Text style={{ color: '#38BDF8', fontWeight: 'bold', fontSize: 13 }}>
+                📢 Regresar al Pizarrón PCM (Sin Iniciar Sesión)
               </Text>
-              <View style={styles.filaBotonesDemoUnified}>
-                {USUARIOS_ROLES.map((u) => {
-                  return (
-                    <TouchableOpacity
-                      key={u.id}
-                      style={[styles.btnDemoPillUnified, { borderColor: u.color }]}
-                      activeOpacity={0.8}
-                      onPress={() => {
-                        setNominaInput(u.nomina);
-                        setNipInput(u.nip);
-                        iniciarSesion(u.nomina, u.nip);
-                      }}
-                    >
-                      <View style={[styles.demoPillDot, { backgroundColor: u.color }]} />
-                      <Ionicons name={u.icono} size={13} color={u.color} style={{ marginRight: 4 }} />
-                      <Text style={styles.btnDemoTextoUnified}>
-                        {u.nombre.split(' ')[0]} ({u.nomina}) • {u.rolCorto}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+            </TouchableOpacity>
+
             </View>
-          </View>
 
           {/* =================================================================== */}
           {/* PIE INSTITUCIONAL DE SEGURIDAD                                      */}
@@ -3589,9 +4409,13 @@ const promedioAvanceParo = useMemo(() => {
 
   if (vistaActual === 'MENU') {
     const esAdmin = usuarioActivo?.rol === 'ADMIN' || usuarioActivo?.rol === 'SUPER_ADMIN';
-    const esAlmacen = usuarioActivo?.rol === 'ALMACEN';
-    const esProgramador = usuarioActivo?.rol === 'PROGRAMADOR';
+    const esProgramador = usuarioActivo?.rol === 'PROGRAMADOR' || esAdmin;
+    const esJefatura = esAdmin || esProgramador || usuarioActivo?.rol === 'SOLICITANTE';
     const esTecnico = usuarioActivo?.rol === 'TECNICO';
+    const esSegurista = usuarioActivo?.rol === 'SEGURISTA';
+    const esAlmacen = usuarioActivo?.rol === 'ALMACEN';
+    const esPersonalTaller = esTecnico || esSegurista || esAlmacen || esJefatura;
+    const esOperadorGeneral = usuarioActivo?.rol === 'OPERADOR' || (!esPersonalTaller && !esJefatura);
 
     return (
       <SafeAreaView style={styles.safeContainer}>
@@ -3611,7 +4435,7 @@ const promedioAvanceParo = useMemo(() => {
           </TouchableOpacity>
 
           <View style={styles.indicadorPantallaActualBadge}>
-            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>🏭 Páginas de Operación</Text>
+            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>⚙️ Pág. 4: Operaciones</Text>
           </View>
 
           <TouchableOpacity
@@ -3699,7 +4523,195 @@ const promedioAvanceParo = useMemo(() => {
         )}
 
         <ScrollView contentContainerStyle={styles.scrollMenu}>
-          {/* MÓDULO NUEVO: BITÁCORA GENERAL MULTIDIVISIÓN (PRD PCM) */}
+          {/* =============================================================== */}
+          {/* CARD DESTACADA: PIZARRÓN DIGITAL PCM (MURAL, CUMPLEAÑOS & BAZAR)*/}
+          {/* =============================================================== */}
+          <View style={[styles.cardModuloMenu, { borderColor: '#00A8E8', borderWidth: 2, backgroundColor: 'rgba(0, 168, 232, 0.08)' }]}>
+            <View style={styles.filaCardHeader}>
+              <View style={[styles.iconoBox, { backgroundColor: '#00A8E8' }]}>
+                <Ionicons name="megaphone" size={24} color="#071224" />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={[styles.cardModuloTitulo, { color: '#00A8E8' }]}>PIZARRÓN DIGITAL PCM</Text>
+                  <View style={[styles.badgePermisoModulo, { backgroundColor: '#00A8E8' }]}>
+                    <Text style={[styles.badgePermisoTexto, { color: '#071224', fontWeight: 'bold' }]}>📌 Todo el Personal</Text>
+                  </View>
+                </View>
+                <Text style={styles.cardModuloSub}>Mural • Cumpleaños • Eventos • Clasificados de Autos, Vivienda y Bazar</Text>
+              </View>
+            </View>
+            <Text style={styles.cardModuloDesc}>
+              Espacio oficial y comunitario de convivencia en planta. Consulta avisos de empresa, felicita a los cumpleañeros o publica clasificados entre compañeros con contacto directo.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  backgroundColor: '#00A8E8',
+                  paddingVertical: 10,
+                  borderRadius: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                }}
+                activeOpacity={0.8}
+                onPress={() => setVistaActual('PIZARRON_MURAL')}
+              >
+                <Ionicons name="newspaper-outline" size={17} color="#071224" />
+                <Text style={{ color: '#071224', fontWeight: 'bold', fontSize: 13 }}>📌 Ver Pizarrón</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  backgroundColor: '#1E293B',
+                  borderWidth: 1,
+                  borderColor: '#00A8E8',
+                  paddingVertical: 10,
+                  borderRadius: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                }}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setNuevoAnuncioTipo(esJefatura ? 'EMPRESA' : 'CLASIFICADO');
+                  setModalPublicarAnuncioVisible(true);
+                }}
+              >
+                <Ionicons name="add-circle-outline" size={17} color="#00A8E8" />
+                <Text style={{ color: '#00A8E8', fontWeight: 'bold', fontSize: 13 }}>+ Publicar Anuncio</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* =============================================================== */}
+          {/* BANNER DESTACADO: EVALUACIÓN DE ACEPTACIÓN UAT (FEEDBACK PLANTA)*/}
+          {/* =============================================================== */}
+          <View style={[styles.cardModuloMenu, { borderColor: '#F59E0B', borderWidth: 2, backgroundColor: 'rgba(245, 158, 11, 0.08)' }]}>
+            <View style={styles.filaCardHeader}>
+              <View style={[styles.iconoBox, { backgroundColor: '#F59E0B' }]}>
+                <Ionicons name="star" size={24} color="#071224" />
+              </View>
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <Text style={[styles.cardModuloTitulo, { color: '#F59E0B' }]}>EVALUACIÓN DE ACEPTACIÓN (UAT)</Text>
+                  <View style={[styles.badgePermisoModulo, { backgroundColor: '#F59E0B' }]}>
+                    <Text style={[styles.badgePermisoTexto, { color: '#071224', fontWeight: 'bold' }]}>⭐ En Evaluación</Text>
+                  </View>
+                </View>
+                <Text style={styles.cardModuloSub}>Prueba de Usuario • Calificación • Reporte de Fallas y Mejoras</Text>
+              </View>
+            </View>
+            <Text style={styles.cardModuloDesc}>
+              Tu retroalimentación técnica es fundamental para la liberación de PCM NEXO. Evalúa rapidez, navegación y registra cualquier falla o sugerencia.
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  backgroundColor: '#F59E0B',
+                  paddingVertical: 10,
+                  borderRadius: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                }}
+                activeOpacity={0.8}
+                onPress={() => setVistaActual('FORMULARIO_EVALUACION')}
+              >
+                <Ionicons name="create-outline" size={17} color="#071224" />
+                <Text style={{ color: '#071224', fontWeight: 'bold', fontSize: 13 }}>⭐ Evaluar App</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{
+                  flex: 1,
+                  backgroundColor: '#1E293B',
+                  borderWidth: 1,
+                  borderColor: '#38BDF8',
+                  paddingVertical: 10,
+                  borderRadius: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                }}
+                activeOpacity={0.8}
+                onPress={() => setVistaActual('DASHBOARD_EVALUACIONES')}
+              >
+                <Ionicons name="stats-chart-outline" size={17} color="#38BDF8" />
+                <Text style={{ color: '#38BDF8', fontWeight: 'bold', fontSize: 13 }}>
+                  📊 Muro UAT ({evaluacionesUAT.length})
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          
+          {esOperadorGeneral ? (
+            <>
+              {/* CARD EXCLUSIVA OPERADOR: LEVANTAR SOLICITUD DE SERVICIO */}
+              <TouchableOpacity
+                style={[styles.cardModuloMenu, { borderColor: '#10B981', borderWidth: 2 }]}
+                activeOpacity={0.85}
+                onPress={() => {
+                  setEtapaPantalla(1);
+                  setVistaActual('TALLER_MANTENIMIENTO');
+                }}
+              >
+                <View style={styles.filaCardHeader}>
+                  <View style={[styles.iconoBox, { backgroundColor: '#10B981' }]}>
+                    <Ionicons name="create-outline" size={24} color="#FFFFFF" />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={[styles.cardModuloTitulo, { color: '#10B981' }]}>📝 SOLICITUD DE SERVICIO TÉCNICO</Text>
+                      <View style={[styles.badgePermisoModulo, { backgroundColor: '#10B981' }]}>
+                        <Text style={styles.badgePermisoTexto}>✍️ Reportar Falla</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.cardModuloSub}>Máquinas MP-1, MP-2, MP-3 • PTAR • Servicios de Planta</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#10B981" />
+                </View>
+                <Text style={styles.cardModuloDesc}>
+                  Reporta oportunamente fallas mecánicas, eléctricas o de instrumentación (válvulas, manómetros, transmisores de presión y flujo) para atención directa de la cuadrilla técnica en turno.
+                </Text>
+              </TouchableOpacity>
+
+              {/* CARD EXCLUSIVA OPERADOR: REPORTE DE CONDICIÓN INSEGURA */}
+              <TouchableOpacity
+                style={styles.cardModuloMenu}
+                activeOpacity={0.85}
+                onPress={() => setVistaActual('SEGURIDAD_EHS')}
+              >
+                <View style={styles.filaCardHeader}>
+                  <View style={[styles.iconoBox, { backgroundColor: '#EF4444' }]}>
+                    <Ionicons name="warning-outline" size={24} color="#FFFFFF" />
+                  </View>
+                  <View style={{ flex: 1, marginLeft: 12 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={styles.cardModuloTitulo}>🚨 REPORTE DE CONDICIÓN INSEGURA (EHS)</Text>
+                      <View style={[styles.badgePermisoModulo, { backgroundColor: '#EF4444' }]}>
+                        <Text style={styles.badgePermisoTexto}>🛡️ Seguridad</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.cardModuloSub}>Protocolo Cero Incidentes • Notificación en Piso</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                </View>
+                <Text style={styles.cardModuloDesc}>
+                  Notifica de inmediato derrames, fugas, guardas faltantes o cables expuestos para que el equipo de Seguridad Industrial EHS acuda a mitigar el riesgo.
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+{/* MÓDULO NUEVO: BITÁCORA GENERAL MULTIDIVISIÓN (PRD PCM) */}
           <TouchableOpacity
             style={[styles.cardModuloMenu, { borderColor: '#818CF8', borderWidth: 2 }]}
             activeOpacity={0.85}
@@ -3906,6 +4918,9 @@ const promedioAvanceParo = useMemo(() => {
               Enrolamiento de nuevos técnicos con validación de nómina única, catálogo de usuarios registrados y reportes de condiciones inseguras.
             </Text>
           </TouchableOpacity>
+            </>
+          )}
+
         </ScrollView>
 
         {/* MODAL INSTITUCIONAL: MATRIZ DE PERMISOS POR ROL (RBAC) */}
@@ -3995,6 +5010,54 @@ const promedioAvanceParo = useMemo(() => {
             </View>
           </View>
         </Modal>
+
+        {/* MODAL CAMBIO DE ROL RÁPIDO */}
+        <Modal
+          visible={modalCambioRolVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setModalCambioRolVisible(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCardRoles}>
+              <View style={styles.modalHeaderRow}>
+                <Text style={styles.modalTituloRoles}>CAMBIAR SESIÓN ACTIVA</Text>
+                <TouchableOpacity onPress={() => setModalCambioRolVisible(false)}>
+                  <Ionicons name="close" size={22} color="#ffffff" />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.modalSubRoles}>
+                Selecciona el perfil para evaluar los permisos y trazabilidad de cada etapa:
+              </Text>
+
+              {USUARIOS_ROLES.map((u) => {
+                const seleccionado = u.id === usuarioActivo.id;
+                return (
+                  <TouchableOpacity
+                    key={u.id}
+                    style={[styles.itemRolModal, seleccionado && styles.itemRolModalActivo]}
+                    onPress={() => {
+                      setUsuarioActivo(u);
+                      setModalCambioRolVisible(false);
+                      Alert.alert('Sesión Actualizada', `Ahora operas como: ${u.nombre} (${u.rolLabel || u.rolCorto})`);
+                    }}
+                  >
+                    <View style={[styles.iconoRolCirculo, { backgroundColor: u.color }]}>
+                      <Ionicons name={u.icono} size={20} color="#0B132B" />
+                    </View>
+                    <View style={{ flex: 1, marginLeft: 12 }}>
+                      <Text style={styles.nombreRolModal}>{u.nombre}</Text>
+                      <Text style={styles.cargoRolModal}>
+                        {u.rolLabel || u.rolCorto} • Nómina #{u.nomina}
+                      </Text>
+                    </View>
+                    {seleccionado && <Ionicons name="checkmark-circle" size={22} color={u.color} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </Modal>
       </SafeAreaView>
     );
   }
@@ -4002,6 +5065,925 @@ const promedioAvanceParo = useMemo(() => {
   // ==========================================================================
   // RENDER 3: MÓDULO 1 - MANTENIMIENTO DE PLANTA PCM (BITÁCORA 5 ETAPAS)
   // ==========================================================================
+  
+  // ==========================================================================
+  // PANTALLA: PIZARRÓN DIGITAL PCM (MURAL, CUMPLEAÑOS & CLASIFICADOS)
+  // ==========================================================================
+  if (vistaActual === 'PIZARRON_MURAL') {
+    const esJefatura = usuarioActivo?.rol === 'ADMIN' || usuarioActivo?.rol === 'SUPER_ADMIN' || usuarioActivo?.rol === 'PROGRAMADOR' || usuarioActivo?.rol === 'SOLICITANTE';
+    const esAdmin = usuarioActivo?.rol === 'ADMIN' || usuarioActivo?.rol === 'SUPER_ADMIN';
+    const esAlmacen = usuarioActivo?.rol === 'ALMACEN';
+    const esProgramador = usuarioActivo?.rol === 'PROGRAMADOR';
+    
+    const anunciosFiltrados = filtroCategoriaMural === 'TODOS'
+      ? anunciosMural
+      : filtroCategoriaMural === 'EMPRESA'
+      ? anunciosMural.filter((a) => a.tipo === 'EMPRESA')
+      : filtroCategoriaMural === 'CLASIFICADOS'
+      ? anunciosMural.filter((a) => a.tipo === 'CLASIFICADO')
+      : anunciosMural.filter((a) => a.categoria === filtroCategoriaMural);
+
+    return (
+      <SafeAreaView style={styles.safeContainer}>
+        <StatusBar barStyle="light-content" backgroundColor="#071224" />
+
+        {/* =================================================================== */}
+        {/* BARRA SUPERIOR DE NAVEGACIÓN UNIVERSAL (PIZARRÓN PCM)               */}
+        {/* =================================================================== */}
+        <View style={styles.barraNavGlobalUniversal}>
+          <TouchableOpacity
+            style={styles.btnAtrasUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('LOGIN')}
+          >
+            <Ionicons name="log-in-outline" size={16} color="#00A8E8" />
+            <Text style={styles.btnAtrasUniversalTexto}>Entrar</Text>
+          </TouchableOpacity>
+
+          <View style={styles.indicadorPantallaActualBadge}>
+            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>📢 Pizarrón PCM</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.btnInicioUniversal}
+            activeOpacity={0.7}
+            onPress={() => {
+              setMostrarSplash(true);
+              setVistaActual('PIZARRON_MURAL');
+            }}
+          >
+            <Ionicons name="power-outline" size={16} color="#EF476F" />
+            <Text style={styles.btnInicioUniversalTexto}>Salir</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* =================================================================== */}
+        {/* CINTILLO DE USUARIO COMPLETO (VISIBILIDAD INMEDIATA EN PÁGINA 2)     */}
+        {/* =================================================================== */}
+        <View style={styles.cintilloUsuario}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cintilloNombre}>{usuarioActivo?.nombre}</Text>
+            <Text style={styles.cintilloRol}>
+              Nómina #{usuarioActivo?.nomina} • {usuarioActivo?.rolLabel || usuarioActivo?.rolCorto || usuarioActivo?.rol} • {usuarioActivo?.planta || 'Guadalupe / Monterrey'}
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <TouchableOpacity
+              style={styles.btnVerPermisosCintillo}
+              onPress={() => setModalPermisosVisible(true)}
+            >
+              <Text style={styles.btnVerPermisosCintilloTexto}>📋 Permisos</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.btnPillSesionMenu, { borderColor: usuarioActivo?.color || '#00A8E8' }]}
+              onPress={() => setModalCambioRolVisible(true)}
+            >
+              <Ionicons name={usuarioActivo?.icono || 'person-circle-outline'} size={15} color={usuarioActivo?.color || '#00A8E8'} />
+              <Ionicons name="chevron-down" size={12} color="#94A3B8" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* =================================================================== */}
+        {/* BOTÓN PROMINENTE DE AVANCE A OPERACIONES & PLANTAS (PÁGINA 3)        */}
+        {/* =================================================================== */}
+        <TouchableOpacity
+          style={styles.bannerAvanceOperacionesPizarron}
+          activeOpacity={0.85}
+          onPress={() => setVistaActual('ALMACEN_PLANTAS')}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+            <View style={styles.iconoAvanceOperacionesCircle}>
+              <Ionicons name="business" size={20} color="#071224" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.tituloAvanceOperaciones}>Avanzar a Página de Plantas</Text>
+              <Text style={styles.subAvanceOperaciones}>Directorio de 6 Plantas, Bitácoras y Mantenimiento ➔</Text>
+            </View>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color="#00A8E8" />
+        </TouchableOpacity>
+
+        {/* CABECERA DEL PIZARRÓN */}
+        <View style={styles.headerPizarronContainer}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerTitulo, { color: '#00A8E8', fontSize: 17 }]}>
+                Pizarrón Digital & Clasificados PCM
+              </Text>
+              <Text style={styles.headerSub}>
+                Mural oficial de convivencia, avisos institucionales, cumpleaños y clasificados:
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.btnPublicarPizarronHeader}
+              onPress={() => {
+                setNuevoAnuncioTipo(esJefatura ? 'EMPRESA' : 'CLASIFICADO');
+                setModalPublicarAnuncioVisible(true);
+              }}
+            >
+              <Ionicons name="add" size={16} color="#071224" />
+              <Text style={{ color: '#071224', fontWeight: 'bold', fontSize: 12 }}>+ Publicar</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* FILTROS HORIZONTALES */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 12 }}>
+            {[
+              { id: 'TODOS', label: `Todos (${anunciosMural.length})` },
+              { id: 'EMPRESA', label: `📢 Empresa (${anunciosMural.filter((a) => a.tipo === 'EMPRESA').length})` },
+              { id: 'CUMPLEANOS', label: `🎂 Cumpleaños (${anunciosMural.filter((a) => a.categoria === 'CUMPLEANOS').length})` },
+              { id: 'CLASIFICADOS', label: `🏷️ Clasificados (${anunciosMural.filter((a) => a.tipo === 'CLASIFICADO').length})` },
+              { id: 'AUTOS', label: `🚗 Autos (${anunciosMural.filter((a) => a.categoria === 'AUTOS').length})` },
+              { id: 'RENTAS', label: `🏠 Rentas (${anunciosMural.filter((a) => a.categoria === 'RENTAS').length})` },
+              { id: 'BAZAR', label: `📦 Bazar (${anunciosMural.filter((a) => a.categoria === 'BAZAR').length})` },
+            ].map((f) => {
+              const activo = filtroCategoriaMural === f.id;
+              return (
+                <TouchableOpacity
+                  key={f.id}
+                  style={[
+                    styles.chipEspecialidad,
+                    activo && { backgroundColor: '#00A8E8', borderColor: '#38BDF8' },
+                  ]}
+                  onPress={() => setFiltroCategoriaMural(f.id)}
+                >
+                  <Text style={[styles.textoChipEspecialidad, activo && { color: '#071224', fontWeight: 'bold' }]}>
+                    {f.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+
+        {/* CONTENIDO DEL PIZARRÓN */}
+        <ScrollView contentContainerStyle={{ padding: 16 }}>
+          {/* =============================================================== */}
+          {/* CARD ANIMADA DEL FESTEJO NAVIDEÑO PCM 2026 (PERSONALIZABLE)      */}
+          {/* =============================================================== */}
+          <Animated.View
+            style={[
+              styles.cardAnimadaNavidadPizarron,
+              {
+                transform: [{ scale: animBrillo }],
+              },
+            ]}
+          >
+            {/* Copos de nieve animados flotantes */}
+            <Animated.View
+              style={{
+                position: 'absolute',
+                top: 8,
+                right: 14,
+                flexDirection: 'row',
+                gap: 6,
+                transform: [
+                  {
+                    translateY: animNieve.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [-3, 5],
+                    }),
+                  },
+                ],
+              }}
+            >
+              <Text style={{ fontSize: 16 }}>❄️</Text>
+              <Text style={{ fontSize: 20 }}>✨</Text>
+              <Text style={{ fontSize: 14 }}>❄️</Text>
+            </Animated.View>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+              <Text style={{ fontSize: 22 }}>🎄</Text>
+              <View style={styles.badgeNavidadPizarron}>
+                <Text style={styles.badgeNavidadPizarronTexto}>
+                  {configNavidad.empresa}
+                </Text>
+              </View>
+              <Text style={{ fontSize: 22 }}>🎅</Text>
+            </View>
+
+            <Text style={styles.tituloNavidadPizarron}>
+              {configNavidad.titulo}
+            </Text>
+            <Text style={styles.subtituloNavidadPizarron}>
+              {configNavidad.subtitulo}
+            </Text>
+
+            {/* CAJA DE DETALLES DEL EVENTO */}
+            <View style={styles.cajaDetallesNavidadPizarron}>
+              <View style={styles.filaDetalleNavidadItem}>
+                <Ionicons name="calendar" size={16} color="#FBBF24" />
+                <Text style={styles.textoDetalleNavidadItem}>
+                  <Text style={{ fontWeight: 'bold', color: '#FBBF24' }}>Fecha: </Text>
+                  {configNavidad.fecha}
+                </Text>
+              </View>
+
+              <View style={styles.filaDetalleNavidadItem}>
+                <Ionicons name="time" size={16} color="#38BDF8" />
+                <Text style={styles.textoDetalleNavidadItem}>
+                  <Text style={{ fontWeight: 'bold', color: '#38BDF8' }}>Horario: </Text>
+                  {configNavidad.horario}
+                </Text>
+              </View>
+
+              <View style={styles.filaDetalleNavidadItem}>
+                <Ionicons name="location" size={16} color="#34D399" />
+                <Text style={styles.textoDetalleNavidadItem}>
+                  <Text style={{ fontWeight: 'bold', color: '#34D399' }}>Lugar: </Text>
+                  {configNavidad.lugar}
+                </Text>
+              </View>
+
+              <View style={[styles.filaDetalleNavidadItem, { marginBottom: 0 }]}>
+                <Ionicons name="trophy" size={16} color="#F472B6" />
+                <Text style={styles.textoDetalleNavidadItem}>
+                  <Text style={{ fontWeight: 'bold', color: '#F472B6' }}>Programa: </Text>
+                  {configNavidad.programa}
+                </Text>
+              </View>
+            </View>
+
+            {/* BOTONES INTERACTIVOS: VER INVITACIÓN OFICIAL / CÓMO LLEGAR / ASISTIR */}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <TouchableOpacity
+                style={[styles.btnVerInvitacionNavidad, { flex: 1.2 }]}
+                activeOpacity={0.85}
+                onPress={() => setModalNavidadVisible(true)}
+              >
+                <Ionicons name="sparkles" size={16} color="#FDE047" />
+                <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 12 }}>
+                  🎁 Ver Invitación Oficial
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.btnMapsNavidad}
+                activeOpacity={0.85}
+                onPress={abrirUbicacionSalon}
+              >
+                <Ionicons name="map-outline" size={16} color="#34D399" />
+                <Text style={styles.btnMapsNavidadTexto}>
+                  📍 Ver Mapa
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.btnRsvpNavidad}
+                activeOpacity={0.85}
+                onPress={confirmarAsistenciaNavidad}
+              >
+                <Ionicons name="checkmark-circle" size={16} color="#071224" />
+                <Text style={{ color: '#071224', fontWeight: 'bold', fontSize: 12 }}>
+                  🎟️ Boleto
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </Animated.View>
+
+          {/* LISTADO DE ANUNCIOS Y CLASIFICADOS */}
+          {anunciosFiltrados.length === 0 ? (
+            <View style={{ padding: 30, alignItems: 'center' }}>
+              <Text style={{ fontSize: 32, marginBottom: 8 }}>📋</Text>
+              <Text style={{ color: '#94A3B8', fontSize: 14, textAlign: 'center' }}>
+                No hay publicaciones registradas en esta categoría.
+              </Text>
+            </View>
+          ) : (
+            anunciosFiltrados.map((anuncio) => (
+              <View key={anuncio.id} style={styles.cardAnuncioMural}>
+                <View style={styles.cardAnuncioHeader}>
+                  <View style={[styles.badgeAnuncioCat, { backgroundColor: anuncio.colorBadge }]}>
+                    <Ionicons name={anuncio.icono} size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                    <Text style={styles.badgeAnuncioCatTexto}>{anuncio.categoriaLabel}</Text>
+                  </View>
+                  <Text style={styles.anuncioFechaTexto}>{anuncio.fecha}</Text>
+                </View>
+
+                <Text style={styles.anuncioTituloTexto}>{anuncio.titulo}</Text>
+                <Text style={styles.anuncioAutorTexto}>
+                  👤 {anuncio.autor} ({anuncio.nomina}) • {anuncio.depto}
+                </Text>
+                <Text style={styles.anuncioDescTexto}>{anuncio.descripcion}</Text>
+
+                {anuncio.precio && (
+                  <View style={styles.anuncioPrecioTag}>
+                    <Text style={styles.anuncioPrecioTexto}>🏷️ Precio: {anuncio.precio}</Text>
+                  </View>
+                )}
+
+                {anuncio.esNavidad && (
+                  <TouchableOpacity
+                    style={styles.btnVerInvitacionNavidad}
+                    activeOpacity={0.85}
+                    onPress={() => setModalNavidadVisible(true)}
+                  >
+                    <Ionicons name="sparkles" size={18} color="#FDE047" />
+                    <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 13 }}>
+                      🎁 Ver Invitación Navideña Animada
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                {anuncio.telefono && (
+                  <TouchableOpacity
+                    style={styles.btnContactoMural}
+                    activeOpacity={0.8}
+                    onPress={() => contactarAnuncianteMural(anuncio.telefono, anuncio.autor, anuncio.titulo)}
+                  >
+                    <Ionicons name="call-outline" size={16} color="#0B132B" />
+                    <Text style={styles.btnContactoMuralTexto}>
+                      💬 Contactar ({anuncio.telefono})
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            ))
+          )}
+        </ScrollView>
+
+        {/* =============================================================== */}
+        {/* MODAL 1: PUBLICAR ANUNCIO EN EL PIZARRÓN                         */}
+        {/* =============================================================== */}
+        <Modal visible={modalPublicarAnuncioVisible} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCardGrande}>
+              <Text style={styles.modalTitulo}>Publicar en el Pizarrón PCM</Text>
+              <Text style={styles.modalSub}>
+                Comparte avisos, felicitaciones o clasificados de compra, venta y renta con toda la planta.
+              </Text>
+
+              <Text style={styles.inputLabel}>TIPO DE PUBLICACIÓN</Text>
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                <TouchableOpacity
+                  style={[
+                    styles.chipEspecialidad,
+                    nuevoAnuncioTipo === 'CLASIFICADO' && { backgroundColor: '#00A8E8', borderColor: '#38BDF8' },
+                  ]}
+                  onPress={() => setNuevoAnuncioTipo('CLASIFICADO')}
+                >
+                  <Text style={[styles.textoChipEspecialidad, nuevoAnuncioTipo === 'CLASIFICADO' && { color: '#071224', fontWeight: 'bold' }]}>
+                    🏷️ Clasificado Particular
+                  </Text>
+                </TouchableOpacity>
+
+                {esJefatura && (
+                  <TouchableOpacity
+                    style={[
+                      styles.chipEspecialidad,
+                      nuevoAnuncioTipo === 'EMPRESA' && { backgroundColor: '#10B981', borderColor: '#34D399' },
+                    ]}
+                    onPress={() => setNuevoAnuncioTipo('EMPRESA')}
+                  >
+                    <Text style={[styles.textoChipEspecialidad, nuevoAnuncioTipo === 'EMPRESA' && { color: '#071224', fontWeight: 'bold' }]}>
+                      📢 Comunicado Empresa
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              <Text style={styles.inputLabel}>CATEGORÍA *</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginBottom: 10 }}>
+                {[
+                  { id: 'BAZAR', label: '🏷️ Bazar / Venta' },
+                  { id: 'AUTOS', label: '🚗 Vehículos' },
+                  { id: 'RENTAS', label: '🏠 Vivienda / Renta' },
+                  { id: 'CUMPLEANOS', label: '🎂 Cumpleaños' },
+                  { id: 'EVENTO', label: '🏆 Evento de Planta' },
+                ].map((c) => (
+                  <TouchableOpacity
+                    key={c.id}
+                    style={[
+                      styles.chipEspecialidad,
+                      nuevoAnuncioCat === c.id && { backgroundColor: '#F59E0B', borderColor: '#FBBF24' },
+                    ]}
+                    onPress={() => setNuevoAnuncioCat(c.id)}
+                  >
+                    <Text style={[styles.textoChipEspecialidad, nuevoAnuncioCat === c.id && { color: '#071224', fontWeight: 'bold' }]}>
+                      {c.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}</ScrollView>
+
+              <Text style={styles.inputLabel}>TÍTULO DEL ANUNCIO *</Text>
+              <TextInput
+                style={styles.textInput}
+                placeholder="Ej. Vendo Camioneta Ford 2018 / Renta cuarto amueblado"
+                placeholderTextColor="#64748B"
+                value={nuevoAnuncioTitulo}
+                onChangeText={setNuevoAnuncioTitulo}
+              />
+
+              <Text style={styles.inputLabel}>DESCRIPCIÓN DETALLADA *</Text>
+              <TextInput
+                style={[styles.textInput, { height: 75, textAlignVertical: 'top' }]}
+                placeholder="Detalla las características, estado físico, ubicación o mensaje..."
+                placeholderTextColor="#64748B"
+                multiline
+                value={nuevoAnuncioDesc}
+                onChangeText={setNuevoAnuncioDesc}
+              />
+
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.inputLabel}>PRECIO (OPCIONAL)</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Ej. $4,500 MXN"
+                    placeholderTextColor="#64748B"
+                    value={nuevoAnuncioPrecio}
+                    onChangeText={setNuevoAnuncioPrecio}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.inputLabel}>CONTACTO (EXT / CEL)</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Ej. Ext. 1024 / Cel"
+                    placeholderTextColor="#64748B"
+                    value={nuevoAnuncioTelefono}
+                    onChangeText={setNuevoAnuncioTelefono}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.filaBotonesModal}>
+                <TouchableOpacity
+                  style={[styles.btnModal, { backgroundColor: '#334155' }]}
+                  onPress={() => setModalPublicarAnuncioVisible(false)}
+                >
+                  <Text style={styles.btnModalTexto}>Cancelar</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.btnModal, { backgroundColor: '#00A8E8' }]}
+                  onPress={publicarAnuncioMural}
+                >
+                  <Text style={[styles.btnModalTexto, { color: '#071224', fontWeight: 'bold' }]}>
+                    📢 Publicar en Pizarrón
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* =============================================================== */}
+        {/* MODAL 2: PERSONALIZAR FESTEJO NAVIDEÑO (EDITABLE POR USUARIO)     */}
+        <Modal
+          visible={modalPersonalizarNavidadVisible}
+          transparent
+          animationType="slide"
+          onRequestClose={() => setModalPersonalizarNavidadVisible(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCardGrande, { maxHeight: '90%' }]}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <Text style={styles.modalTitulo}>✏️ Personalizar Festejo Navideño</Text>
+                  <TouchableOpacity onPress={() => setModalPersonalizarNavidadVisible(false)}>
+                    <Text style={{ color: '#94A3B8', fontSize: 20 }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+                <Text style={styles.modalSub}>
+                  Ajusta los datos del evento oficial (fecha, horario, sede y programa de rifa). Se reflejarán de inmediato en el Pizarrón y en la invitación animada:
+                </Text>
+
+                <Text style={styles.inputLabel}>TÍTULO DEL FESTEJO *</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={editNavidadTitulo}
+                  onChangeText={setEditNavidadTitulo}
+                  placeholder="Ej. GRAN FESTEJO NAVIDEÑO PCM 2026"
+                  placeholderTextColor="#64748B"
+                />
+
+                <Text style={styles.inputLabel}>SUBTÍTULO / DESCRIPCIÓN BREVE</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={editNavidadSubtitulo}
+                  onChangeText={setEditNavidadSubtitulo}
+                  placeholder="Ej. Cena de Fin de Año, Convivencia & Gran Rifa de Planta"
+                  placeholderTextColor="#64748B"
+                />
+
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.inputLabel}>FECHA DEL EVENTO *</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      value={editNavidadFecha}
+                      onChangeText={setEditNavidadFecha}
+                      placeholder="Ej. Viernes 18 de Diciembre de 2026"
+                      placeholderTextColor="#64748B"
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.inputLabel}>HORARIO *</Text>
+                    <TextInput
+                      style={styles.textInput}
+                      value={editNavidadHorario}
+                      onChangeText={setEditNavidadHorario}
+                      placeholder="Ej. A partir de las 18:30 hrs"
+                      placeholderTextColor="#64748B"
+                    />
+                  </View>
+                </View>
+
+                <Text style={styles.inputLabel}>LUGAR / SALÓN / SEDE *</Text>
+                <TextInput
+                  style={styles.textInput}
+                  value={editNavidadLugar}
+                  onChangeText={setEditNavidadLugar}
+                  placeholder="Ej. Salón Gran Salón Real • Área Guadalupe / Monterrey"
+                  placeholderTextColor="#64748B"
+                />
+
+                <Text style={styles.inputLabel}>PROGRAMA & PREMIOS DE RIFA *</Text>
+                <TextInput
+                  style={[styles.textInput, { height: 70, textAlignVertical: 'top' }]}
+                  multiline
+                  value={editNavidadPrograma}
+                  onChangeText={setEditNavidadPrograma}
+                  placeholder="Ej. Cena navideña, reconocimientos, mariachi y rifa de pantallas y regalos."
+                  placeholderTextColor="#64748B"
+                />
+
+                <Text style={styles.inputLabel}>MENSAJE DE AGRADECIMIENTO CORPORATIVO</Text>
+                <TextInput
+                  style={[styles.textInput, { height: 70, textAlignVertical: 'top' }]}
+                  multiline
+                  value={editNavidadMensaje}
+                  onChangeText={setEditNavidadMensaje}
+                  placeholder="Mensaje de felicitación para todos los turnos..."
+                  placeholderTextColor="#64748B"
+                />
+
+                <View style={styles.filaBotonesModal}>
+                  <TouchableOpacity
+                    style={[styles.btnModal, { backgroundColor: '#334155' }]}
+                    onPress={() => setModalPersonalizarNavidadVisible(false)}
+                  >
+                    <Text style={styles.btnModalTexto}>Cancelar</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.btnModal, { backgroundColor: '#10B981' }]}
+                    onPress={guardarPersonalizacionNavidad}
+                  >
+                    <Text style={[styles.btnModalTexto, { color: '#071224', fontWeight: 'bold' }]}>
+                      💾 Guardar Cambios
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+
+        {/* ============================================================= */}
+        {/* MODAL REPRODUCTOR DE VIDEO NAVIDEÑO PCM 2026                 */}
+        {/* ============================================================= */}
+        <Modal
+          visible={modalVideoNavidadVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setModalVideoNavidadVisible(false)}
+        >
+          <View style={styles.modalNavidadOverlay}>
+            <View style={[styles.cardModalNavidad, { maxWidth: 440 }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: 12 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Text style={{ fontSize: 22 }}>🎬</Text>
+                  <Text style={[styles.modalTituloRoles, { fontSize: 15 }]}>VIDEO NAVIDEÑO PCM 2026</Text>
+                </View>
+                <TouchableOpacity onPress={() => setModalVideoNavidadVisible(false)}>
+                  <Ionicons name="close" size={24} color="#94A3B8" />
+                </TouchableOpacity>
+              </View>
+
+              {/* CONTENEDOR DE REPRODUCCIÓN */}
+              <View style={styles.contenedorVideoPlayer}>
+                <Ionicons name="play-circle-outline" size={54} color="#FBBF24" />
+                <Text style={{ color: '#F1F5F9', fontWeight: 'bold', fontSize: 14, marginTop: 8, textAlign: 'center' }}>
+                  {configNavidad.videoTitulo || 'Video Conmemorativo de Fin de Año'}
+                </Text>
+                <Text style={{ color: '#38BDF8', fontSize: 11, textAlign: 'center', marginTop: 4, paddingHorizontal: 12 }} numberOfLines={1}>
+                  {configNavidad.videoUrl}
+                </Text>
+
+                <TouchableOpacity
+                  style={[styles.btnModal, { backgroundColor: '#F59E0B', marginTop: 14, paddingHorizontal: 20 }]}
+                  onPress={() => {
+                    Alert.alert(
+                      '🎬 Video Navideño PCM 2026',
+                      `Enlace de reproducción configurado:\n${configNavidad.videoUrl}\n\nPuedes cambiar este video en cualquier momento desde el botón "Personalizar".`
+                    );
+                  }}
+                >
+                  <Text style={[styles.btnModalTexto, { color: '#0B132B', fontWeight: 'bold' }]}>
+                    ▶️ Abrir Video Oficial
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              <Text style={{ color: '#94A3B8', fontSize: 11, textAlign: 'center', marginTop: 12, marginBottom: 14 }}>
+                💡 Enlace multimedia personalizable para toda la planta.
+              </Text>
+
+              <TouchableOpacity
+                style={[styles.btnModal, { backgroundColor: '#334155', width: '100%' }]}
+                onPress={() => setModalVideoNavidadVisible(false)}
+              >
+                <Text style={styles.btnModalTexto}>Cerrar Reproductor</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+
+        {/* =============================================================== */}
+        {/* MODAL 3: INVITACIÓN DE GALA NAVIDEÑA (CINEMÁTICA CON NIEVE)       */}
+        {/* =============================================================== */}
+        <Modal
+          visible={modalNavidadVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setModalNavidadVisible(false)}
+        >
+          <View style={styles.modalNavidadOverlay}>
+            <Animated.View
+              style={[
+                styles.cardModalNavidad,
+                {
+                  transform: [
+                    { scale: animBrillo },
+                    {
+                      translateY: animNieve.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [-4, 4],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              {/* COPOS DE NIEVE FLOTANTES EN CABECERA */}
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 16,
+                  flexDirection: 'row',
+                  gap: 8,
+                  zIndex: 10,
+                  transform: [
+                    {
+                      translateY: animNieve.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [-6, 6],
+                      }),
+                    },
+                  ],
+                }}
+              >
+                <Text style={{ fontSize: 18 }}>❄️</Text>
+                <Text style={{ fontSize: 22 }}>✨</Text>
+                <Text style={{ fontSize: 16 }}>❄️</Text>
+              </Animated.View>
+
+              {/* CABECERA FESTIVA CON MOÑO Y BADGE OFICIAL */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Text style={{ fontSize: 26 }}>🎀</Text>
+                <View style={{ backgroundColor: 'rgba(220, 38, 38, 0.2)', borderWidth: 1, borderColor: '#DC2626', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 }}>
+                  <Text style={{ color: '#F87171', fontWeight: 'bold', fontSize: 11, letterSpacing: 1 }}>
+                    {configNavidad.empresa}
+                  </Text>
+                </View>
+                <Text style={{ fontSize: 26 }}>🎄</Text>
+              </View>
+
+              {/* IMAGEN OFICIAL NUEVO LEÓN CON ANIMACIÓN DE MARCO DORADO */}
+              <ScrollView style={{ maxHeight: 420, width: '100%' }} showsVerticalScrollIndicator={false}>
+                <View style={styles.contenedorImagenInvitacionAnimada}>
+                  <Image
+                    source={{ uri: INVITACION_NUEVO_LEON_BASE64 }}
+                    style={styles.imagenInvitacionOficialModal}
+                    resizeMode="contain"
+                  />
+                </View>
+
+                {/* DETALLES DE LOGÍSTICA & SEDE */}
+                <View style={[styles.cajaDetallesNavidad, { marginTop: 10, marginBottom: 10 }]}>
+                  <View style={styles.filaDetalleNavidad}>
+                    <Ionicons name="calendar" size={17} color="#FBBF24" />
+                    <Text style={styles.textoDetalleNavidad}>
+                      <Text style={{ fontWeight: 'bold', color: '#FBBF24' }}>Fecha: </Text>
+                      {configNavidad.fecha} • {configNavidad.horario}
+                    </Text>
+                  </View>
+
+                  <View style={styles.filaDetalleNavidad}>
+                    <Ionicons name="location" size={17} color="#34D399" />
+                    <Text style={styles.textoDetalleNavidad}>
+                      <Text style={{ fontWeight: 'bold', color: '#34D399' }}>Lugar: </Text>
+                      {configNavidad.lugar}
+                    </Text>
+                  </View>
+
+                  <View style={[styles.filaDetalleNavidad, { marginBottom: 0 }]}>
+                    <Ionicons name="navigate-outline" size={17} color="#38BDF8" />
+                    <Text style={styles.textoDetalleNavidad}>
+                      <Text style={{ fontWeight: 'bold', color: '#38BDF8' }}>Dirección: </Text>
+                      {configNavidad.direccion}
+                    </Text>
+                  </View>
+                </View>
+              </ScrollView>
+
+              {/* BOTONES DE ACCIÓN: MAPA / ASISTENCIA / CERRAR */}
+              <View style={{ flexDirection: 'row', gap: 8, width: '100%', marginTop: 8 }}>
+                <TouchableOpacity
+                  style={[styles.btnMapsNavidad, { flex: 1, paddingVertical: 11 }]}
+                  activeOpacity={0.85}
+                  onPress={abrirUbicacionSalon}
+                >
+                  <Ionicons name="map" size={17} color="#34D399" />
+                  <Text style={[styles.btnMapsNavidadTexto, { fontSize: 12 }]}>Google Maps</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={{
+                    flex: 1.2,
+                    backgroundColor: '#10B981',
+                    paddingVertical: 11,
+                    borderRadius: 10,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    setModalNavidadVisible(false);
+                    confirmarAsistenciaNavidad();
+                  }}
+                >
+                  <Ionicons name="checkmark-circle" size={17} color="#FFFFFF" />
+                  <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 12 }}>¡Ahí estaré!</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={{
+                    flex: 0.7,
+                    backgroundColor: '#334155',
+                    paddingVertical: 11,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                  activeOpacity={0.8}
+                  onPress={() => setModalNavidadVisible(false)}
+                >
+                  <Text style={{ color: '#E2E8F0', fontWeight: 'bold', fontSize: 12 }}>Cerrar</Text>
+                </TouchableOpacity>
+              </View>
+            </Animated.View>
+          </View>
+        </Modal>
+
+        {/* =============================================================== */}
+        {/* MODAL 4: MATRIZ DE PERMISOS INSTITUCIONAL (RBAC)                 */}
+        {/* =============================================================== */}
+        <Modal
+          visible={modalPermisosVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setModalPermisosVisible(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCardGrande}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <View>
+                  <Text style={styles.modalTitulo}>Matriz de Permisos & Jerarquía</Text>
+                  <Text style={styles.modalSub}>
+                    {usuarioActivo?.nombre} • #{usuarioActivo?.nomina} ({usuarioActivo?.rol})
+                  </Text>
+                </View>
+                <TouchableOpacity onPress={() => setModalPermisosVisible(false)}>
+                  <Text style={{ color: '#94a3b8', fontSize: 20 }}>✕</Text>
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView style={{ maxHeight: 380 }}>
+                {[
+                  {
+                    modulo: '📢 Pizarrón PCM & Mural Comunitario',
+                    estado: '✅ Habilitado',
+                    color: '#4ade80',
+                    desc: 'Consulta general de avisos, felicitaciones y clasificados.',
+                  },
+                  {
+                    modulo: '🛠️ Taller de Mantenimiento',
+                    estado: esAlmacen ? '❌ Restringido' : esProgramador ? '👁️ Solo Consulta' : usuarioActivo?.rol === 'OPERADOR' ? '📝 Solicitud de Falla' : '✅ Habilitado',
+                    color: esAlmacen ? '#f87171' : usuarioActivo?.rol === 'OPERADOR' ? '#38bdf8' : '#4ade80',
+                    desc: 'Ejecución técnica de las 5 etapas y cronómetro en planta.',
+                  },
+                  {
+                    modulo: '🏭 Almacén General Multi-Planta',
+                    estado: usuarioActivo?.rol === 'OPERADOR' ? '👁️ Consulta Básica' : '✅ Habilitado',
+                    color: '#4ade80',
+                    desc: 'Consulta de stock en las 6 sedes de PCM.',
+                  },
+                  {
+                    modulo: '♻️ Almacén Alterno (Sobrantes)',
+                    estado: esAlmacen || esAdmin ? '✅ Gestión Total' : '👁️ Consulta y Carrito',
+                    color: '#4ade80',
+                    desc: 'Altas, codificación, ajustes y surtido con descuento.',
+                  },
+                  {
+                    modulo: '🛡️ Seguridad Industrial (EHS)',
+                    estado: '✅ Reporte Abierto',
+                    color: '#4ade80',
+                    desc: 'Notificación de condiciones inseguras y protocolo Cero Incidentes.',
+                  },
+                ].map((item, idx) => (
+                  <View key={idx} style={styles.filaPermisoItem}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.nombreModuloPermiso}>{item.modulo}</Text>
+                      <Text style={styles.descPermisoModulo}>{item.desc}</Text>
+                    </View>
+                    <View style={[styles.tagPermisoEstado, { borderColor: item.color }]}>
+                      <Text style={{ color: item.color, fontSize: 11, fontWeight: 'bold' }}>{item.estado}</Text>
+                    </View>
+                  </View>
+                ))}
+              </ScrollView>
+
+              <TouchableOpacity
+                style={[styles.btnModal, { backgroundColor: '#0284c7', marginTop: 14 }]}
+                onPress={() => setModalPermisosVisible(false)}
+              >
+                <Text style={styles.btnModalTexto}>Entendido</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
+        {/* =============================================================== */}
+        {/* MODAL 5: SELECTOR DE ROL RÁPIDO (CAMBIAR SESIÓN ACTIVA)         */}
+        {/* =============================================================== */}
+        <Modal
+          visible={modalCambioRolVisible}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setModalCambioRolVisible(false)}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalCardRoles}>
+              <View style={styles.modalHeaderRow}>
+                <Text style={styles.modalTituloRoles}>CAMBIAR SESIÓN ACTIVA</Text>
+                <TouchableOpacity onPress={() => setModalCambioRolVisible(false)}>
+                  <Ionicons name="close" size={22} color="#ffffff" />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.modalSubRoles}>
+                Selecciona el perfil para evaluar los permisos y pantallas de la app:
+              </Text>
+
+              {USUARIOS_ROLES.map((u) => {
+                const seleccionado = u.id === usuarioActivo?.id;
+                return (
+                  <TouchableOpacity
+                    key={u.id}
+                    style={[styles.itemRolModal, seleccionado && styles.itemRolModalActivo]}
+                    onPress={() => {
+                      setUsuarioActivo(u);
+                      setModalCambioRolVisible(false);
+                      Alert.alert('Sesión Actualizada', `Ahora operas como: ${u.nombre} (${u.rolLabel || u.rolCorto})`);
+                    }}
+                  >
+                    <View style={[styles.iconoRolCirculo, { backgroundColor: u.color }]}>
+                      <Ionicons name={u.icono} size={20} color="#0B132B" />
+                    </View>
+                    <View style={{ flex: 1, marginLeft: 12 }}>
+                      <Text style={styles.nombreRolModal}>{u.nombre}</Text>
+                      <Text style={styles.cargoRolModal}>
+                        {u.rolLabel || u.rolCorto} • Nómina #{u.nomina}
+                      </Text>
+                    </View>
+                    {seleccionado && <Ionicons name="checkmark-circle" size={22} color={u.color} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </Modal>
+      </SafeAreaView>
+    );
+  }
+
   if (vistaActual === 'TALLER_MANTENIMIENTO') {
     // Pestañas visibles según rol:
     // Técnico: únicamente Tablero (0) y Ejecución y HH (3)
@@ -4151,6 +6133,41 @@ const promedioAvanceParo = useMemo(() => {
         {/* =================================================================== */}
         {etapaPantalla === 0 && (
           <ScrollView contentContainerStyle={styles.scrollContenido}>
+
+          {/* BANNER ANIMADO DEL FESTEJO NAVIDEÑO PCM 2026 */}
+          <Animated.View
+            style={[
+              styles.cardNavidenaDestacada,
+              {
+                transform: [{ scale: animBrillo }],
+              },
+            ]}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <View style={styles.badgeNavidenoPill}>
+                <Ionicons name="snow-outline" size={14} color="#FFFFFF" style={{ marginRight: 4 }} />
+                <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 11 }}>DICIEMBRE 2026 • PCM</Text>
+              </View>
+              <Text style={{ color: '#FDE047', fontSize: 13, fontWeight: 'bold' }}>❄️ ¡Temporada Navideña!</Text>
+            </View>
+            <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', marginBottom: 4 }}>
+              🎄 Gran Festejo y Posada Navideña de Planta
+            </Text>
+            <Text style={{ color: '#CBD5E1', fontSize: 12, lineHeight: 18, marginBottom: 10 }}>
+              Ya está disponible la invitación formal para todos los colaboradores de PCM Papel y Empaque. Convivencia, rifa de regalos y cena de fin de año.
+            </Text>
+            <TouchableOpacity
+              style={[styles.btnVerInvitacionNavidad, { alignSelf: 'flex-start', marginTop: 0 }]}
+              activeOpacity={0.85}
+              onPress={() => setModalNavidadVisible(true)}
+            >
+              <Ionicons name="gift" size={17} color="#FDE047" />
+              <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 12 }}>
+                🎁 Abrir Invitación Animada
+              </Text>
+            </TouchableOpacity>
+          </Animated.View>
+
             {/* KPIS DE OPERACIONES */}
             <View style={styles.filaKPIs}>
               <View style={[styles.cardKPI, { borderLeftColor: '#00A8E8' }]}>
@@ -5349,14 +7366,14 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
           <TouchableOpacity
             style={styles.btnAtrasUniversal}
             activeOpacity={0.7}
-            onPress={() => setVistaActual('LOGIN')}
+            onPress={() => setVistaActual('PIZARRON_MURAL')}
           >
             <Ionicons name="arrow-back" size={15} color="#00A8E8" />
-            <Text style={styles.btnAtrasUniversalTexto}>Atrás</Text>
+            <Text style={styles.btnAtrasUniversalTexto}>Pizarrón</Text>
           </TouchableOpacity>
 
           <View style={styles.indicadorPantallaActualBadge}>
-            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>🇲🇽 Directorio Plantas</Text>
+            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>🏭 Pág. 3: Sedes PCM</Text>
           </View>
 
           <TouchableOpacity
@@ -5838,12 +7855,20 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
             <Text style={styles.headerTituloSeccion}>{tituloPantallaAlmacen}</Text>
             <Text style={{ color: '#00A8E8', fontSize: 11, fontWeight: '600' }}>{subTituloPantallaAlmacen}</Text>
           </View>
-          <TouchableOpacity
-            style={styles.btnTopAccion}
-            onPress={() => setModalCargaSobranteVisible(true)}
-          >
-            <Text style={styles.btnTopAccionTexto}>+ Codificar</Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <TouchableOpacity
+              style={[styles.btnTopAccion, { backgroundColor: '#10B981', borderColor: '#34D399' }]}
+              onPress={() => setModalReingresoProyectoVisible(true)}
+            >
+              <Text style={styles.btnTopAccionTexto}>📥 Retorno Proyecto</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.btnTopAccion}
+              onPress={() => setModalCargaSobranteVisible(true)}
+            >
+              <Text style={styles.btnTopAccionTexto}>+ Codificar</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* SUB-PESTAÑAS: CATÁLOGO / CARRITO / SURTIDO */}
@@ -6127,6 +8152,203 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
             </View>
           </View>
         </Modal>
+        {/* MODAL 1: REINGRESO MASIVO DE EXCEDENTES DE PROYECTO */}
+        <Modal visible={modalReingresoProyectoVisible} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCardGrande, { maxHeight: '90%' }]}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <Text style={styles.modalTitulo}>📥 Retorno Masivo de Excedentes de Proyecto</Text>
+                <Text style={styles.modalSub}>
+                  Reintegra al Almacén General de Planta los materiales y conexiones sobrantes de obras y proyectos.
+                </Text>
+
+                {/* CABECERA DE ENTREGA */}
+                <View style={{ backgroundColor: '#0B132B', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+                  <Text style={styles.inputLabel}>PROYECTO DE ORIGEN *</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Ej. Modernización Prensa MP-1 / Cogeneración Fase 3"
+                    placeholderTextColor="#64748B"
+                    value={proyOrigenDevolucion}
+                    onChangeText={setProyOrigenDevolucion}
+                  />
+
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>DEPTO. EMISOR *</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder="Ej. Instrumentación / Mecánica"
+                        placeholderTextColor="#64748B"
+                        value={deptoEmisorDevolucion}
+                        onChangeText={setDeptoEmisorDevolucion}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>RESPONSABLE QUE ENTREGA *</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder="Nombre y nómina"
+                        placeholderTextColor="#64748B"
+                        value={responsableEntregaDevolucion}
+                        onChangeText={setResponsableEntregaDevolucion}
+                      />
+                    </View>
+                  </View>
+                </View>
+
+                {/* BOTÓN CARGAR PLANTILLA */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <Text style={styles.inputLabel}>LISTA DE MATERIALES (EXCEL / CSV)</Text>
+                  <TouchableOpacity
+                    style={{ backgroundColor: '#1E293B', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, borderWidth: 1, borderColor: '#38BDF8' }}
+                    onPress={cargarEjemploMasivoExcedentes}
+                  >
+                    <Text style={{ color: '#38BDF8', fontSize: 11, fontWeight: 'bold' }}>⚡ Cargar Ejemplo / Plantilla</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <TextInput
+                  style={[styles.textInput, { height: 95, textAlignVertical: 'top', fontSize: 11, fontFamily: 'monospace' }]}
+                  placeholder="Pega aquí los renglones de tu archivo Excel o CSV:\nCODIGO, DESCRIPCION, CANTIDAD, UNIDAD, ESTADO"
+                  placeholderTextColor="#64748B"
+                  multiline
+                  value={textoMasivoDevolucion}
+                  onChangeText={setTextoMasivoDevolucion}
+                />
+
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: '#0284C7',
+                    paddingVertical: 10,
+                    borderRadius: 8,
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}
+                  onPress={procesarTextoMasivoExcedentes}
+                >
+                  <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 12 }}>
+                    🔍 Validar y Previsualizar Partidas ({partidasValidadasDevolucion.length})
+                  </Text>
+                </TouchableOpacity>
+
+                {/* TABLA PREVIA DE PARTIDAS VALIDADAS */}
+                {partidasValidadasDevolucion.length > 0 && (
+                  <View style={styles.tablaPreviaPartidas}>
+                    <View style={styles.filaTablaPreviaHeader}>
+                      <Text style={[styles.colTablaPreviaHeader, { width: 30 }]}>#</Text>
+                      <Text style={[styles.colTablaPreviaHeader, { width: 85 }]}>Código</Text>
+                      <Text style={[styles.colTablaPreviaHeader, { flex: 1 }]}>Descripción</Text>
+                      <Text style={[styles.colTablaPreviaHeader, { width: 55, textAlign: 'center' }]}>Cant</Text>
+                    </View>
+                    {partidasValidadasDevolucion.map((partida, idx) => (
+                      <View key={partida.id} style={styles.filaTablaPreviaItem}>
+                        <Text style={[styles.colTablaPreviaTexto, { width: 30, color: '#94A3B8' }]}>{idx + 1}</Text>
+                        <Text style={[styles.colTablaPreviaTexto, { width: 85, color: '#38BDF8', fontWeight: 'bold' }]}>{partida.codigo}</Text>
+                        <Text style={[styles.colTablaPreviaTexto, { flex: 1 }]} numberOfLines={1}>{partida.descripcion}</Text>
+                        <Text style={[styles.colTablaPreviaTexto, { width: 55, textAlign: 'center', color: '#10B981', fontWeight: 'bold' }]}>
+                          {partida.cantidad} {partida.unidad}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                <View style={styles.filaBotonesModal}>
+                  <TouchableOpacity
+                    style={[styles.btnModal, { backgroundColor: '#334155' }]}
+                    onPress={() => setModalReingresoProyectoVisible(false)}
+                  >
+                    <Text style={styles.btnModalTexto}>Cancelar</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.btnModal, { backgroundColor: '#10B981' }]}
+                    onPress={confirmarIngresoStockExcedentes}
+                  >
+                    <Text style={[styles.btnModalTexto, { fontWeight: 'bold' }]}>
+                      📦 Confirmar e Ingresar a Stock
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+
+        {/* MODAL 2: COMPROBANTE OFICIAL DIGITAL DE RETORNO */}
+        <Modal visible={modalComprobanteVisible} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCardGrande, { maxHeight: '90%' }]}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                <View style={styles.comprobanteBoxOficial}>
+                  <Text style={styles.comprobanteTituloOficial}>COMPROBANTE OFICIAL DE RETORNO</Text>
+                  <Text style={styles.comprobanteSubOficial}>ALMACÉN GENERAL • PLANTA GUADALUPE / MONTERREY</Text>
+
+                  {comprobanteActivo && (
+                    <>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>FOLIO DE DEVOLUCIÓN:</Text>
+                        <Text style={[styles.comprobanteValor, { color: '#F59E0B' }]}>{comprobanteActivo.folio}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>FECHA Y HORA:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.fechaHora}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>PROYECTO ORIGEN:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.proyectoOrigen}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>DEPTO. EMISOR:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.deptoEmisor}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>ENTREGÓ:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.responsableEntrega}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>RECIBIÓ (ALMACÉN):</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.almacenistaRecibe}</Text>
+                      </View>
+
+                      <Text style={[styles.inputLabel, { marginTop: 14, color: '#00A8E8' }]}>
+                        PARTIDAS INGRESADAS AL INVENTARIO ({comprobanteActivo.totalPartidas}):
+                      </Text>
+                      {comprobanteActivo.partidas.map((item, i) => (
+                        <View key={item.id} style={{ paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#1E293B' }}>
+                          <Text style={{ color: '#E2E8F0', fontSize: 11 }}>
+                            {i + 1}. <Text style={{ color: '#38BDF8', fontWeight: 'bold' }}>[{item.codigo}]</Text> {item.descripcion}
+                          </Text>
+                          <Text style={{ color: '#10B981', fontSize: 10, fontWeight: 'bold' }}>
+                            Cant: {item.cantidad} {item.unidad} • Estado: {item.estado}
+                          </Text>
+                        </View>
+                      ))}
+                    </>
+                  )}
+                </View>
+
+                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
+                  <TouchableOpacity
+                    style={[styles.btnModal, { flex: 1, backgroundColor: '#0284C7' }]}
+                    onPress={copiarComprobanteDevolucion}
+                  >
+                    <Text style={styles.btnModalTexto}>📋 Copiar Comprobante</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.btnModal, { flex: 1, backgroundColor: '#334155' }]}
+                    onPress={() => setModalComprobanteVisible(false)}
+                  >
+                    <Text style={styles.btnModalTexto}>Cerrar Acuse</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+
       </SafeAreaView>
     );
   }
@@ -7450,6 +9672,605 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
   // ============================================================================
   // VISTA: BITACORA_GENERAL_MENU (MENÚ DE 4 DIVISIONES - PRD PCM)
   // ============================================================================
+    // ==========================================================================
+  // VISTA 1: FORMULARIO DE EVALUACIÓN UAT (ESTRELLAS + DICTAMEN + 3 CAMPOS)
+  // ==========================================================================
+  if (vistaActual === 'FORMULARIO_EVALUACION') {
+    const renderSelectorEstrellas = (valorActual, onChange) => {
+      return (
+        <View style={{ flexDirection: 'row', gap: 8, marginVertical: 4 }}>
+          {[1, 2, 3, 4, 5].map((num) => (
+            <TouchableOpacity
+              key={num}
+              activeOpacity={0.7}
+              onPress={() => onChange(num)}
+              style={{ padding: 4 }}
+            >
+              <Ionicons
+                name={num <= valorActual ? 'star' : 'star-outline'}
+                size={28}
+                color={num <= valorActual ? '#F59E0B' : '#475569'}
+              />
+            </TouchableOpacity>
+          ))}
+          <Text style={{ color: '#F59E0B', fontWeight: 'bold', fontSize: 16, alignSelf: 'center', marginLeft: 6 }}>
+            {valorActual} / 5
+          </Text>
+        </View>
+      );
+    };
+
+    return (
+      <SafeAreaView style={styles.safeContainer}>
+        <StatusBar barStyle="light-content" backgroundColor="#071224" />
+
+        {/* BARRA SUPERIOR UNIVERSAL */}
+        <View style={styles.barraNavGlobalUniversal}>
+          <TouchableOpacity
+            style={styles.btnAtrasUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('MENU')}
+          >
+            <Ionicons name="arrow-back" size={15} color="#00A8E8" />
+            <Text style={styles.btnAtrasUniversalTexto}>Atrás</Text>
+          </TouchableOpacity>
+
+          <View style={styles.indicadorPantallaActualBadge}>
+            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>⭐ Formulario UAT</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.btnInicioUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('LOGIN')}
+          >
+            <Ionicons name="home" size={15} color="#EF476F" />
+            <Text style={styles.btnInicioUniversalTexto}>Inicio</Text>
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView contentContainerStyle={[styles.scrollMenu, { paddingBottom: 60 }]}>
+          {/* CABECERA */}
+          <View style={[styles.cardSeccionFormulario, { borderColor: '#F59E0B', borderWidth: 1.5 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+              <Ionicons name="clipboard-outline" size={24} color="#F59E0B" style={{ marginRight: 8 }} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.headerTitulo, { color: '#F59E0B', fontSize: 17 }]}>
+                  Cuestionario de Aceptación de la App
+                </Text>
+                <Text style={styles.headerSub}>
+                  Evaluador: {usuarioActivo?.nombre} (Nómina #{usuarioActivo?.nomina} • {usuarioActivo?.rolCorto})
+                </Text>
+              </View>
+            </View>
+            <Text style={{ color: '#94A3B8', fontSize: 12, lineHeight: 18 }}>
+              Por favor califica tu experiencia de uso en planta. Los campos de retroalimentación están clasificados para canalizar tus observaciones de forma directa.
+            </Text>
+          </View>
+
+          {/* SELECCIÓN DE MÓDULO EVALUADO */}
+          <View style={styles.cardSeccionFormulario}>
+            <Text style={styles.labelCampo}>1. MÓDULO PRINCIPAL EVALUADO</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 }}>
+              {[
+                'Toda la Plataforma',
+                'Taller de Instrumentación',
+                'Bitácora de Producción',
+                'Bitácora de Mantenimiento',
+                'Almacén & Refacciones',
+                'Seguridad LOTO EHS',
+              ].map((mod) => {
+                const activo = evalModulo === mod;
+                return (
+                  <TouchableOpacity
+                    key={mod}
+                    style={[
+                      styles.chipEspecialidad,
+                      activo && { backgroundColor: '#00A8E8', borderColor: '#38BDF8' },
+                    ]}
+                    onPress={() => setEvalModulo(mod)}
+                  >
+                    <Text style={[styles.chipEspecialidadTexto, activo && { color: '#071224', fontWeight: 'bold' }]}>
+                      {mod}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* CALIFICACIÓN EN ESTRELLAS */}
+          <View style={styles.cardSeccionFormulario}>
+            <Text style={styles.labelCampo}>2. CALIFICACIÓN OPERATIVA (1 A 5 ESTRELLAS)</Text>
+
+            <View style={{ marginBottom: 12 }}>
+              <Text style={{ color: '#E2E8F0', fontSize: 13, fontWeight: '600' }}>
+                ⚡ Velocidad de Carga y Respuesta:
+              </Text>
+              <Text style={{ color: '#94A3B8', fontSize: 11, marginBottom: 4 }}>
+                ¿La app abre rápido y las pantallas cargan sin congelarse?
+              </Text>
+              {renderSelectorEstrellas(evalEstrellasVelocidad, setEvalEstrellasVelocidad)}
+            </View>
+
+            <View style={{ marginBottom: 12, borderTopWidth: 1, borderTopColor: '#1E293B', paddingTop: 10 }}>
+              <Text style={{ color: '#E2E8F0', fontSize: 13, fontWeight: '600' }}>
+                🧭 Facilidad de Navegación y Botones de Retorno:
+              </Text>
+              <Text style={{ color: '#94A3B8', fontSize: 11, marginBottom: 4 }}>
+                ¿La barra superior [Atrás] e [Inicio] te permite moverte con soltura?
+              </Text>
+              {renderSelectorEstrellas(evalEstrellasNavegacion, setEvalEstrellasNavegacion)}
+            </View>
+
+            <View style={{ borderTopWidth: 1, borderTopColor: '#1E293B', paddingTop: 10 }}>
+              <Text style={{ color: '#E2E8F0', fontSize: 13, fontWeight: '600' }}>
+                🏭 Claridad y Utilidad para Trabajo en Piso:
+              </Text>
+              <Text style={{ color: '#94A3B8', fontSize: 11, marginBottom: 4 }}>
+                ¿El modo oscuro, textos y formularios facilitan la captura en nave?
+              </Text>
+              {renderSelectorEstrellas(evalEstrellasUtilidad, setEvalEstrellasUtilidad)}
+            </View>
+          </View>
+
+          {/* DICTAMEN DE ACEPTACIÓN */}
+          <View style={styles.cardSeccionFormulario}>
+            <Text style={styles.labelCampo}>3. DICTAMEN FINAL DE ACEPTACIÓN *</Text>
+            <View style={{ gap: 8, marginTop: 6 }}>
+              {[
+                {
+                  id: 'ACEPTADA_SIN_CAMBIOS',
+                  titulo: '✅ Aceptada sin observaciones',
+                  desc: 'Lista para implementación oficial en los turnos de planta.',
+                  color: '#06D6A0',
+                },
+                {
+                  id: 'ACEPTADA_CON_OBSERVACIONES',
+                  titulo: '⚠️ Aceptada con observaciones menores',
+                  desc: 'Aprobada para operar; incluir sugerencias en siguientes entregas.',
+                  color: '#FFD166',
+                },
+                {
+                  id: 'REQUIERE_AJUSTES',
+                  titulo: '⛔ Requiere ajustes antes de liberar',
+                  desc: 'Se identificó alguna falla crítica o bloqueo que debe corregirse.',
+                  color: '#EF476F',
+                },
+              ].map((opc) => {
+                const activo = evalDictamen === opc.id;
+                return (
+                  <TouchableOpacity
+                    key={opc.id}
+                    style={[
+                      styles.tarjetaElementoLista,
+                      {
+                        borderWidth: 1.5,
+                        borderColor: activo ? opc.color : '#1E293B',
+                        backgroundColor: activo ? 'rgba(255, 255, 255, 0.04)' : '#0F172A',
+                        padding: 12,
+                      },
+                    ]}
+                    activeOpacity={0.8}
+                    onPress={() => setEvalDictamen(opc.id)}
+                  >
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ color: opc.color, fontWeight: 'bold', fontSize: 14 }}>
+                        {opc.titulo}
+                      </Text>
+                      {activo && <Ionicons name="checkmark-circle" size={18} color={opc.color} />}
+                    </View>
+                    <Text style={{ color: '#94A3B8', fontSize: 12, marginTop: 4 }}>
+                      {opc.desc}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* 3 CAMPOS DIFERENCIADOS DE RETROALIMENTACIÓN */}
+          <View style={styles.cardSeccionFormulario}>
+            <Text style={styles.labelCampo}>4. DETALLE DE RETROALIMENTACIÓN CLASIFICADA</Text>
+
+            {/* CAMPO 1: REPORTE DE FALLAS O BUGS */}
+            <View style={{ marginTop: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                <Ionicons name="bug-outline" size={16} color="#EF476F" style={{ marginRight: 6 }} />
+                <Text style={{ color: '#EF476F', fontWeight: 'bold', fontSize: 13 }}>
+                  Reporte de Fallas o Errores Técnicos (Bugs)
+                </Text>
+                {evalDictamen === 'REQUIERE_AJUSTES' && (
+                  <Text style={{ color: '#EF476F', fontSize: 11, fontWeight: 'bold', marginLeft: 4 }}>* Requerido</Text>
+                )}
+              </View>
+              <TextInput
+                style={[styles.inputTextoMultilinea, { height: 75, borderColor: '#EF476F' }]}
+                value={evalFallas}
+                onChangeText={setEvalFallas}
+                placeholder="Ej: Al presionar guardar en Etapa 3 en mi celular se recortó el botón..."
+                placeholderTextColor="#64748B"
+                multiline
+              />
+            </View>
+
+            {/* CAMPO 2: SUGERENCIAS DE MEJORA O NUEVAS FUNCIONES */}
+            <View style={{ marginTop: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                <Ionicons name="bulb-outline" size={16} color="#38BDF8" style={{ marginRight: 6 }} />
+                <Text style={{ color: '#38BDF8', fontWeight: 'bold', fontSize: 13 }}>
+                  Sugerencias de Mejora / Nuevas Funciones
+                </Text>
+              </View>
+              <TextInput
+                style={[styles.inputTextoMultilinea, { height: 75, borderColor: '#38BDF8' }]}
+                value={evalMejoras}
+                onChangeText={setEvalMejoras}
+                placeholder="Ej: Me gustaría que en la bitácora de paros podamos adjuntar fotos de la falla..."
+                placeholderTextColor="#64748B"
+                multiline
+              />
+            </View>
+
+            {/* CAMPO 3: OBSERVACIONES GENERALES */}
+            <View style={{ marginTop: 14 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                <Ionicons name="chatbubbles-outline" size={16} color="#06D6A0" style={{ marginRight: 6 }} />
+                <Text style={{ color: '#06D6A0', fontWeight: 'bold', fontSize: 13 }}>
+                  Observaciones Generales o Comentarios de Piso
+                </Text>
+              </View>
+              <TextInput
+                style={[styles.inputTextoMultilinea, { height: 75, borderColor: '#06D6A0' }]}
+                value={evalComentarios}
+                onChangeText={setEvalComentarios}
+                placeholder="Ej: La navegación entre etapas es muy intuitiva y rápida para el turno nocturno..."
+                placeholderTextColor="#64748B"
+                multiline
+              />
+            </View>
+
+            {/* BOTÓN ENVIAR */}
+            <TouchableOpacity
+              style={[styles.btnGuardarAccion, { backgroundColor: '#F59E0B', marginTop: 18 }]}
+              activeOpacity={0.8}
+              onPress={registrarEvaluacionUAT}
+            >
+              <Ionicons name="send-outline" size={18} color="#071224" />
+              <Text style={[styles.btnGuardarAccionTexto, { color: '#071224', fontWeight: 'bold' }]}>
+                Enviar Evaluación y Publicar en el Muro
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // ==========================================================================
+  // VISTA 2: DASHBOARD DE EVALUACIONES (MURO UAT CON KPIS Y RETROALIMENTACIÓN)
+  // ==========================================================================
+  if (vistaActual === 'DASHBOARD_EVALUACIONES') {
+    const total = evaluacionesUAT.length;
+    const promedioGeneral =
+      total > 0
+        ? (evaluacionesUAT.reduce((acc, e) => acc + (e.promedio || 5), 0) / total).toFixed(1)
+        : '5.0';
+
+    const aceptadasSin = evaluacionesUAT.filter((e) => e.dictamen === 'ACEPTADA_SIN_CAMBIOS').length;
+    const aceptadasCon = evaluacionesUAT.filter((e) => e.dictamen === 'ACEPTADA_CON_OBSERVACIONES').length;
+    const porcentajeAprobacion =
+      total > 0 ? Math.round(((aceptadasSin + aceptadasCon) / total) * 100) : 100;
+
+    const evaluacionesFiltradas =
+      filtroDictamenDashboard === 'TODAS'
+        ? evaluacionesUAT
+        : evaluacionesUAT.filter((e) => e.dictamen === filtroDictamenDashboard);
+
+    return (
+      <SafeAreaView style={styles.safeContainer}>
+        <StatusBar barStyle="light-content" backgroundColor="#071224" />
+
+        {/* BARRA SUPERIOR UNIVERSAL */}
+        <View style={styles.barraNavGlobalUniversal}>
+          <TouchableOpacity
+            style={styles.btnAtrasUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('MENU')}
+          >
+            <Ionicons name="arrow-back" size={15} color="#00A8E8" />
+            <Text style={styles.btnAtrasUniversalTexto}>Atrás</Text>
+          </TouchableOpacity>
+
+          <View style={styles.indicadorPantallaActualBadge}>
+            <Text style={styles.indicadorPantallaActualTexto} numberOfLines={1}>📊 Muro UAT</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.btnInicioUniversal}
+            activeOpacity={0.7}
+            onPress={() => setVistaActual('LOGIN')}
+          >
+            <Ionicons name="home" size={15} color="#EF476F" />
+            <Text style={styles.btnInicioUniversalTexto}>Inicio</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* CABECERA */}
+        <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, backgroundColor: '#0B132B' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerTitulo, { color: '#F59E0B', fontSize: 17 }]}>
+                Muro de Evaluaciones de Usuario (UAT)
+              </Text>
+              <Text style={styles.headerSub}>
+                Monitoreo en tiempo real de aceptación, fallas y propuestas en planta:
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#F59E0B',
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+              }}
+              onPress={() => setVistaActual('FORMULARIO_EVALUACION')}
+            >
+              <Ionicons name="add" size={16} color="#071224" />
+              <Text style={{ color: '#071224', fontWeight: 'bold', fontSize: 12 }}>+ Evaluar</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* TARJETAS DE KPIS */}
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <View style={[styles.cardKpiAlmacen, { flex: 1, backgroundColor: '#0F172A', borderColor: '#F59E0B', borderWidth: 1 }]}>
+              <Text style={styles.cardKpiTitulo}>CALIFICACIÓN</Text>
+              <Text style={[styles.cardKpiValor, { color: '#F59E0B' }]}>⭐ {promedioGeneral}</Text>
+              <Text style={styles.cardKpiSub}>Escala 1 a 5</Text>
+            </View>
+
+            <View style={[styles.cardKpiAlmacen, { flex: 1, backgroundColor: '#0F172A', borderColor: '#38BDF8', borderWidth: 1 }]}>
+              <Text style={styles.cardKpiTitulo}>TOTAL OPINIONES</Text>
+              <Text style={[styles.cardKpiValor, { color: '#38BDF8' }]}>{total}</Text>
+              <Text style={styles.cardKpiSub}>Evaluadores</Text>
+            </View>
+
+            <View style={[styles.cardKpiAlmacen, { flex: 1, backgroundColor: '#0F172A', borderColor: '#06D6A0', borderWidth: 1 }]}>
+              <Text style={styles.cardKpiTitulo}>ACEPTACIÓN</Text>
+              <Text style={[styles.cardKpiValor, { color: '#06D6A0' }]}>{porcentajeAprobacion}%</Text>
+              <Text style={styles.cardKpiSub}>Favorable</Text>
+            </View>
+          </View>
+
+          {/* FILTRO POR DICTAMEN */}
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <TouchableOpacity
+              style={[styles.btnEspecialidadAccion, { flex: 1, backgroundColor: '#0284C7', borderColor: '#38BDF8' }]}
+              onPress={() => setVistaActual('FORMULARIO_EVALUACION')}
+            >
+              <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 13, textAlign: 'center' }}>
+                ⭐ Evaluar
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.btnEspecialidadAccion, { flex: 1, backgroundColor: cargandoMuroUAT ? '#0D9488' : '#0F766E', borderColor: '#14B8A6' }]}
+              onPress={() => cargarEvaluacionesNube(true)}
+            >
+              <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 13, textAlign: 'center' }}>
+                {cargandoMuroUAT ? '🔄 Sincronizando...' : '☁️ Actualizar Nube'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.btnEspecialidadAccion, { flex: 1, backgroundColor: '#1E293B', borderColor: '#475569' }]}
+              onPress={copiarReporteEvaluaciones}
+            >
+              <Text style={{ color: '#E2E8F0', fontWeight: 'bold', fontSize: 13, textAlign: 'center' }}>
+                📋 Copiar
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginTop: 12 }}>
+            {[
+              { id: 'TODAS', label: `Todas (${total})` },
+              { id: 'ACEPTADA_SIN_CAMBIOS', label: `Aceptadas (${aceptadasSin})` },
+              { id: 'ACEPTADA_CON_OBSERVACIONES', label: `Con Obs. (${aceptadasCon})` },
+              { id: 'REQUIERE_AJUSTES', label: `Ajustes (${evaluacionesUAT.filter((e) => e.dictamen === 'REQUIERE_AJUSTES').length})` },
+            ].map((f) => {
+              const activo = filtroDictamenDashboard === f.id;
+              return (
+                <TouchableOpacity
+                  key={f.id}
+                  style={[
+                    styles.chipEspecialidad,
+                    activo && { backgroundColor: '#F59E0B', borderColor: '#FBBF24' },
+                  ]}
+                  onPress={() => setFiltroDictamenDashboard(f.id)}
+                >
+                  <Text style={[styles.chipEspecialidadTexto, activo && { color: '#071224', fontWeight: 'bold' }]}>
+                    {f.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+
+        {/* LISTADO DE EVALUACIONES */}
+        <ScrollView contentContainerStyle={[styles.scrollMenu, { paddingBottom: 60 }]}>
+          {evaluacionesFiltradas.length === 0 ? (
+            <View style={[styles.tarjetaElementoLista, { alignItems: 'center', paddingVertical: 30 }]}>
+              <Ionicons name="chatbubble-ellipses-outline" size={40} color="#64748B" />
+              <Text style={{ color: '#94A3B8', fontSize: 14, marginTop: 8 }}>
+                No hay evaluaciones registradas con el filtro seleccionado.
+              </Text>
+            </View>
+          ) : (
+            evaluacionesFiltradas.map((ev) => {
+              const esSinCambios = ev.dictamen === 'ACEPTADA_SIN_CAMBIOS';
+              const esConObs = ev.dictamen === 'ACEPTADA_CON_OBSERVACIONES';
+              const dictamenColor = esSinCambios ? '#06D6A0' : esConObs ? '#FFD166' : '#EF476F';
+              const dictamenTexto = esSinCambios
+                ? 'ACEPTADA SIN CAMBIOS'
+                : esConObs
+                ? 'ACEPTADA CON OBSERVACIONES'
+                : 'REQUIERE AJUSTES';
+
+              return (
+                <View
+                  key={ev.id}
+                  style={[
+                    styles.tarjetaElementoLista,
+                    {
+                      borderColor: dictamenColor,
+                      borderWidth: 1.5,
+                      backgroundColor: '#0F172A',
+                      padding: 14,
+                      marginBottom: 12,
+                    },
+                  ]}
+                >
+                  {/* ENCABEZADO EVALUADOR */}
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <View style={{ flex: 1 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Ionicons name="person-circle-outline" size={20} color="#38BDF8" />
+                        <Text style={[styles.tarjetaElementoTitulo, { color: '#FFFFFF', marginLeft: 6, fontSize: 15 }]}>
+                          {ev.evaluador}
+                        </Text>
+                      </View>
+                      <Text style={{ color: '#94A3B8', fontSize: 11, marginTop: 2 }}>
+                        Nómina #{ev.nomina} • {ev.rol} • {ev.fechaHora}
+                      </Text>
+                    </View>
+
+                    <View
+                      style={[
+                        styles.badgePermisoModulo,
+                        { backgroundColor: dictamenColor, paddingHorizontal: 8, paddingVertical: 4 },
+                      ]}
+                    >
+                      <Text style={[styles.badgePermisoTexto, { color: '#071224', fontWeight: 'bold', fontSize: 10 }]}>
+                        {dictamenTexto}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* ESTRELLAS Y MÓDULO */}
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      backgroundColor: 'rgba(255, 255, 255, 0.03)',
+                      padding: 8,
+                      borderRadius: 8,
+                      marginVertical: 10,
+                    }}
+                  >
+                    <View>
+                      <Text style={{ color: '#94A3B8', fontSize: 10 }}>MÓDULO EVALUADO</Text>
+                      <Text style={{ color: '#38BDF8', fontWeight: 'bold', fontSize: 12 }}>{ev.moduloEvaluado}</Text>
+                    </View>
+                    <View style={{ alignItems: 'flex-end' }}>
+                      <Text style={{ color: '#94A3B8', fontSize: 10 }}>PROMEDIO</Text>
+                      <Text style={{ color: '#F59E0B', fontWeight: 'bold', fontSize: 14 }}>
+                        ⭐ {ev.promedio} / 5.0
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* DESGLOSE RÁPIDO DE ESTRELLAS */}
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginBottom: 10 }}>
+                    <Text style={{ color: '#CBD5E1', fontSize: 11 }}>
+                      ⚡ Vel: <Text style={{ color: '#F59E0B', fontWeight: 'bold' }}>{ev.estrellasVelocidad}★</Text>
+                    </Text>
+                    <Text style={{ color: '#CBD5E1', fontSize: 11 }}>
+                      🧭 Nav: <Text style={{ color: '#F59E0B', fontWeight: 'bold' }}>{ev.estrellasNavegacion}★</Text>
+                    </Text>
+                    <Text style={{ color: '#CBD5E1', fontSize: 11 }}>
+                      🏭 Piso: <Text style={{ color: '#F59E0B', fontWeight: 'bold' }}>{ev.estrellasUtilidad}★</Text>
+                    </Text>
+                  </View>
+
+                  {/* CAJA 1: REPORTE DE FALLAS (SI TIENE) */}
+                  {ev.fallas ? (
+                    <View
+                      style={{
+                        backgroundColor: 'rgba(239, 71, 111, 0.1)',
+                        borderWidth: 1,
+                        borderColor: '#EF476F',
+                        borderRadius: 8,
+                        padding: 10,
+                        marginBottom: 8,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
+                        <Ionicons name="bug-outline" size={14} color="#EF476F" />
+                        <Text style={{ color: '#EF476F', fontWeight: 'bold', fontSize: 11, marginLeft: 4 }}>
+                          FALLA REPORTADA (BUG):
+                        </Text>
+                      </View>
+                      <Text style={{ color: '#E2E8F0', fontSize: 12, lineHeight: 16 }}>{ev.fallas}</Text>
+                    </View>
+                  ) : null}
+
+                  {/* CAJA 2: PROPUESTA DE MEJORA (SI TIENE) */}
+                  {ev.mejoras ? (
+                    <View
+                      style={{
+                        backgroundColor: 'rgba(56, 189, 248, 0.08)',
+                        borderWidth: 1,
+                        borderColor: '#38BDF8',
+                        borderRadius: 8,
+                        padding: 10,
+                        marginBottom: 8,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
+                        <Ionicons name="bulb-outline" size={14} color="#38BDF8" />
+                        <Text style={{ color: '#38BDF8', fontWeight: 'bold', fontSize: 11, marginLeft: 4 }}>
+                          PROPUESTA DE MEJORA:
+                        </Text>
+                      </View>
+                      <Text style={{ color: '#E2E8F0', fontSize: 12, lineHeight: 16 }}>{ev.mejoras}</Text>
+                    </View>
+                  ) : null}
+
+                  {/* CAJA 3: COMENTARIOS GENERALES (SI TIENE) */}
+                  {ev.comentarios ? (
+                    <View
+                      style={{
+                        backgroundColor: 'rgba(6, 214, 160, 0.08)',
+                        borderWidth: 1,
+                        borderColor: '#06D6A0',
+                        borderRadius: 8,
+                        padding: 10,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
+                        <Ionicons name="chatbubbles-outline" size={14} color="#06D6A0" />
+                        <Text style={{ color: '#06D6A0', fontWeight: 'bold', fontSize: 11, marginLeft: 4 }}>
+                          COMENTARIO DE PISO:
+                        </Text>
+                      </View>
+                      <Text style={{ color: '#E2E8F0', fontSize: 12, lineHeight: 16 }}>{ev.comentarios}</Text>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   if (vistaActual === 'BITACORA_GENERAL_MENU') {
     return (
       <SafeAreaView style={styles.safeContainer}>
@@ -8591,6 +11412,298 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
 // 3. ESTILOS CORPORATIVOS INDUSTRIALES (DARK MODE UNIFICADO PCM NEXO)
 // ============================================================================
 const styles = StyleSheet.create({
+  btnVideoNavidad: {
+    backgroundColor: '#78350F',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  contenedorVideoPlayer: {
+    backgroundColor: '#0B132B',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#334155',
+    padding: 20,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  // --- ESTILOS: MODO AUDITORÍA JEFATURA ---
+  bannerModoAuditoriaJefatura: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderLeftWidth: 4,
+    borderLeftColor: '#F59E0B',
+    padding: 10,
+    marginHorizontal: 16,
+    marginTop: 8,
+    marginBottom: 4,
+    borderRadius: 8,
+  },
+  bannerModoAuditoriaTitulo: {
+    color: '#F59E0B',
+    fontWeight: 'bold',
+    fontSize: 12,
+    letterSpacing: 0.5,
+  },
+  bannerModoAuditoriaSub: {
+    color: '#94A3B8',
+    fontSize: 11,
+    marginTop: 2,
+    lineHeight: 15,
+  },
+  // --- ESTILOS: PIZARRÓN MURAL PCM ---
+  cardAnuncioMural: {
+    backgroundColor: '#1C2541',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#3A506B',
+    padding: 16,
+    marginBottom: 14,
+  },
+  cardAnuncioHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  badgeAnuncioCat: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  badgeAnuncioCatTexto: {
+    fontWeight: 'bold',
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+  anuncioFechaTexto: {
+    color: '#8D99AE',
+    fontSize: 11,
+  },
+  anuncioTituloTexto: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginBottom: 6,
+  },
+  anuncioAutorTexto: {
+    color: '#00A8E8',
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  anuncioDescTexto: {
+    color: '#E2E8F0',
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  anuncioPrecioTag: {
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderWidth: 1,
+    borderColor: '#10B981',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
+    marginBottom: 12,
+  },
+  anuncioPrecioTexto: {
+    color: '#10B981',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  btnContactoMural: {
+    backgroundColor: '#00A8E8',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  btnContactoMuralTexto: {
+    color: '#071224',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  btnEspecialidadAccion: {
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // --- ESTILOS: REINGRESO MASIVO Y COMPROBANTE ---
+  tablaPreviaPartidas: {
+    borderWidth: 1,
+    borderColor: '#334155',
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginTop: 10,
+    marginBottom: 14,
+  },
+  filaTablaPreviaHeader: {
+    flexDirection: 'row',
+    backgroundColor: '#0B132B',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#334155',
+  },
+  colTablaPreviaHeader: {
+    color: '#38BDF8',
+    fontWeight: 'bold',
+    fontSize: 11,
+  },
+  filaTablaPreviaItem: {
+    flexDirection: 'row',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E293B',
+    alignItems: 'center',
+  },
+  colTablaPreviaTexto: {
+    color: '#E2E8F0',
+    fontSize: 11,
+  },
+  comprobanteBoxOficial: {
+    backgroundColor: '#0B132B',
+    borderWidth: 2,
+    borderColor: '#00A8E8',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+  },
+  comprobanteTituloOficial: {
+    color: '#00A8E8',
+    fontSize: 15,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    letterSpacing: 1,
+  },
+  comprobanteSubOficial: {
+    color: '#8D99AE',
+    fontSize: 10,
+    textAlign: 'center',
+    marginBottom: 14,
+    fontWeight: '600',
+  },
+  comprobanteDatoFila: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E293B',
+  },
+  comprobanteLabel: {
+    color: '#64748B',
+    fontSize: 11,
+  },
+  comprobanteValor: {
+    color: '#F8FAFC',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  // --- ESTILOS: FESTEJO NAVIDEÑO ANIMADO ---
+  cardNavidenaDestacada: {
+    backgroundColor: '#1E1B4B',
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: '#F59E0B',
+    padding: 16,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  badgeNavidenoPill: {
+    backgroundColor: '#DC2626',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  modalNavidadOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(5, 10, 25, 0.92)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 16,
+  },
+  cardModalNavidad: {
+    backgroundColor: '#0F172A',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#EF4444',
+    padding: 22,
+    width: '100%',
+    maxWidth: 440,
+    alignItems: 'center',
+    shadowColor: '#EF4444',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 15,
+  },
+  tituloInvitacionNavidad: {
+    color: '#FBBF24',
+    fontSize: 20,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    letterSpacing: 1,
+    marginTop: 8,
+  },
+  subtituloInvitacionNavidad: {
+    color: '#38BDF8',
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  cajaDetallesNavidad: {
+    backgroundColor: '#1E293B',
+    borderRadius: 12,
+    padding: 14,
+    width: '100%',
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  filaDetalleNavidad: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  textoDetalleNavidad: {
+    color: '#F1F5F9',
+    fontSize: 12,
+    marginLeft: 8,
+    flex: 1,
+  },
+  btnVerInvitacionNavidad: {
+    backgroundColor: '#DC2626',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 10,
+  },
+
   barraNavGlobalUniversal: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -8822,11 +11935,15 @@ const styles = StyleSheet.create({
   // ==========================================================================
   contenedorLogin: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     backgroundColor: '#0B132B',
     paddingTop: ALTO_STATUS_BAR,
   },
   scrollLoginUnified: {
-    paddingHorizontal: 20,
+    flexGrow: 1,
+    width: '100%',
+    paddingHorizontal: 16,
     paddingBottom: 40,
     alignItems: 'center',
   },
@@ -11554,6 +14671,8 @@ contenedorApp: {
 
   safeContainer: {
     flex: 1,
+    width: '100%',
+    height: '100%',
     backgroundColor: '#071224',
     paddingTop: ALTO_STATUS_BAR,
   },
@@ -11741,6 +14860,8 @@ contenedorApp: {
     fontWeight: 'bold',
   },
   scrollMenu: {
+    flexGrow: 1,
+    width: '100%',
     padding: 16,
     gap: 12,
   },
@@ -13546,6 +16667,167 @@ contenedorApp: {
     fontSize: 11,
     textAlign: 'center',
     lineHeight: 16,
+  },
+  // --- ESTILOS ADICIONALES PÁGINA 2 & FESTEJO NAVIDEÑO PCM (v31.0) ---
+  bannerAvanceOperacionesPizarron: {
+    backgroundColor: '#0F172A',
+    borderWidth: 1.5,
+    borderColor: '#00A8E8',
+    marginHorizontal: 16,
+    marginTop: 10,
+    marginBottom: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  iconoAvanceOperacionesCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#00A8E8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tituloAvanceOperaciones: {
+    color: '#00A8E8',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  subAvanceOperaciones: {
+    color: '#94A3B8',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  headerPizarronContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 10,
+    backgroundColor: '#0B132B',
+  },
+  btnPublicarPizarronHeader: {
+    backgroundColor: '#00A8E8',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  cardAnimadaNavidadPizarron: {
+    backgroundColor: '#0F172A',
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: '#F59E0B',
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: '#F59E0B',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  badgeNavidadPizarron: {
+    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+    borderWidth: 1,
+    borderColor: '#EF4444',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 16,
+  },
+  badgeNavidadPizarronTexto: {
+    color: '#F87171',
+    fontWeight: 'bold',
+    fontSize: 10,
+    letterSpacing: 0.8,
+  },
+  tituloNavidadPizarron: {
+    color: '#FBBF24',
+    fontSize: 16,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+    marginTop: 4,
+  },
+  subtituloNavidadPizarron: {
+    color: '#38BDF8',
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 10,
+  },
+  cajaDetallesNavidadPizarron: {
+    backgroundColor: '#1E293B',
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  filaDetalleNavidadItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  textoDetalleNavidadItem: {
+    color: '#F1F5F9',
+    fontSize: 11,
+    marginLeft: 8,
+    flex: 1,
+  },
+  btnPersonalizarNavidad: {
+    flex: 1,
+    backgroundColor: 'rgba(56, 189, 248, 0.12)',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
+    paddingVertical: 10,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  btnRsvpNavidad: {
+    flex: 1,
+    backgroundColor: '#10B981',
+    paddingVertical: 10,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  // --- ESTILOS INVITACIÓN OFICIAL NUEVO LEÓN (v33.0) ---
+  contenedorImagenInvitacionAnimada: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#071224',
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: '#F59E0B',
+    padding: 6,
+    overflow: 'hidden',
+  },
+  imagenInvitacionOficialModal: {
+    width: '100%',
+    height: 340,
+    borderRadius: 8,
+  },
+  btnMapsNavidad: {
+    flex: 1,
+    backgroundColor: 'rgba(52, 211, 153, 0.15)',
+    borderWidth: 1,
+    borderColor: '#34D399',
+    paddingVertical: 10,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  btnMapsNavidadTexto: {
+    color: '#34D399',
+    fontWeight: 'bold',
+    fontSize: 12,
   },
 });
 
