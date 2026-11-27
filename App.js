@@ -1,19 +1,17 @@
 /**
  * ============================================================================
  * PCM NEXO INDUSTRIAL - PLATAFORMA INTEGRAL DE TALLER & COMUNIDAD DE PLANTA
- * VERSIÓN OFICIAL DEL SISTEMA: v33.0 - Edición Oficial Invitación Nuevo León & Gala Animada
+ * VERSIÓN OFICIAL DEL SISTEMA: v35.0 - Edición Oficial Responsiva PC & Móvil con Ancho Centrado
  * 
- * NOVEDADES VERSIÓN 30.0:
- * 1. Pizarrón Digital PCM como PÁGINA 2 OFICIAL tras el Inicio de Sesión.
- * 2. Cintillo completo de usuario visible desde el primer segundo con acceso a Permisos.
- * 3. Animación Navideña interactiva 100% personalizable (Fecha, Sede, Horario, Rifa).
- * 4. Generación automática de Boleto Digital de Rifa al confirmar asistencia.
- * 5. Navegación fluida y estructurada: Pág. 1 (Login) -> Pág. 2 (Pizarrón & Navidad) 
- *    -> Pág. 3 (Sedes PCM) -> Pág. 4 (Menú de Operaciones con roles invisibles).
- * 6. Blindaje de estilos para garantizar 0% de pantallas rojas en cualquier teléfono.
+ * NOVEDADES VERSIÓN 35.0:
+ * 1. Diseño responsivo optimizado para pantallas de PC (Full HD 1920x1080) y Laptops.
+ * 2. Ancho máximo controlado (maxWidth: 680px) centrado automáticamente en pantalla web.
+ * 3. Fondo ultra-oscuro (#050B14) en toda la ventana del navegador en escritorio.
+ * 4. Marco industrial elegante con sombreado y bordes laterales sutiles.
+ * 5. Adaptación transparente y al 100% en pantallas de teléfonos celulares (iOS / Android).
  * ============================================================================
  */
-const VERSION_APP = 'v33.0 - Edición Oficial Invitación Nuevo León & Gala Animada';
+const VERSION_APP = 'v35.0 - Edición Oficial Responsiva PC & Móvil con Ancho Centrado';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -1071,6 +1069,17 @@ const obtenerTextoI18N = (clave, idioma = 'ES', parametros = {}) => {
 // • Selección bilingüe (🇲🇽 Español / 🇺🇸 English) con botones de banderas
 // ============================================================================
 function SplashScreenAnimado({ onFinalizar, idiomaActual, onCambiarIdioma }) {
+  // Garantizar fondo oscuro completo en monitores de PC y navegadores web
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      try {
+        if (document.body) document.body.style.backgroundColor = '#050B14';
+        const rootElem = document.getElementById('root');
+        if (rootElem) rootElem.style.backgroundColor = '#050B14';
+      } catch (e) {}
+    }
+  }, []);
+
   // Valores animados para el Jumbo Kraft (ondulación fluida, sinuosa y cinematográfica)
   const posX = useRef(new Animated.Value(-170)).current;
   const posY = useRef(new Animated.Value(-210)).current;
@@ -1387,11 +1396,21 @@ function SplashScreenAnimado({ onFinalizar, idiomaActual, onCambiarIdioma }) {
 const stylesSplash = StyleSheet.create({
   contenedorSplash: {
     flex: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     backgroundColor: '#071224',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingTop: ALTO_STATUS_BAR + 6,
     paddingBottom: 24,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#1E293B',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
   },
   filaTopOmitir: {
     flexDirection: 'row',
@@ -1880,6 +1899,17 @@ const obtenerIniciales = (nombre) => {
 };
 
 export default function App() {
+  // Garantizar fondo oscuro completo en monitores de PC y navegadores web
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      try {
+        if (document.body) document.body.style.backgroundColor = '#050B14';
+        const rootElem = document.getElementById('root');
+        if (rootElem) rootElem.style.backgroundColor = '#050B14';
+      } catch (e) {}
+    }
+  }, []);
+
   const [historialVistas, setHistorialVistas] = useState(['LOGIN']);
 
   const volverAtras = () => {
@@ -12048,9 +12078,18 @@ const styles = StyleSheet.create({
   contenedorLogin: {
     flex: 1,
     width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     height: '100%',
     backgroundColor: '#0B132B',
     paddingTop: ALTO_STATUS_BAR,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#1E293B',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
   },
   scrollLoginUnified: {
     flexGrow: 1,
@@ -13641,8 +13680,18 @@ const styles = StyleSheet.create({
 
 contenedorApp: {
     flex: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     backgroundColor: '#0B132B',
     paddingTop: ALTO_STATUS_BAR,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#1E293B',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
   },
   headerApp: {
     flexDirection: 'row',
@@ -14784,9 +14833,18 @@ contenedorApp: {
   safeContainer: {
     flex: 1,
     width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     height: '100%',
     backgroundColor: '#071224',
     paddingTop: ALTO_STATUS_BAR,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: '#1E293B',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
   },
   scrollLogin: {
     paddingHorizontal: 20,
