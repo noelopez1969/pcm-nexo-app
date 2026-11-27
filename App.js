@@ -1,17 +1,17 @@
 /**
  * ============================================================================
  * PCM NEXO INDUSTRIAL - PLATAFORMA INTEGRAL DE TALLER & COMUNIDAD DE PLANTA
- * VERSIÓN OFICIAL DEL SISTEMA: v39.0 - Edición Oficial Jumbo Cinemático & Difuminación de Logo
+ * VERSIÓN OFICIAL DEL SISTEMA: v40.0 - Edición Oficial Flujo de Nómina & Acceso Post-Pizarrón
  * 
- * NOVEDADES VERSIÓN 35.0:
- * 1. Diseño responsivo optimizado para pantallas de PC (Full HD 1920x1080) y Laptops.
- * 2. Ancho máximo controlado (maxWidth: 680px) centrado automáticamente en pantalla web.
- * 3. Fondo ultra-oscuro (#050B14) en toda la ventana del navegador en escritorio.
- * 4. Marco industrial elegante con sombreado y bordes laterales sutiles.
- * 5. Adaptación transparente y al 100% en pantallas de teléfonos celulares (iOS / Android).
+ * NOVEDADES VERSIÓN 40.0:
+ * 1. Secuencia de navegación oficial: Splash -> Pizarrón & Gala (Jumbo Regalo) -> Control de Acceso (Nómina) -> Sedes -> Taller.
+ * 2. Pantalla de Pizarrón libre al inicio con el Jumbo Regalo, Invitación y Cuenta Regresiva.
+ * 3. Cintillo y Banner interactivos en Pizarrón: invitan a identificarse con Nómina o avanzar a Plantas.
+ * 4. Pantalla de Login con autenticación por Nómina/NIP y perfiles de prueba rápida para evaluación.
+ * 5. Blindaje del Jumbo transparente sin fondo, centrado web en PC (maxWidth: 680px) y cero errores de sintaxis.
  * ============================================================================
  */
-const VERSION_APP = 'v39.0 - Edición Oficial Jumbo Cinemático & Difuminación de Logo';
+const VERSION_APP = 'v40.0 - Edición Oficial Flujo de Nómina & Acceso Post-Pizarrón';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -1996,6 +1996,7 @@ export default function App() {
   // LÓGICA Y ESTADOS DE OPERACIONES EN PLANTA (MÓDULO 1)
   // --------------------------------------------------------------------------
   const [usuarioActivo, setUsuarioActivo] = useState(USUARIOS_ROLES[0]);
+  const [sesionIniciada, setSesionIniciada] = useState(false);
   const [modalCambioRolVisible, setModalCambioRolVisible] = useState(false);
 
   // BASE DE DATOS DE ÓRDENES
@@ -3979,6 +3980,7 @@ const [reportesSeguridad, setReportesSeguridad] = useState([
     }
 
     setUsuarioActivo(usuario);
+    setSesionIniciada(true);
     // AVANCE A LA PÁGINA DE PLANTAS TRAS INICIAR SESIÓN
     setVistaActual('ALMACEN_PLANTAS');
   };
@@ -4467,6 +4469,41 @@ const promedioAvanceParo = useMemo(() => {
               <Ionicons name="log-in-outline" size={20} color="#0B132B" style={{ marginRight: 8 }} />
               <Text style={styles.btnIngresarLoginTextoUnified}>{t.btnIngresar}</Text>
             </TouchableOpacity>
+
+            {/* ACCESO RÁPIDO PARA EVALUADORES (SELECCIÓN DIRECTA DE ROL) */}
+            <View style={{ marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#1E293B', width: '100%' }}>
+              <Text style={{ color: '#FBBF24', fontSize: 11, fontWeight: 'bold', letterSpacing: 0.5, marginBottom: 8, textAlign: 'center' }}>
+                ⚡ PERFILES DE PRUEBA RÁPIDA (MODO EVALUACIÓN):
+              </Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+                {USUARIOS_ROLES.slice(0, 4).map((u) => (
+                  <TouchableOpacity
+                    key={u.id}
+                    style={{
+                      backgroundColor: 'rgba(15, 23, 42, 0.85)',
+                      borderColor: u.color,
+                      borderWidth: 1,
+                      paddingHorizontal: 8,
+                      paddingVertical: 6,
+                      borderRadius: 8,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                    onPress={() => {
+                      setNominaInput(u.nomina);
+                      setNipInput(u.nip || '1234');
+                      iniciarSesion(u.nomina, u.nip);
+                    }}
+                  >
+                    <Ionicons name={u.icono} size={12} color={u.color} />
+                    <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '600' }}>
+                      {u.nombre.split(' ')[0]} (#{u.nomina})
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
 
             {/* BOTÓN PARA RE-VER LA ENTRADA ANIMADA (JUMBO KRAFT & BANDERAS) */}
             <TouchableOpacity
@@ -5193,8 +5230,10 @@ const promedioAvanceParo = useMemo(() => {
             activeOpacity={0.7}
             onPress={() => setVistaActual('LOGIN')}
           >
-            <Ionicons name="log-in-outline" size={16} color="#00A8E8" />
-            <Text style={styles.btnAtrasUniversalTexto}>Entrar</Text>
+            <Ionicons name={sesionIniciada ? "person-circle-outline" : "log-in-outline"} size={16} color="#00A8E8" />
+            <Text style={styles.btnAtrasUniversalTexto}>
+              {sesionIniciada ? 'Cuenta' : 'Ingresar'}
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.indicadorPantallaActualBadge}>
@@ -5205,57 +5244,91 @@ const promedioAvanceParo = useMemo(() => {
             style={styles.btnInicioUniversal}
             activeOpacity={0.7}
             onPress={() => {
+              if (sesionIniciada) {
+                setSesionIniciada(false);
+              }
               setMostrarSplash(true);
               setVistaActual('PIZARRON_MURAL');
             }}
           >
             <Ionicons name="power-outline" size={16} color="#EF476F" />
-            <Text style={styles.btnInicioUniversalTexto}>Salir</Text>
+            <Text style={styles.btnInicioUniversalTexto}>
+              {sesionIniciada ? 'Salir' : 'Inicio'}
+            </Text>
           </TouchableOpacity>
         </View>
 
         {/* =================================================================== */}
-        {/* CINTILLO DE USUARIO COMPLETO (VISIBILIDAD INMEDIATA EN PÁGINA 2)     */}
+        {/* CINTILLO DE USUARIO: MODO DEMO O SESIÓN AUTENTICADA                */}
         {/* =================================================================== */}
-        <View style={styles.cintilloUsuario}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cintilloNombre}>{usuarioActivo?.nombre}</Text>
-            <Text style={styles.cintilloRol}>
-              Nómina #{usuarioActivo?.nomina} • {usuarioActivo?.rolLabel || usuarioActivo?.rolCorto || usuarioActivo?.rol} • {usuarioActivo?.planta || 'Guadalupe / Monterrey'}
-            </Text>
+        {sesionIniciada ? (
+          <View style={styles.cintilloUsuario}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cintilloNombre}>{usuarioActivo?.nombre}</Text>
+              <Text style={styles.cintilloRol}>
+                Nómina #{usuarioActivo?.nomina} • {usuarioActivo?.rolLabel || usuarioActivo?.rolCorto || usuarioActivo?.rol} • {usuarioActivo?.planta || 'Guadalupe / Monterrey'}
+              </Text>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <TouchableOpacity
+                style={styles.btnVerPermisosCintillo}
+                onPress={() => setModalPermisosVisible(true)}
+              >
+                <Text style={styles.btnVerPermisosCintilloTexto}>📋 Permisos</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.btnPillSesionMenu, { borderColor: usuarioActivo?.color || '#00A8E8' }]}
+                onPress={() => setModalCambioRolVisible(true)}
+              >
+                <Ionicons name={usuarioActivo?.icono || 'person-circle-outline'} size={15} color={usuarioActivo?.color || '#00A8E8'} />
+                <Ionicons name="chevron-down" size={12} color="#94A3B8" />
+              </TouchableOpacity>
+            </View>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        ) : (
+          <View style={[styles.cintilloUsuario, { backgroundColor: '#0B192C', borderBottomColor: '#00A8E8' }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.cintilloNombre, { color: '#38BDF8' }]}>👋 Modo Demostración & Evaluación</Text>
+              <Text style={styles.cintilloRol}>
+                Inicia sesión con tu nómina para acceder a Plantas, Bitácoras y Taller
+              </Text>
+            </View>
             <TouchableOpacity
-              style={styles.btnVerPermisosCintillo}
-              onPress={() => setModalPermisosVisible(true)}
+              style={[styles.btnVerPermisosCintillo, { backgroundColor: '#00A8E8', borderColor: '#38BDF8', paddingHorizontal: 12, paddingVertical: 6 }]}
+              onPress={() => setVistaActual('LOGIN')}
             >
-              <Text style={styles.btnVerPermisosCintilloTexto}>📋 Permisos</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.btnPillSesionMenu, { borderColor: usuarioActivo?.color || '#00A8E8' }]}
-              onPress={() => setModalCambioRolVisible(true)}
-            >
-              <Ionicons name={usuarioActivo?.icono || 'person-circle-outline'} size={15} color={usuarioActivo?.color || '#00A8E8'} />
-              <Ionicons name="chevron-down" size={12} color="#94A3B8" />
+              <Text style={[styles.btnVerPermisosCintilloTexto, { color: '#071224', fontWeight: 'bold' }]}>
+                🔑 Ingresar
+              </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        )}
 
         {/* =================================================================== */}
-        {/* BOTÓN PROMINENTE DE AVANCE A OPERACIONES & PLANTAS (PÁGINA 3)        */}
+        {/* BOTÓN PROMINENTE DE AVANCE A ACCESO CON NÓMINA (PÁGINA SIGUIENTE)    */}
         {/* =================================================================== */}
         <TouchableOpacity
           style={styles.bannerAvanceOperacionesPizarron}
           activeOpacity={0.85}
-          onPress={() => setVistaActual('ALMACEN_PLANTAS')}
+          onPress={() => {
+            if (!sesionIniciada) {
+              setVistaActual('LOGIN');
+            } else {
+              setVistaActual('ALMACEN_PLANTAS');
+            }
+          }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
             <View style={styles.iconoAvanceOperacionesCircle}>
-              <Ionicons name="business" size={20} color="#071224" />
+              <Ionicons name={sesionIniciada ? "business" : "key"} size={20} color="#071224" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.tituloAvanceOperaciones}>Avanzar a Página de Plantas</Text>
-              <Text style={styles.subAvanceOperaciones}>Directorio de 6 Plantas, Bitácoras y Mantenimiento ➔</Text>
+              <Text style={styles.tituloAvanceOperaciones}>
+                {sesionIniciada ? 'Avanzar a Página de Plantas' : 'Ingresar con tu Nómina'}
+              </Text>
+              <Text style={styles.subAvanceOperaciones}>
+                {sesionIniciada ? 'Directorio de 6 Plantas, Bitácoras y Mantenimiento ➔' : 'Control de acceso oficial para personal de Planta y Taller ➔'}
+              </Text>
             </View>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#00A8E8" />
