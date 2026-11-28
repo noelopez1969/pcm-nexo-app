@@ -11,7 +11,7 @@
  * 5. Adaptación responsiva Full HD (maxWidth: 680px) centrada en PC y 100% fluida en teléfonos móviles.
  * ============================================================================
  */
-const VERSION_APP = 'v44.0 - Edición Oficial Almacenes Casados, Pre-Vale & Pizarrón Luminoso';
+const VERSION_APP = 'v46.0 - Edición Oficial Doble Exportación Vales (PDF, WhatsApp, Portapapeles)';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -272,7 +272,7 @@ const ORDENES_INICIALES = [
     id: 'OT-2026-001',
     proyecto: 'PRJ-CALD-01 Eficiencia Térmica Calderas',
     cuentaCargo: 'CC-1400 Generación de Vapor',
-    costoMateriales: 0,
+    costoMateriales: 670,
     tag: 'FIT-102_CALDERA3',
     area: 'Generación de Vapor',
     especialidad: 'Instrumentación',
@@ -336,7 +336,10 @@ const ORDENES_INICIALES = [
       errorAsLeft: '',
       diagnosticoMecanico: '',
       actividades: [],
-      materiales: [],
+      materiales: [
+        { id: 'ALM-INS-00104', nombre: 'Kit O-Rings Viton 1/2 pulg para sellos de transmisores', cantidad: '2 PZA', codigo: 'ALM-INS-00104', costoUnitario: 125, subtotal: 250, valeId: 'VALE-ENT-2026-001', ubicacion: 'Gabinete INS-A / Gaveta 01' },
+        { id: 'ALM-INS-00210', nombre: 'Conector Swagelok Inox 316 1/2 Tubing x 1/2 NPT Macho', cantidad: '1 PZA', codigo: 'ALM-INS-00210', costoUnitario: 420, subtotal: 420, valeId: 'VALE-ENT-2026-001', ubicacion: 'Gabinete INS-A / Gaveta 03' },
+      ],
       firmaTecnico: null,
     },
     cierre: null,
@@ -345,7 +348,7 @@ const ORDENES_INICIALES = [
     id: 'OT-2026-002',
     proyecto: 'PRJ-2026-04 Paro Anual MP-1',
     cuentaCargo: 'CC-1200 Máquina Papel 1',
-    costoMateriales: 0,
+    costoMateriales: 525,
     tag: 'MOT-04_PRENSA_MP1',
     area: 'Máquina de Papel MP-1',
     especialidad: 'Taller Mecánico',
@@ -392,7 +395,10 @@ const ORDENES_INICIALES = [
       errorAsLeft: '',
       diagnosticoMecanico: '',
       actividades: [],
-      materiales: [],
+      materiales: [
+        { id: 'ALM-MEC-00089', nombre: 'Rodamiento SKF 6205-2RSH C3', cantidad: '1 PZA', codigo: 'ALM-MEC-00089', costoUnitario: 380, subtotal: 380, valeId: 'VALE-ENT-2026-002', ubicacion: 'Estante M-01 / Gaveta 04' },
+        { id: 'ALM-MEC-00142', nombre: 'Retén de Aceite 35x52x8 Doble Labio Viton', cantidad: '1 PZA', codigo: 'ALM-MEC-00142', costoUnitario: 145, subtotal: 145, valeId: 'VALE-ENT-2026-002', ubicacion: 'Estante M-02 / Gaveta 12' },
+      ],
       firmaTecnico: null,
     },
     cierre: null,
@@ -655,6 +661,49 @@ const PLANTAS_PCM = [
 ];
 
 // INVENTARIO_ALMACEN_OFICIAL unificado en Almacén General
+
+const SOLICITUDES_SURTIDO_INICIALES = [
+  {
+    id: 'SOL-SURT-1001',
+    folioVale: 'VALE-ENT-2026-001',
+    otId: 'OT-2026-001',
+    otTag: 'FIT-102_CALDERA3',
+    proyecto: 'PRJ-CALD-01 Eficiencia Térmica Calderas',
+    cuentaCargo: 'CC-1400 Generación de Vapor',
+    solicitante: 'Carlos Mendoza (#1024)',
+    nomina: '1024',
+    fechaHora: '27/11/2026 14:15',
+    fechaEntrega: '27/11/2026 14:30',
+    almacen: 'Almacén Especializado / Técnico',
+    almacenTipo: 'ESPECIALIZADO',
+    items: [
+      { id: 'ALM-INS-00104', descripcion: 'Kit O-Rings Viton 1/2 pulg para sellos de transmisores', cantidadPedida: 2, unidad: 'PZA', ubicacion: 'Gabinete INS-A / Gaveta 01', costoUnitario: 125 },
+      { id: 'ALM-INS-00210', descripcion: 'Conector Swagelok Inox 316 1/2 Tubing x 1/2 NPT Macho', cantidadPedida: 1, unidad: 'PZA', ubicacion: 'Gabinete INS-A / Gaveta 03', costoUnitario: 420 },
+    ],
+    totalCosto: 670,
+    estatus: 'SURTIDO_Y_DESCONTADO',
+  },
+  {
+    id: 'SOL-SURT-1002',
+    folioVale: 'VALE-ENT-2026-002',
+    otId: 'OT-2026-002',
+    otTag: 'MOT-04_PRENSA_MP1',
+    proyecto: 'PRJ-2026-04 Paro Anual MP-1',
+    cuentaCargo: 'CC-1200 Máquina Papel 1',
+    solicitante: 'Carlos Mendoza (#1024)',
+    nomina: '1024',
+    fechaHora: '28/11/2026 08:30',
+    fechaEntrega: '28/11/2026 08:45',
+    almacen: 'Almacén General de Planta (MRO)',
+    almacenTipo: 'GENERAL',
+    items: [
+      { id: 'ALM-MEC-00089', descripcion: 'Rodamiento SKF 6205-2RSH C3', cantidadPedida: 1, unidad: 'PZA', ubicacion: 'Estante M-01 / Gaveta 04', costoUnitario: 380 },
+      { id: 'ALM-MEC-00142', descripcion: 'Retén de Aceite 35x52x8 Doble Labio Viton', cantidadPedida: 1, unidad: 'PZA', ubicacion: 'Estante M-02 / Gaveta 12', costoUnitario: 145 },
+    ],
+    totalCosto: 525,
+    estatus: 'SURTIDO_Y_DESCONTADO',
+  },
+];
 
 const SOBRANTES_INICIALES = [
   // --- 1. ALMACÉN GENERAL DE PLANTA (MRO, MECÁNICA, TUBERÍA, SEGURIDAD & CONSUMIBLES) ---
@@ -2043,6 +2092,7 @@ export default function App() {
   // 'ALMACEN_EN_DISENO' | 'ALMACEN_ALTERNO' | 'HERRAMIENTAS' | 'PARO_MAQUINA' | 'AUDITORIA_SEGURIDAD'
   const [mostrarSplash, setMostrarSplash] = useState(true);
   const [vistaActual, setVistaActual] = useState('PIZARRON_MURAL');
+  const esAlmacenGeneral = vistaActual === 'ALMACEN_OPERATIVO';
   const [idioma, setIdioma] = useState('ES'); // 'ES' | 'EN'
   const [nominaInput, setNominaInput] = useState('');
   const [nipInput, setNipInput] = useState('');
@@ -3909,11 +3959,14 @@ const [anunciosMural, setAnunciosMural] = useState(ANUNCIOS_MURAL_INICIALES);
   const [nuevoSobranteProy, setNuevoSobranteProy] = useState('');
   const [nuevoSobranteCant, setNuevoSobranteCant] = useState('');
   const [nuevoSobranteUnidad, setNuevoSobranteUnidad] = useState('PZA');
-  const [solicitudesSurtido, setSolicitudesSurtido] = useState([]);
+  const [solicitudesSurtido, setSolicitudesSurtido] = useState(SOLICITUDES_SURTIDO_INICIALES);
   const [subpantallaAlterno, setSubpantallaAlterno] = useState('CATALOGO'); // 'CATALOGO' | 'CARRITO' | 'SURTIDO'
+  const [filtroOtCarrito, setFiltroOtCarrito] = useState('TODAS');
   // ESTADOS DE ENLACE RELACIONAL CASADO: ORDEN DE TRABAJO ➔ PROYECTO ➔ CUENTA DE CARGO ➔ NÓMINA
   const [otCasadaAlmacenId, setOtCasadaAlmacenId] = useState('OT-2026-001');
   const [modalPrevaleVisible, setModalPrevaleVisible] = useState(false);
+  const [modalReporteValeVisible, setModalReporteValeVisible] = useState(false);
+  const [valeVisualizado, setValeVisualizado] = useState(null);
   const setPestañaAlterno = setSubpantallaAlterno;
   const setSubpestañaAlterno = setSubpantallaAlterno;
   const setPestañaParo = setSubpestañaParo;
@@ -4285,65 +4338,489 @@ const ajustarStockSobrante = (id, delta) => {
   };
 
 const agregarAlCarrito = (item) => {
-    const yaEnCarrito = carritoSobrantes.find((c) => c.id === item.id);
+    const otRef = ordenes.find((o) => o.id === otCasadaAlmacenId) || ordenes[0];
+    const otIdActual = otRef.id;
+
+    const yaEnCarrito = carritoSobrantes.find((c) => c.id === item.id && (c.otId || otCasadaAlmacenId) === otIdActual);
     if (yaEnCarrito) {
       if (yaEnCarrito.cantidadPedida >= item.stock) {
         Alert.alert('Stock Máximo', 'No puedes solicitar más de la existencia física disponible.');
         return;
       }
       setCarritoSobrantes((prev) =>
-        prev.map((c) => (c.id === item.id ? { ...c, cantidadPedida: c.cantidadPedida + 1 } : c))
+        prev.map((c) =>
+          c.id === item.id && (c.otId || otCasadaAlmacenId) === otIdActual
+            ? { ...c, cantidadPedida: c.cantidadPedida + 1 }
+            : c
+        )
       );
     } else {
       if (item.stock <= 0) {
         Alert.alert('Sin Stock', 'Este ítem no tiene existencias disponibles actualmente.');
         return;
       }
-      setCarritoSobrantes((prev) => [...prev, { ...item, cantidadPedida: 1 }]);
+      const nuevoItem = {
+        ...item,
+        cantidadPedida: 1,
+        otId: otIdActual,
+        otTag: otRef.tag,
+        proyecto: otRef.proyecto,
+        cuentaCargo: otRef.cuentaCargo,
+      };
+      setCarritoSobrantes((prev) => [...prev, nuevoItem]);
     }
   };
 
-const otCasadaAlmacenActual = ordenes.find((o) => o.id === otCasadaAlmacenId) || ordenes[0];
+  const modificarCantidadCarrito = (id, otIdOrDelta, maybeDelta) => {
+    const delta = typeof maybeDelta === 'number' ? maybeDelta : (typeof otIdOrDelta === 'number' ? otIdOrDelta : 0);
+    const otId = typeof maybeDelta === 'number' ? otIdOrDelta : null;
+    setCarritoSobrantes((prev) =>
+      prev
+        .map((c) => {
+          if (c.id === id && (!otId || (c.otId || otCasadaAlmacenId) === otId)) {
+            const nuevaCant = c.cantidadPedida + delta;
+            return nuevaCant > 0 ? { ...c, cantidadPedida: nuevaCant } : null;
+          }
+          return c;
+        })
+        .filter(Boolean)
+    );
+  };
+
+  const eliminarItemCarrito = (id, otId) => {
+    setCarritoSobrantes((prev) =>
+      prev.filter((c) => !(c.id === id && (!otId || (c.otId || otCasadaAlmacenId) === otId)))
+    );
+  };
+
+  const gruposOtCarrito = useMemo(() => {
+    const mapa = {};
+    carritoSobrantes.forEach((it) => {
+      const oId = it.otId || otCasadaAlmacenId || 'OT-2026-001';
+      if (!mapa[oId]) {
+        const otObj = ordenes.find((o) => o.id === oId) || {
+          id: oId,
+          tag: it.otTag || 'Equipo',
+          proyecto: it.proyecto || 'General',
+          cuentaCargo: it.cuentaCargo || 'CC-General',
+        };
+        mapa[oId] = {
+          otId: oId,
+          ot: otObj,
+          items: [],
+          totalCosto: 0,
+        };
+      }
+      mapa[oId].items.push(it);
+      mapa[oId].totalCosto += (it.cantidadPedida * (it.costoUnitario || 0));
+    });
+    return Object.values(mapa);
+  }, [carritoSobrantes, ordenes, otCasadaAlmacenId]);
+
+  const otCasadaAlmacenActual = ordenes.find((o) => o.id === otCasadaAlmacenId) || ordenes[0];
 
   const totalCostoCarritoActual = carritoSobrantes.reduce(
     (acc, it) => acc + (it.cantidadPedida * (it.costoUnitario || 0)),
     0
   );
 
-  const crearSolicitudSurtido = () => {
-    if (carritoSobrantes.length === 0) {
-      Alert.alert('Carrito Vacío', 'Agrega materiales antes de generar la solicitud.');
+  // ==========================================================================
+  // FUNCIONES UNIVERSALES: EXPORTACIÓN DE VALES (PDF, WHATSAPP, PORTAPAPELES)
+  // ==========================================================================
+  const compartirValeWhatsApp = (texto) => {
+    try {
+      const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+      if (typeof window !== 'undefined' && window.open) {
+        window.open(url, '_blank');
+      } else if (typeof Linking !== 'undefined' && Linking.openURL) {
+        Linking.openURL(url).catch(() => {
+          Alert.alert('WhatsApp', 'No se pudo abrir WhatsApp.');
+        });
+      }
+    } catch (e) {
+      Alert.alert('WhatsApp', 'No se pudo abrir el enlace de WhatsApp.');
+    }
+  };
+
+  const imprimirOPdfVale = (textoVale, tituloDoc = 'Vale de Materiales PCM Nexo') => {
+    try {
+      if (typeof window !== 'undefined' && window.open) {
+        const printWin = window.open('', '_blank');
+        if (printWin) {
+          printWin.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <meta charset="utf-8"/>
+              <title>${tituloDoc}</title>
+              <style>
+                body { font-family: monospace, Courier, sans-serif; padding: 25px; line-height: 1.45; color: #000; background: #fff; }
+                pre { white-space: pre-wrap; font-size: 13px; font-weight: 500; border: 1.5px solid #222; padding: 20px; border-radius: 8px; background: #fafafa; }
+                @media print {
+                  body { padding: 0; }
+                  pre { border: none; background: transparent; padding: 0; }
+                }
+              </style>
+            </head>
+            <body>
+              <pre>${textoVale}</pre>
+              <script>
+                window.onload = function() {
+                  window.focus();
+                  window.print();
+                };
+              </script>
+            </body>
+            </html>
+          `);
+          printWin.document.close();
+        } else if (window.print) {
+          window.print();
+        }
+      } else {
+        Alert.alert('Impresión / PDF', 'Utiliza la versión web en navegador para guardar e imprimir en PDF.');
+      }
+    } catch (e) {
+      Alert.alert('Impresión / PDF', 'No se pudo abrir la ventana de impresión.');
+    }
+  };
+
+  const copiarValePortapapeles = (texto) => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(() => {
+          Alert.alert('📋 Copiado Exitoso', 'El vale oficial fue copiado al portapapeles listo para pegarse en WhatsApp, correo o reporte.');
+        }).catch(() => {
+          Alert.alert('📋 Vale Generado', texto);
+        });
+      } else {
+        Alert.alert('📋 Vale Generado', texto);
+      }
+    } catch (e) {
+      Alert.alert('📋 Vale Generado', texto);
+    }
+  };
+
+  const abrirPreValeParaOT = (otId) => {
+    const itemsOT = carritoSobrantes.filter((c) => (c.otId || otCasadaAlmacenId) === otId);
+    if (itemsOT.length === 0) {
+      Alert.alert('Carrito Vacío', `No hay materiales en el carrito para la orden ${otId}.`);
       return;
     }
-
-    const otRef = ordenes.find((o) => o.id === otCasadaAlmacenId) || ordenes[0];
-    const totalCosto = carritoSobrantes.reduce(
+    const otRef = ordenes.find((o) => o.id === otId) || ordenes[0];
+    const totalCostoOT = itemsOT.reduce(
       (acc, it) => acc + (it.cantidadPedida * (it.costoUnitario || 0)),
       0
     );
 
+    const lineas = itemsOT.map((it, idx) =>
+      `${idx + 1}. [${it.id}] ${it.descripcion}\n   • Cant: ${it.cantidadPedida} ${it.unidad} | Ubic: ${it.ubicacion || 'Almacén'}\n   • P.Unit: $${(it.costoUnitario || 0).toLocaleString('es-MX')} MXN | Subtotal: $${((it.costoUnitario || 0) * it.cantidadPedida).toLocaleString('es-MX')} MXN`
+    ).join('\n');
+
+    const folioPre = `PRE-VALE-${otRef.id}-${Date.now().toString().slice(-4)}`;
+    const fechaHoraStr = `${new Date().toLocaleDateString('es-MX')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+    const textoVale =
+      `=======================================================\n` +
+      `PCM NEXO • PRE-VALE OFICIAL DE MATERIALES (PRE-DESPACHO)\n` +
+      `=======================================================\n` +
+      `📄 FOLIO PRE-VALE   : ${folioPre}\n` +
+      `📋 ORDEN DE TRABAJO : ${otRef.id} (${otRef.tag})\n` +
+      `📁 PROYECTO         : ${otRef.proyecto}\n` +
+      `🏷️ CUENTA DE CARGO  : ${otRef.cuentaCargo}\n` +
+      `👤 SOLICITANTE / NÓM: #${usuarioActivo?.nomina || (otRef.tecnicoAsignado && otRef.tecnicoAsignado.nomina) || '1024'} - ${usuarioActivo?.nombre || (otRef.tecnicoAsignado && otRef.tecnicoAsignado.nombre) || 'Técnico'}\n` +
+      `🏭 SEDE / PLANTA    : ${plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.'}\n` +
+      `📦 TIPO DE ALMACÉN  : ${esAlmacenGeneral ? 'Almacén General (MRO & Mayor)' : 'Almacén Especializado / Técnico'}\n` +
+      `📅 FECHA Y HORA     : ${fechaHoraStr}\n` +
+      `📌 ESTATUS          : ⏳ PRE-VALE EN ESPERA DE REVISIÓN Y DESPACHO FÍSICO\n` +
+      `-------------------------------------------------------\n` +
+      `DETALLE DE PARTIDAS SOLICITADAS:\n${lineas}\n` +
+      `-------------------------------------------------------\n` +
+      `💰 COSTO TOTAL ESTIMADO: $${totalCostoOT.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN\n` +
+      `IMPUTACIÓN CONTABLE: PREVISTA A ${otRef.cuentaCargo} (${otRef.proyecto})\n` +
+      `=======================================================`;
+
+    setValeVisualizado({
+      tipo: 'PRE_VALE',
+      titulo: `Pre-Vale Oficial • ${otRef.id}`,
+      folio: folioPre,
+      otId: otRef.id,
+      otTag: otRef.tag,
+      proyecto: otRef.proyecto,
+      cuentaCargo: otRef.cuentaCargo,
+      solicitante: `#${usuarioActivo?.nomina || (otRef.tecnicoAsignado && otRef.tecnicoAsignado.nomina) || '1024'} - ${usuarioActivo?.nombre || (otRef.tecnicoAsignado && otRef.tecnicoAsignado.nombre) || 'Técnico'}`,
+      planta: plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.',
+      fechaHora: fechaHoraStr,
+      fechaEntrega: 'Pendiente de Surtido',
+      almacenTipo: esAlmacenGeneral ? 'Almacén General (MRO & Mayor)' : 'Almacén Especializado / Técnico',
+      items: itemsOT.map((it) => ({
+        id: it.id,
+        descripcion: it.descripcion,
+        cantidad: it.cantidadPedida,
+        unidad: it.unidad,
+        ubicacion: it.ubicacion || 'Almacén',
+        costoUnitario: it.costoUnitario || 0,
+        subtotal: (it.costoUnitario || 0) * it.cantidadPedida,
+      })),
+      totalCosto: totalCostoOT,
+      esEntregado: false,
+      estatusTexto: '⏳ PRE-VALE EN ESPERA DE REVISIÓN Y DESPACHO FÍSICO',
+      textoPlano: textoVale,
+    });
+    setModalReporteValeVisible(true);
+  };
+
+  const abrirPreValeCarrito = () => {
+    if (carritoSobrantes.length === 0) {
+      Alert.alert('Carrito Vacío', 'Agrega refacciones al carrito antes de previsualizar el pre-vale.');
+      return;
+    }
+    const otTargetId = gruposOtCarrito.length > 0 ? gruposOtCarrito[0].otId : otCasadaAlmacenId;
+    abrirPreValeParaOT(otTargetId);
+  };
+
+  const confirmarSurtidoOT = (otId) => {
+    const itemsOT = carritoSobrantes.filter((c) => (c.otId || otCasadaAlmacenId) === otId);
+    if (itemsOT.length === 0) {
+      Alert.alert('Carrito Vacío', `No hay materiales en el carrito para la orden ${otId}.`);
+      return;
+    }
+
+    const otRef = ordenes.find((o) => o.id === otId) || ordenes[0];
+    const totalCosto = itemsOT.reduce(
+      (acc, it) => acc + (it.cantidadPedida * (it.costoUnitario || 0)),
+      0
+    );
+
+    const folId = `VALE-ENT-${Date.now().toString().slice(-4)}`;
+    const fechaHoraStr = `${new Date().toLocaleDateString('es-MX')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+    // 1. DESCUENTO AUTOMÁTICO EN EL INVENTARIO FÍSICO
+    setSobrantes((prevSobrantes) =>
+      prevSobrantes.map((itemStock) => {
+        const itemSurtido = itemsOT.find((si) => si.id === itemStock.id);
+        if (itemSurtido) {
+          const stockFinal = Math.max(0, itemStock.stock - itemSurtido.cantidadPedida);
+          return { ...itemStock, stock: stockFinal };
+        }
+        return itemStock;
+      })
+    );
+
+    // 2. SUMAR COSTO DIRECTAMENTE A LA ORDEN DE TRABAJO CASADA Y AGREGAR MATERIALES A EJECUCIÓN
+    const nuevosMats = itemsOT.map(
+      (it) => `${it.cantidadPedida}x ${it.descripcion} ($${((it.costoUnitario || 0) * it.cantidadPedida).toLocaleString('es-MX')} MXN)`
+    );
+    setOrdenes((prevOrdenes) =>
+      prevOrdenes.map((ot) => {
+        if (ot.id === otRef.id) {
+          const costoPrev = ot.costoMateriales || 0;
+          return {
+            ...ot,
+            costoMateriales: costoPrev + totalCosto,
+            ejecucion: {
+              ...(ot.ejecucion || {}),
+              materiales: [...((ot.ejecucion && ot.ejecucion.materiales) || []), ...nuevosMats],
+            },
+          };
+        }
+        return ot;
+      })
+    );
+
+    // 3. REGISTRAR EN SOLICITUDES DE SURTIDO COMO ENTREGADO
     const nuevaSolicitud = {
       id: `SOL-SURT-${Date.now().toString().slice(-4)}`,
-      fechaHora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      folioVale: folId,
+      fechaHora: fechaHoraStr,
+      fechaEntrega: fechaHoraStr,
       otId: otRef.id,
       otTag: otRef.tag,
       proyecto: otRef.proyecto,
       cuentaCargo: otRef.cuentaCargo,
       solicitante: usuarioActivo ? `${usuarioActivo.nombre} (#${usuarioActivo.nomina})` : (otRef.tecnicoAsignado ? `${otRef.tecnicoAsignado.nombre} (#${otRef.tecnicoAsignado.nomina})` : 'Técnico de Planta'),
-      nomina: usuarioActivo?.nomina || otRef.tecnicoAsignado?.nomina || '1024',
-      items: [...carritoSobrantes],
+      nomina: usuarioActivo?.nomina || (otRef.tecnicoAsignado && otRef.tecnicoAsignado.nomina) || '1024',
+      almacenTipo: esAlmacenGeneral ? 'GENERAL' : 'ESPECIALIZADO',
+      almacen: esAlmacenGeneral ? 'Almacén General (MRO)' : 'Almacén Especializado / Técnico',
+      items: [...itemsOT],
       totalCosto: totalCosto,
-      estatus: 'PENDIENTE_SURTIDO',
+      estatus: 'SURTIDO_Y_DESCONTADO',
     };
 
     setSolicitudesSurtido((prev) => [nuevaSolicitud, ...prev]);
-    setCarritoSobrantes([]);
-    setSubpantallaAlterno('SURTIDO');
+
+    // 4. RETIRAR SOLO LOS ÍTEMS DE ESTA OT DEL CARRITO
+    setCarritoSobrantes((prev) => prev.filter((c) => (c.otId || otCasadaAlmacenId) !== otId));
+
+    // CERRAR MODAL SI ESTABA ABIERTO
+    setModalReporteValeVisible(false);
+
     Alert.alert(
-      '📦 Solicitud Generada con Éxito',
-      `El vale por $${totalCosto.toLocaleString('es-MX')} MXN fue enviado a almacén.\n\n📋 OT: ${otRef.id}\n📁 Proyecto: ${otRef.proyecto}\n🏷️ CeCo: ${otRef.cuentaCargo}`
+      '✅ Entrega y Surtido Exitoso',
+      `Materiales despachados y descontados de stock para la orden ${otRef.id} (${otRef.tag}).\n\n💰 Se cargaron $${totalCosto.toLocaleString('es-MX')} MXN a la cuenta ${otRef.cuentaCargo} (${otRef.proyecto}).`
     );
   };
+
+  const crearSolicitudSurtido = () => {
+    if (carritoSobrantes.length === 0) {
+      Alert.alert('Carrito Vacío', 'Agrega materiales antes de generar la solicitud.');
+      return;
+    }
+    const otTargetId = gruposOtCarrito.length > 0 ? gruposOtCarrito[0].otId : otCasadaAlmacenId;
+    confirmarSurtidoOT(otTargetId);
+  };
+
+  const abrirValeEntregado = (sol) => {
+    const lineas = (sol.items || []).map((it, idx) =>
+      `${idx + 1}. [${it.id}] ${it.descripcion}\n   • Cant: ${it.cantidadPedida || it.cantidad} ${it.unidad} | Ubic: ${it.ubicacion || 'Almacén'}\n   • P.Unit: $${(it.costoUnitario || 0).toLocaleString('es-MX')} MXN | Subtotal: $${((it.costoUnitario || 0) * (it.cantidadPedida || it.cantidad)).toLocaleString('es-MX')} MXN`
+    ).join('\n');
+
+    const esEnt = sol.estatus === 'SURTIDO_Y_DESCONTADO';
+    const folioV = sol.folioVale || sol.id;
+
+    const textoVale =
+      `=======================================================\n` +
+      `PCM NEXO • ${esEnt ? 'VALE OFICIAL DE ENTREGA DE MATERIALES' : 'SOLICITUD DE SURTIDO EN PROCESO'}\n` +
+      `=======================================================\n` +
+      `📄 FOLIO OFICIAL     : ${folioV}\n` +
+      `📋 ORDEN DE TRABAJO : ${sol.otId || 'OT-2026-001'} (${sol.otTag || 'Equipo'})
+` +
+      `📁 PROYECTO         : ${sol.proyecto || 'General'}\n` +
+      `🏷️ CUENTA DE CARGO  : ${sol.cuentaCargo || 'CC-General'}\n` +
+      `👤 SOLICITANTE      : ${sol.solicitante}\n` +
+      `🏭 SEDE / PLANTA    : ${plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.'}\n` +
+      `📦 ALMACÉN          : ${sol.almacen || (sol.almacenTipo === 'GENERAL' ? 'Almacén General (MRO)' : 'Almacén Especializado / Técnico')}\n` +
+      `📅 FECHA SOLICITUD  : ${sol.fechaHora}\n` +
+      `⏱️ FECHA ENTREGA    : ${sol.fechaEntrega || sol.fechaHora}\n` +
+      `📌 ESTATUS          : ${esEnt ? '✅ MATERIALES ENTREGADOS Y DESCONTADOS DE STOCK' : '⏳ PENDIENTE DE DESPACHO'}\n` +
+      `-------------------------------------------------------\n` +
+      `DETALLE DE PARTIDAS SURTIDAS:\n${lineas}\n` +
+      `-------------------------------------------------------\n` +
+      `💰 IMPORTE TOTAL LIQUIDADO: $${(sol.totalCosto || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN\n` +
+      `IMPUTACIÓN CONTABLE: ${esEnt ? 'LIQUIDADO EN FIRME A LA OT Y CENTRO DE COSTOS' : 'PREVISTO A LA OT'}\n` +
+      `=======================================================`;
+
+    setValeVisualizado({
+      tipo: esEnt ? 'VALE_ENTREGADO' : 'PRE_VALE',
+      titulo: esEnt ? 'Vale Oficial de Entrega de Materiales' : 'Solicitud de Surtido en Proceso',
+      folio: folioV,
+      otId: sol.otId,
+      otTag: sol.otTag,
+      proyecto: sol.proyecto,
+      cuentaCargo: sol.cuentaCargo,
+      solicitante: sol.solicitante,
+      planta: plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.',
+      fechaHora: sol.fechaHora,
+      fechaEntrega: sol.fechaEntrega || sol.fechaHora,
+      almacenTipo: sol.almacen || (sol.almacenTipo === 'GENERAL' ? 'Almacén General (MRO)' : 'Almacén Especializado / Técnico'),
+      items: (sol.items || []).map((it) => ({
+        id: it.id,
+        descripcion: it.descripcion,
+        cantidad: it.cantidadPedida || it.cantidad,
+        unidad: it.unidad,
+        ubicacion: it.ubicacion || 'Almacén',
+        costoUnitario: it.costoUnitario || 0,
+        subtotal: (it.costoUnitario || 0) * (it.cantidadPedida || it.cantidad),
+      })),
+      totalCosto: sol.totalCosto || 0,
+      esEntregado: esEnt,
+      estatusTexto: esEnt ? '✅ MATERIALES ENTREGADOS Y DESCONTADOS DE STOCK' : '⏳ PENDIENTE DE DESPACHO FÍSICO',
+      textoPlano: textoVale,
+    });
+    setModalReporteValeVisible(true);
+  };
+
+  const abrirReporteValeOT = (orden) => {
+    const valesOT = solicitudesSurtido.filter((s) => s.otId === orden.id && s.estatus === 'SURTIDO_Y_DESCONTADO');
+
+    let itemsReporte = [];
+    if (valesOT.length > 0) {
+      valesOT.forEach((v) => {
+        (v.items || []).forEach((it) => {
+          itemsReporte.push({
+            id: it.id,
+            descripcion: it.descripcion,
+            cantidad: it.cantidadPedida || it.cantidad,
+            unidad: it.unidad,
+            ubicacion: it.ubicacion || 'Almacén',
+            costoUnitario: it.costoUnitario || 0,
+            subtotal: (it.costoUnitario || 0) * (it.cantidadPedida || it.cantidad),
+            valeFolio: v.folioVale || v.id,
+          });
+        });
+      });
+    } else if ((orden.ejecucion?.materiales || []).length > 0) {
+      itemsReporte = orden.ejecucion.materiales.map((m) => ({
+        id: m.id || m.codigo || 'MAT-S/C',
+        descripcion: m.nombre,
+        cantidad: typeof m.cantidad === 'string' ? (parseInt(m.cantidad) || 1) : (m.cantidad || 1),
+        unidad: typeof m.cantidad === 'string' && m.cantidad.includes(' ') ? m.cantidad.split(' ')[1] : 'PZA',
+        ubicacion: m.ubicacion || 'Almacén',
+        costoUnitario: m.costoUnitario || 0,
+        subtotal: m.subtotal || (m.costoUnitario ? m.costoUnitario * (parseInt(m.cantidad) || 1) : 0),
+        valeFolio: m.valeId || 'VALE-ASIG',
+      }));
+    }
+
+    if (itemsReporte.length === 0) {
+      Alert.alert(
+        'Sin Vales Entregados',
+        `La orden ${orden.id} (${orden.tag}) aún no tiene vales de refacciones entregados por almacén. Solicita materiales desde el carrito de almacén primero.`
+      );
+      return;
+    }
+
+    const totalCosto = orden.costoMateriales || itemsReporte.reduce((acc, it) => acc + (it.subtotal || 0), 0);
+    const fechaHoraHoy = `${new Date().toLocaleDateString('es-MX')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+    const lineas = itemsReporte.map((it, idx) =>
+      `${idx + 1}. [${it.id}] ${it.descripcion}\n   • Cant: ${it.cantidad} ${it.unidad} | Ubic: ${it.ubicacion}\n   • P.Unit: $${(it.costoUnitario || 0).toLocaleString('es-MX')} MXN | Subtotal: $${(it.subtotal || 0).toLocaleString('es-MX')} MXN\n   • Ref Vale: ${it.valeFolio}`
+    ).join('\n');
+
+    const folioRep = `REP-OT-${orden.id}`;
+
+    const textoVale =
+      `=======================================================\n` +
+      `PCM NEXO • REPORTE OFICIAL DE MATERIALES ENTREGADOS\n` +
+      `=======================================================\n` +
+      `📄 FOLIO REPORTE     : ${folioRep}\n` +
+      `📋 ORDEN DE TRABAJO : ${orden.id} (${orden.tag})\n` +
+      `📁 PROYECTO         : ${orden.proyecto}\n` +
+      `🏷️ CUENTA DE CARGO  : ${orden.cuentaCargo}\n` +
+      `👤 RESPONSABLE      : #${orden.tecnicoAsignado?.nomina || '1024'} - ${orden.tecnicoAsignado?.nombre || 'Técnico Especialista'}\n` +
+      `🏭 PLANTA / SEDE    : ${plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.'}\n` +
+      `📅 FECHA CONSULTA   : ${fechaHoraHoy}\n` +
+      `📌 ESTATUS          : ✅ MATERIALES DESPACHADOS E IMPUTADOS A LA OT\n` +
+      `-------------------------------------------------------\n` +
+      `PARTIDAS ENTREGADAS EN ESTA OT (${itemsReporte.length}):\n${lineas}\n` +
+      `-------------------------------------------------------\n` +
+      `💰 COSTO TOTAL ACUMULADO: $${totalCosto.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN\n` +
+      `IMPUTACIÓN CONTABLE: LIQUIDADO EN FIRME AL CENTRO DE COSTOS\n` +
+      `=======================================================`;
+
+    setValeVisualizado({
+      tipo: 'REPORTE_OT',
+      titulo: `Reporte de Materiales • ${orden.id}`,
+      folio: folioRep,
+      otId: orden.id,
+      otTag: orden.tag,
+      proyecto: orden.proyecto,
+      cuentaCargo: orden.cuentaCargo,
+      solicitante: `#${orden.tecnicoAsignado?.nomina || '1024'} - ${orden.tecnicoAsignado?.nombre || 'Técnico'}`,
+      planta: plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.',
+      fechaHora: fechaHoraHoy,
+      fechaEntrega: new Date().toLocaleDateString('es-MX'),
+      almacenTipo: 'Almacenes PCM (General & Técnico)',
+      items: itemsReporte,
+      totalCosto: totalCosto,
+      esEntregado: true,
+      estatusTexto: '✅ MATERIALES ENTREGADOS E IMPUTADOS A LA ORDEN DE TRABAJO',
+      textoPlano: textoVale,
+    });
+    setModalReporteValeVisible(true);
+  };
+
+
 
   const confirmarSurtidoYDescontar = (solicitudId) => {
     const solicitud = solicitudesSurtido.find((s) => s.id === solicitudId);
@@ -4361,6 +4838,9 @@ const otCasadaAlmacenActual = ordenes.find((o) => o.id === otCasadaAlmacenId) ||
       })
     );
 
+    const folioEnt = solicitud.folioVale || `VALE-ENT-${Date.now().toString().slice(-4)}`;
+    const fechaHoraEnt = `${new Date().toLocaleDateString('es-MX')} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
     // SUMAR COSTO DIRECTAMENTE A LA ORDEN DE TRABAJO CASADA Y AGREGAR MATERIALES A EJECUCIÓN
     if (solicitud.otId) {
       setOrdenes((prevOrdenes) =>
@@ -4368,15 +4848,23 @@ const otCasadaAlmacenActual = ordenes.find((o) => o.id === otCasadaAlmacenId) ||
           if (ot.id === solicitud.otId) {
             const costoPrev = ot.costoMateriales || 0;
             const nuevoCosto = costoPrev + (solicitud.totalCosto || 0);
-            const nuevosMats = solicitud.items.map(
-              (it) => `${it.cantidadPedida}x ${it.descripcion} ($${(it.cantidadPedida * (it.costoUnitario || 0)).toLocaleString('es-MX')} MXN)`
-            );
+            const nuevosMats = solicitud.items.map((it) => ({
+              id: it.id,
+              nombre: it.descripcion,
+              cantidad: `${it.cantidadPedida} ${it.unidad}`,
+              codigo: it.id,
+              costoUnitario: it.costoUnitario || 0,
+              subtotal: (it.costoUnitario || 0) * it.cantidadPedida,
+              ubicacion: it.ubicacion || 'Almacén',
+              valeId: folioEnt,
+            }));
+            const matsPrev = (ot.ejecucion && ot.ejecucion.materiales) || [];
             return {
               ...ot,
               costoMateriales: nuevoCosto,
               ejecucion: {
                 ...(ot.ejecucion || {}),
-                materiales: [...((ot.ejecucion && ot.ejecucion.materiales) || []), ...nuevosMats],
+                materiales: [...matsPrev, ...nuevosMats],
               },
             };
           }
@@ -4387,12 +4875,18 @@ const otCasadaAlmacenActual = ordenes.find((o) => o.id === otCasadaAlmacenId) ||
 
     // MARCAR SOLICITUD COMO ENTREGADA
     setSolicitudesSurtido((prev) =>
-      prev.map((s) => (s.id === solicitudId ? { ...s, estatus: 'SURTIDO_Y_DESCONTADO' } : s))
+      prev.map((s) => (s.id === solicitudId ? {
+        ...s,
+        folioVale: folioEnt,
+        fechaEntrega: fechaHoraEnt,
+        almacenistaEntrega: usuarioActivo ? `${usuarioActivo.nombre} (#${usuarioActivo.nomina})` : 'Almacén Central',
+        estatus: 'SURTIDO_Y_DESCONTADO',
+      } : s))
     );
 
     Alert.alert(
       '✅ Despacho Conforme',
-      `Materiales entregados y descontados de stock.\n\nSe cargaron $${(solicitud.totalCosto || 0).toLocaleString('es-MX')} MXN a la OT ${solicitud.otId || 'OT-2026-001'} (${solicitud.cuentaCargo}) para el proyecto ${solicitud.proyecto}.`
+      `Materiales entregados y descontados de stock.\n\nFolio Oficial: ${folioEnt}\nSe cargaron $${(solicitud.totalCosto || 0).toLocaleString('es-MX')} MXN a la OT ${solicitud.otId || 'OT-2026-001'} (${solicitud.cuentaCargo}) para el proyecto ${solicitud.proyecto}.`
     );
   };
 
@@ -4485,19 +4979,7 @@ const confirmarDevolucionHerramienta = (marcarComoConforme) => {
   const confirmarRecepcionEntrega = (solicitudId) => confirmarSurtidoYDescontar(solicitudId);
   const abrirModalDevolucion = (herr) => abrirDevolucionHerramienta(herr);
   const procesarDevolucionHerramienta = (tipo) => confirmarDevolucionHerramienta(tipo === 'CONFORME');
-  const modificarCantidadCarrito = (id, delta) => {
-    setCarritoSobrantes((prev) =>
-      prev
-        .map((c) => {
-          if (c.id === id) {
-            const nuevaCant = c.cantidadPedida + delta;
-            return nuevaCant > 0 ? { ...c, cantidadPedida: nuevaCant } : null;
-          }
-          return c;
-        })
-        .filter(Boolean)
-    );
-  };
+
 
   // --------------------------------------------------------------------------
   // LÓGICA DE MANTENIMIENTO: CRONÓMETRO DE OT EN VIVO Y PAUSAS
@@ -7318,6 +7800,26 @@ const promedioAvanceParo = useMemo(() => {
                 Buscador difuso de refacciones (ignora acentos y errores ortográficos).
               </Text>
 
+              {/* BANNER DE COSTOS Y EXPORTACIÓN DE VALES DE LA OT */}
+              <View style={styles.bannerCostosMaterialesOT}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.tituloGastoMaterialesOT}>
+                    💰 TOTAL MATERIALES: ${(ordenActual?.costoMateriales || 0).toLocaleString('es-MX')} MXN
+                  </Text>
+                  <Text style={styles.subGastoMaterialesOT}>
+                    Imputado a: {ordenActual?.cuentaCargo || 'CC-General'} • {ordenActual?.proyecto || 'General'}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.btnExportarValesOT}
+                  activeOpacity={0.85}
+                  onPress={() => abrirReporteValeOT(ordenActual)}
+                >
+                  <Ionicons name="document-text-outline" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                  <Text style={styles.btnExportarValesOTTexto}>📑 Vales Entregados</Text>
+                </TouchableOpacity>
+              </View>
+
               {/* BUSCADOR DIFUSO DE MATERIALES */}
               {esTecnicoCasado && (
                 <View style={{ marginBottom: 10 }}>
@@ -7383,11 +7885,23 @@ const promedioAvanceParo = useMemo(() => {
               )}
 
               {/* LISTA DE MATERIALES ASIGNADOS */}
-              {(ordenActual?.ejecucion?.materiales || []).map((m) => (
-                <View key={m.id} style={styles.filaMaterialAsignado}>
+              {(ordenActual?.ejecucion?.materiales || []).map((m, idx) => (
+                <View key={m.id || idx} style={styles.filaMaterialAsignado}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.materialNombre}>{m.nombre}</Text>
-                    <Text style={styles.materialCodigo}>Código: {m.codigo || m.id} • Cantidad: {m.cantidad}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                      <Text style={styles.materialCodigo}>Código: {m.codigo || m.id} • Cant: {m.cantidad}</Text>
+                      {m.subtotal ? (
+                        <Text style={{ color: '#10B981', fontSize: 11, fontWeight: 'bold' }}>
+                          • ${(m.subtotal).toLocaleString('es-MX')} MXN
+                        </Text>
+                      ) : null}
+                    </View>
+                    {m.valeId ? (
+                      <Text style={{ color: '#38BDF8', fontSize: 10, marginTop: 2 }}>
+                        🏷️ Ref. Vale: {m.valeId} [📍 {m.ubicacion || 'Almacén'}]
+                      </Text>
+                    ) : null}
                   </View>
                   {esTecnicoCasado && (
                     <TouchableOpacity onPress={() => eliminarRefaccion(m.id)}>
@@ -7396,6 +7910,19 @@ const promedioAvanceParo = useMemo(() => {
                   )}
                 </View>
               ))}
+
+              {(ordenActual?.ejecucion?.materiales || []).length > 0 && (
+                <TouchableOpacity
+                  style={[styles.btnExportarValesOT, { marginTop: 10, alignSelf: 'stretch', justifyContent: 'center', backgroundColor: '#0284C7', paddingVertical: 10 }]}
+                  activeOpacity={0.85}
+                  onPress={() => abrirReporteValeOT(ordenActual)}
+                >
+                  <Ionicons name="share-social-outline" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                  <Text style={styles.btnExportarValesOTTexto}>
+                    📤 Exportar Vale Oficial de Materiales (PDF / WhatsApp / Copiar)
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
 
             {/* FLUJO DE SEGURIDAD (PREVIO A LOTO): PERMISO, UBICACIÓN, ENERGÍAS Y APR */}
@@ -7612,6 +8139,17 @@ const promedioAvanceParo = useMemo(() => {
                     {ordenActual?.ejecucion?.materiales?.map((m) => `${m.cantidad} ${m.nombre}`).join(', ') || 'Ninguno'}
                   </Text>
                 </Text>
+                {(ordenActual?.ejecucion?.materiales || []).length > 0 && (
+                  <TouchableOpacity
+                    style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(2, 132, 199, 0.15)', borderWidth: 1, borderColor: '#0284C7', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, alignSelf: 'flex-start', marginTop: 6 }}
+                    onPress={() => abrirReporteValeOT(ordenActual)}
+                  >
+                    <Ionicons name="document-text-outline" size={14} color="#38BDF8" style={{ marginRight: 4 }} />
+                    <Text style={{ color: '#38BDF8', fontSize: 11, fontWeight: 'bold' }}>
+                      📄 Consultar / Exportar Vale Liquidado (${(ordenActual?.costoMateriales || 0).toLocaleString('es-MX')} MXN)
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
               {/* FIRMA DE ENTREGA TÉCNICA CAPTURADA AUTOMÁTICAMENTE */}
@@ -7841,6 +8379,130 @@ const promedioAvanceParo = useMemo(() => {
                   </TouchableOpacity>
                 );
               })}
+            </View>
+          </View>
+        </Modal>
+              {/* =============================================================== */}
+        {/* MODAL UNIVERSAL v46: EXPORTACIÓN DE VALES (PDF, WHATSAPP, COPIA) */}
+        {/* =============================================================== */}
+        <Modal visible={modalReporteValeVisible} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCardGrande, { maxHeight: '92%', backgroundColor: '#0B132B', borderColor: valeVisualizado?.esEntregado ? '#10B981' : '#0284C7' }]}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {/* CABECERA */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                    <Text style={{ fontSize: 22 }}>{valeVisualizado?.esEntregado ? '✅' : '📤'}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.modalTitulo, { color: valeVisualizado?.esEntregado ? '#10B981' : '#00A8E8', fontSize: 16 }]}>
+                        {valeVisualizado?.titulo || 'Comprobante de Materiales'}
+                      </Text>
+                      <Text style={{ color: '#94A3B8', fontSize: 11 }}>Folio: {valeVisualizado?.folio || 'S/F'}</Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity onPress={() => setModalReporteValeVisible(false)}>
+                    <Text style={{ color: '#94A3B8', fontSize: 22, padding: 4 }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* BADGE DE ESTATUS */}
+                <View style={[
+                  styles.badgeEstatusValeModal,
+                  { backgroundColor: valeVisualizado?.esEntregado ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)', borderColor: valeVisualizado?.esEntregado ? '#10B981' : '#F59E0B' }
+                ]}>
+                  <Text style={[styles.badgeEstatusValeModalTexto, { color: valeVisualizado?.esEntregado ? '#34D399' : '#FBBF24' }]}>
+                    {valeVisualizado?.estatusTexto || 'REGISTRO DE MATERIALES'}
+                  </Text>
+                </View>
+
+                {/* TICKET / COMPROBANTE OFICIAL */}
+                <View style={styles.ticketPrevaleContainer}>
+                  <Text style={styles.ticketPrevaleHeader}>=================================================</Text>
+                  <Text style={styles.ticketPrevaleTitulo}>PCM NEXO • {valeVisualizado?.titulo ? valeVisualizado.titulo.toUpperCase() : 'VALE OFICIAL'}</Text>
+                  <Text style={styles.ticketPrevaleHeader}>=================================================</Text>
+                  <Text style={styles.ticketDatoTexto}>📄 FOLIO OFICIAL     : {valeVisualizado?.folio}</Text>
+                  <Text style={styles.ticketDatoTexto}>📋 ORDEN DE TRABAJO : {valeVisualizado?.otId} ({valeVisualizado?.otTag})</Text>
+                  <Text style={styles.ticketDatoTexto}>📁 PROYECTO ASOCIADO: {valeVisualizado?.proyecto}</Text>
+                  <Text style={styles.ticketDatoTexto}>🏷️ CUENTA DE CARGO  : {valeVisualizado?.cuentaCargo}</Text>
+                  <Text style={styles.ticketDatoTexto}>👤 SOLICITANTE / NÓM: {valeVisualizado?.solicitante}</Text>
+                  <Text style={styles.ticketDatoTexto}>🏭 PLANTA / SEDE    : {valeVisualizado?.planta}</Text>
+                  <Text style={styles.ticketDatoTexto}>📦 ALMACÉN          : {valeVisualizado?.almacenTipo}</Text>
+                  <Text style={styles.ticketDatoTexto}>📅 FECHA SOLICITUD  : {valeVisualizado?.fechaHora}</Text>
+                  {valeVisualizado?.fechaEntrega ? (
+                    <Text style={styles.ticketDatoTexto}>⏱️ FECHA ENTREGA    : {valeVisualizado.fechaEntrega}</Text>
+                  ) : null}
+                  <Text style={styles.ticketPrevaleDivider}>-------------------------------------------------</Text>
+                  <Text style={[styles.ticketDatoTexto, { fontWeight: 'bold', color: '#F59E0B' }]}>
+                    PARTIDAS ({valeVisualizado?.items ? valeVisualizado.items.length : 0}):
+                  </Text>
+
+                  {(valeVisualizado?.items || []).map((it, idx) => (
+                    <View key={idx} style={{ marginVertical: 4 }}>
+                      <Text style={styles.ticketItemTexto}>
+                        {idx + 1}. [{it.id}] {it.descripcion}
+                      </Text>
+                      <Text style={styles.ticketItemSubTexto}>
+                        • Cant: {it.cantidad} {it.unidad} | Ubic: {it.ubicacion || 'Almacén'}
+                      </Text>
+                      <Text style={styles.ticketItemSubTexto}>
+                        • P.Unit: ${(it.costoUnitario || 0).toLocaleString('es-MX')} MXN | Subtotal: ${(it.subtotal || 0).toLocaleString('es-MX')} MXN
+                      </Text>
+                    </View>
+                  ))}
+
+                  <Text style={styles.ticketPrevaleDivider}>-------------------------------------------------</Text>
+                  <Text style={styles.ticketTotalTexto}>
+                    💰 TOTAL: ${(valeVisualizado?.totalCosto || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
+                  </Text>
+                  <Text style={styles.ticketPrevaleHeader}>=================================================</Text>
+                </View>
+
+                {/* OPCIONES DE EXPORTACIÓN */}
+                <Text style={{ color: '#94A3B8', fontSize: 11, fontWeight: 'bold', marginTop: 12, marginBottom: 8, textAlign: 'center' }}>
+                  OPCIONES DE EXPORTACIÓN & ENVÍO:
+                </Text>
+
+                <View style={{ gap: 8 }}>
+                  {/* BOTÓN 1: WHATSAPP */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#128C7E', borderColor: '#25D366' }]}
+                    activeOpacity={0.85}
+                    onPress={() => compartirValeWhatsApp(valeVisualizado?.textoPlano || '')}
+                  >
+                    <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.btnModalAccionExportTexto}>💬 Enviar por WhatsApp</Text>
+                  </TouchableOpacity>
+
+                  {/* BOTÓN 2: PDF / IMPRIMIR */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#0284C7', borderColor: '#38BDF8' }]}
+                    activeOpacity={0.85}
+                    onPress={() => imprimirOPdfVale(valeVisualizado?.textoPlano || '', valeVisualizado?.titulo || 'Vale de Materiales')}
+                  >
+                    <Ionicons name="print-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.btnModalAccionExportTexto}>📄 Imprimir / Guardar en PDF</Text>
+                  </TouchableOpacity>
+
+                  {/* BOTÓN 3: COPIAR AL PORTAPAPELES */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#4F46E5', borderColor: '#818CF8' }]}
+                    activeOpacity={0.85}
+                    onPress={() => copiarValePortapapeles(valeVisualizado?.textoPlano || '')}
+                  >
+                    <Ionicons name="copy-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.btnModalAccionExportTexto}>📋 Copiar al Portapapeles</Text>
+                  </TouchableOpacity>
+
+                  {/* BOTÓN 4: CERRAR */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#334155', borderColor: '#475569', marginTop: 4 }]}
+                    activeOpacity={0.85}
+                    onPress={() => setModalReporteValeVisible(false)}
+                  >
+                    <Text style={styles.btnModalAccionExportTexto}>Cerrar Comprobante</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
             </View>
           </View>
         </Modal>
@@ -8309,7 +8971,14 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
     const tituloPantallaAlmacen = esAlmacenGeneral ? 'Almacén General de Planta (MRO)' : 'Almacén Especializado / Técnico';
     const subTituloPantallaAlmacen = esAlmacenGeneral ? 'Mecánica, Tubería, Lubricación, Seguridad LOTO & Consumibles' : 'Instrumentación, Control PLC, Eléctrica & Remanentes Técnicos';
 
-    const otCasada = ordenes.find((o) => o.id === otCasadaAlmacenId) || ordenes[0];
+    const otCasada = (ordenes && ordenes.find((o) => o.id === otCasadaAlmacenId)) || (ordenes && ordenes[0]) || {
+      id: 'OT-2026-001',
+      tag: 'FIT-102_CALDERA3',
+      proyecto: 'PRJ-CALD-01 Eficiencia Térmica Calderas',
+      cuentaCargo: 'CC-1400 Generación de Vapor',
+      costoMateriales: 0,
+      tecnicoAsignado: { nombre: 'Carlos Mendoza', nomina: '1024' },
+    };
 
     const totalCarritoCosto = carritoSobrantes.reduce(
       (acc, it) => acc + (it.cantidadPedida * (it.costoUnitario || 0)),
@@ -8575,9 +9244,9 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
         {subpantallaAlterno === 'CARRITO' && (
           <ScrollView contentContainerStyle={styles.scrollContenido}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.seccionTitulo}>LISTA DE MATERIALES SOLICITADOS</Text>
+              <Text style={styles.seccionTitulo}>CARRITO POR ORDEN DE TRABAJO</Text>
               <Text style={{ color: '#38BDF8', fontSize: 11, fontWeight: 'bold' }}>
-                📋 Imputación: {otCasada.id}
+                {gruposOtCarrito.length} {gruposOtCarrito.length === 1 ? 'OT activa' : 'OTs activas'}
               </Text>
             </View>
 
@@ -8585,87 +9254,150 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
               <View style={styles.cajaVacia}>
                 <Text style={{ fontSize: 32, marginBottom: 8 }}>🛒</Text>
                 <Text style={{ color: '#94a3b8', textAlign: 'center' }}>
-                  El carrito está vacío. Agrega refacciones desde el catálogo.
+                  El carrito está vacío. Agrega refacciones desde el catálogo seleccionando la OT correspondiente.
                 </Text>
               </View>
             ) : (
               <>
-                {/* AVISO DE IMPUTACIÓN CASADA */}
-                <View style={styles.cajaAvisoImputacionCarrito}>
-                  <Text style={styles.cajaAvisoImputacionTexto}>
-                    📌 Los costos se imputarán a la <Text style={{ color: '#F59E0B', fontWeight: 'bold' }}>{otCasada.cuentaCargo}</Text> ({otCasada.proyecto}) bajo la nómina <Text style={{ color: '#38BDF8', fontWeight: 'bold' }}>#{usuarioActivo?.nomina || otCasada.tecnicoAsignado?.nomina}</Text>.
-                  </Text>
-                </View>
+                {/* SELECTOR DE FILTRO POR OT SI HAY MÁS DE UNA */}
+                {gruposOtCarrito.length > 1 && (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginVertical: 8 }}>
+                    <TouchableOpacity
+                      style={[styles.chipOtCasada, filtroOtCarrito === 'TODAS' && styles.chipOtCasadaActiva]}
+                      onPress={() => setFiltroOtCarrito('TODAS')}
+                    >
+                      <Text style={[styles.chipOtCasadaTexto, filtroOtCarrito === 'TODAS' && styles.chipOtCasadaTextoActiva]}>
+                        🌐 Ver Todas ({gruposOtCarrito.length} OTs)
+                      </Text>
+                    </TouchableOpacity>
+                    {gruposOtCarrito.map((g) => {
+                      const sel = filtroOtCarrito === g.otId;
+                      return (
+                        <TouchableOpacity
+                          key={g.otId}
+                          style={[styles.chipOtCasada, sel && styles.chipOtCasadaActiva]}
+                          onPress={() => setFiltroOtCarrito(g.otId)}
+                        >
+                          <Text style={[styles.chipOtCasadaTexto, sel && styles.chipOtCasadaTextoActiva]}>
+                            📋 {g.otId} ({g.items.length})
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </ScrollView>
+                )}
 
-                {carritoSobrantes.map((c) => {
-                  const subtotalItem = (c.costoUnitario || 0) * c.cantidadPedida;
+                {/* BLOQUES SEGMENTADOS POR ORDEN DE TRABAJO */}
+                {(filtroOtCarrito === 'TODAS' ? gruposOtCarrito : gruposOtCarrito.filter((g) => g.otId === filtroOtCarrito)).map((grupo) => {
                   return (
-                    <View key={c.id} style={styles.cardCarritoItem}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.codigoSobrante}>{c.id}</Text>
-                        <Text style={styles.descSobrante}>{c.descripcion}</Text>
-                        <Text style={{ color: '#94A3B8', fontSize: 11, marginTop: 2 }}>
-                          📍 {c.ubicacion || 'Almacén'}
-                        </Text>
-                        <Text style={{ color: '#10B981', fontSize: 12, fontWeight: 'bold', marginTop: 4 }}>
-                          💲 ${(c.costoUnitario || 0).toLocaleString('es-MX')} c/u • Subtotal: ${subtotalItem.toLocaleString('es-MX')} MXN
-                        </Text>
+                    <View key={grupo.otId} style={styles.cajaOtGrupoCarrito}>
+                      {/* CABECERA DE LA ORDEN DE TRABAJO */}
+                      <View style={styles.headerOtGrupoCarrito}>
+                        <View style={{ flex: 1 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                            <Text style={{ fontSize: 14 }}>📋</Text>
+                            <Text style={styles.tituloOtGrupoCarrito}>
+                              {grupo.ot.id} • {grupo.ot.tag}
+                            </Text>
+                          </View>
+                          <Text style={styles.subOtGrupoCarrito} numberOfLines={1}>
+                            📁 {grupo.ot.proyecto}
+                          </Text>
+                          <Text style={styles.cecoOtGrupoCarrito} numberOfLines={1}>
+                            🏷️ CeCo: {grupo.ot.cuentaCargo}
+                          </Text>
+                        </View>
+                        <View style={styles.badgeSubtotalOtGrupo}>
+                          <Text style={styles.badgeSubtotalOtGrupoTexto}>
+                            ${grupo.totalCosto.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
+                          </Text>
+                          <Text style={{ color: '#94A3B8', fontSize: 10, textAlign: 'right' }}>
+                            {grupo.items.length} {grupo.items.length === 1 ? 'partida' : 'partidas'}
+                          </Text>
+                        </View>
                       </View>
 
-                      {/* CONTROLES (+ / -) DE CANTIDAD PEDIDA */}
-                      <View style={styles.cajaControlesCarrito}>
+                      {/* PARTIDAS ASIGNADAS A ESTA OT */}
+                      {grupo.items.map((c) => {
+                        const subtotalItem = (c.costoUnitario || 0) * c.cantidadPedida;
+                        return (
+                          <View key={c.id} style={styles.cardCarritoItem}>
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.codigoSobrante}>{c.id}</Text>
+                              <Text style={styles.descSobrante}>{c.descripcion}</Text>
+                              <Text style={{ color: '#94A3B8', fontSize: 11, marginTop: 2 }}>
+                                📍 {c.ubicacion || 'Almacén'}
+                              </Text>
+                              <Text style={{ color: '#10B981', fontSize: 12, fontWeight: 'bold', marginTop: 4 }}>
+                                💲 ${(c.costoUnitario || 0).toLocaleString('es-MX')} c/u • Subtotal: ${subtotalItem.toLocaleString('es-MX')} MXN
+                              </Text>
+                            </View>
+
+                            {/* CONTROLES (+ / -) Y BORRAR */}
+                            <View style={styles.cajaControlesCarrito}>
+                              <TouchableOpacity
+                                style={styles.btnAjusteMini}
+                                onPress={() => modificarCantidadCarrito(c.id, grupo.otId, -1)}
+                              >
+                                <Text style={styles.btnAjusteMiniTexto}>-</Text>
+                              </TouchableOpacity>
+                              <Text style={styles.valorStockGrande}>{c.cantidadPedida}</Text>
+                              <TouchableOpacity
+                                style={styles.btnAjusteMini}
+                                onPress={() => modificarCantidadCarrito(c.id, grupo.otId, +1)}
+                              >
+                                <Text style={styles.btnAjusteMiniTexto}>+</Text>
+                              </TouchableOpacity>
+                              <TouchableOpacity
+                                style={{ marginLeft: 6, padding: 4 }}
+                                onPress={() => eliminarItemCarrito(c.id, grupo.otId)}
+                              >
+                                <Ionicons name="trash-outline" size={16} color="#EF476F" />
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+                        );
+                      })}
+
+                      {/* BOTONES DIRECTOS PARA ESTA OT: PREVISUALIZAR FLOTANTE Y SURTIR */}
+                      <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
                         <TouchableOpacity
-                          style={styles.btnAjusteMini}
-                          onPress={() => modificarCantidadCarrito(c.id, -1)}
+                          style={[styles.btnAccionOtGrupo, { backgroundColor: '#0284C7', borderColor: '#38BDF8' }]}
+                          activeOpacity={0.85}
+                          onPress={() => abrirPreValeParaOT(grupo.otId)}
                         >
-                          <Text style={styles.btnAjusteMiniTexto}>-</Text>
+                          <Ionicons name="document-text-outline" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                          <Text style={styles.btnAccionOtGrupoTexto}>
+                            🪟 Previsualizar Pre-Vale
+                          </Text>
                         </TouchableOpacity>
-                        <Text style={styles.valorStockGrande}>{c.cantidadPedida}</Text>
+
                         <TouchableOpacity
-                          style={styles.btnAjusteMini}
-                          onPress={() => modificarCantidadCarrito(c.id, +1)}
+                          style={[styles.btnAccionOtGrupo, { backgroundColor: '#10B981', borderColor: '#34D399' }]}
+                          activeOpacity={0.85}
+                          onPress={() => confirmarSurtidoOT(grupo.otId)}
                         >
-                          <Text style={styles.btnAjusteMiniTexto}>+</Text>
+                          <Ionicons name="checkmark-done-circle-outline" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
+                          <Text style={styles.btnAccionOtGrupoTexto}>
+                            📦 Confirmar y Surtir
+                          </Text>
                         </TouchableOpacity>
                       </View>
                     </View>
                   );
                 })}
 
-                {/* CAJA TOTALIZADORA DE COSTOS */}
+                {/* CAJA TOTALIZADORA GLOBAL */}
                 <View style={styles.cajaTotalCarrito}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={styles.textoTotalCarritoLabel}>TOTAL ESTIMADO EN REFACCIONES:</Text>
+                    <Text style={styles.textoTotalCarritoLabel}>TOTAL GENERAL DEL CARRITO:</Text>
                     <Text style={styles.textoTotalCarritoValor}>
-                      ${totalCarritoCosto.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
+                      ${totalCostoCarritoActual.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
                     </Text>
                   </View>
                   <Text style={{ color: '#64748B', fontSize: 11, marginTop: 4 }}>
-                    Presupuesto asignado a la OT {otCasada.id}
+                    Suma consolidada de todas las órdenes en espera de despacho
                   </Text>
-                </View>
-
-                {/* BOTONES DE ACCIÓN: EXPORTAR PRE-VALE Y CREAR SOLICITUD */}
-                <View style={{ gap: 10, marginTop: 12 }}>
-                  <TouchableOpacity
-                    style={[styles.btnCrearSolicitudGrande, { backgroundColor: '#0284C7' }]}
-                    activeOpacity={0.85}
-                    onPress={() => setModalPrevaleVisible(true)}
-                  >
-                    <Text style={styles.btnCrearSolicitudTexto}>
-                      📤 EXPORTAR / PREVISUALIZAR PRE-VALE ({carritoSobrantes.length} ÍTEMS)
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[styles.btnCrearSolicitudGrande, { backgroundColor: '#10B981' }]}
-                    activeOpacity={0.85}
-                    onPress={crearSolicitudSurtido}
-                  >
-                    <Text style={styles.btnCrearSolicitudTexto}>
-                      📦 CONFIRMAR SOLICITUD DE SURTIDO EN ALMACÉN
-                    </Text>
-                  </TouchableOpacity>
                 </View>
               </>
             )}
@@ -8726,15 +9458,36 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
                       💰 Costo Total del Pedido: ${(sol.totalCosto || 0).toLocaleString('es-MX')} MXN
                     </Text>
 
-                    {/* BOTÓN CONFIRMAR ENTREGA CON DESCUENTO Y CARGO DE COSTO */}
-                    {!esEntregado && (
+                    {/* BOTONES DE SURTIDO & EXPORTACIÓN DEL VALE */}
+                    {!esEntregado ? (
+                      <View style={{ gap: 8, marginTop: 8 }}>
+                        <TouchableOpacity
+                          style={styles.btnConfirmarRecepcion}
+                          activeOpacity={0.85}
+                          onPress={() => confirmarRecepcionEntrega(sol.id)}
+                        >
+                          <Text style={styles.btnConfirmarRecepcionTexto}>
+                            📦 Confirmar Entrega Físico (Descontar Stock y Cargar Costo)
+                          </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={[styles.btnConfirmarRecepcion, { backgroundColor: '#1E293B', borderColor: '#38BDF8' }]}
+                          activeOpacity={0.85}
+                          onPress={() => abrirValeEntregado(sol)}
+                        >
+                          <Text style={[styles.btnConfirmarRecepcionTexto, { color: '#38BDF8', fontSize: 12 }]}>
+                            📄 Ver Detalle / Previsualizar Solicitud
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    ) : (
                       <TouchableOpacity
-                        style={styles.btnConfirmarRecepcion}
+                        style={[styles.btnConfirmarRecepcion, { backgroundColor: '#0284C7', borderColor: '#38BDF8', marginTop: 10 }]}
                         activeOpacity={0.85}
-                        onPress={() => confirmarRecepcionEntrega(sol.id)}
+                        onPress={() => abrirValeEntregado(sol)}
                       >
-                        <Text style={styles.btnConfirmarRecepcionTexto}>
-                          📦 Confirmar Entrega Físico (Descontar Stock y Cargar Costo)
+                        <Text style={[styles.btnConfirmarRecepcionTexto, { color: '#FFFFFF' }]}>
+                          📤 Exportar Vale Entregado (PDF / WhatsApp / Copiar)
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -8749,37 +9502,35 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
         <Modal visible={modalCargaSobranteVisible} transparent animationType="slide">
           <View style={styles.modalOverlay}>
             <View style={styles.modalCardGrande}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <Text style={styles.modalTitulo}>Codificar Material / Insumo</Text>
-                <TouchableOpacity onPress={() => setModalCargaSobranteVisible(false)}>
-                  <Text style={{ color: '#94a3b8', fontSize: 20 }}>✕</Text>
-                </TouchableOpacity>
-              </View>
+              <Text style={styles.modalTitulo}>Codificar Material / Insumo</Text>
+              <Text style={styles.modalSub}>
+                Asigna un código único para integrar el material al Almacén General de Planta.
+              </Text>
 
-              <Text style={styles.inputLabel}>DESCRIPCIÓN TÉCNICA DEL MATERIAL:</Text>
+              <Text style={styles.inputLabel}>DESCRIPCIÓN DEL MATERIAL SOBRANTE *</Text>
               <TextInput
                 style={styles.textInput}
-                placeholder="Ej. Rodamiento SKF, O-ring viton, fitting swagelok..."
+                placeholder="Ej. Cable Apantallado 2x18 AWG, Conector Swagelok, etc."
                 placeholderTextColor="#64748b"
                 value={nuevoSobranteDesc}
                 onChangeText={setNuevoSobranteDesc}
               />
 
-              <Text style={styles.inputLabel}>PROYECTO O ÁREA DE ORIGEN:</Text>
+              <Text style={styles.inputLabel}>PROYECTO DE ORIGEN</Text>
               <TextInput
                 style={styles.textInput}
-                placeholder="Ej. Paro Anual MP1, Muestreo Calderas..."
+                placeholder="Ej. Automatización Prensa MP-1, Caldera 2"
                 placeholderTextColor="#64748b"
                 value={nuevoSobranteProy}
                 onChangeText={setNuevoSobranteProy}
               />
 
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>CANTIDAD INICIAL:</Text>
+                  <Text style={styles.inputLabel}>CANTIDAD *</Text>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="0"
+                    placeholder="Ej. 15"
                     placeholderTextColor="#64748b"
                     keyboardType="numeric"
                     value={nuevoSobranteCant}
@@ -8787,10 +9538,10 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.inputLabel}>UNIDAD:</Text>
+                  <Text style={styles.inputLabel}>UNIDAD</Text>
                   <TextInput
                     style={styles.textInput}
-                    placeholder="PZA, MTS, JGO..."
+                    placeholder="PZA, MTS, KG"
                     placeholderTextColor="#64748b"
                     value={nuevoSobranteUnidad}
                     onChangeText={setNuevoSobranteUnidad}
@@ -8798,12 +9549,21 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
                 </View>
               </View>
 
-              <TouchableOpacity
-                style={[styles.btnCrearSolicitudGrande, { marginTop: 16 }]}
-                onPress={guardarNuevoSobrante}
-              >
-                <Text style={styles.btnCrearSolicitudTexto}>💾 Guardar en Catálogo</Text>
-              </TouchableOpacity>
+              <View style={styles.filaBotonesModal}>
+                <TouchableOpacity
+                  style={[styles.btnModal, { backgroundColor: '#334155' }]}
+                  onPress={() => setModalCargaSobranteVisible(false)}
+                >
+                  <Text style={styles.btnModalTexto}>Cancelar</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.btnModal, { backgroundColor: '#10b981' }]}
+                  onPress={darAltaSobranteManual}
+                >
+                  <Text style={styles.btnModalTexto}>Generar Código y Guardar</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         </Modal>
@@ -8813,39 +9573,104 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
           <View style={styles.modalOverlay}>
             <View style={[styles.modalCardGrande, { maxHeight: '90%' }]}>
               <ScrollView showsVerticalScrollIndicator={false}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <Text style={{ fontSize: 20 }}>📥</Text>
-                    <Text style={styles.modalTitulo}>Retorno de Excedentes de Proyecto</Text>
+                <Text style={styles.modalTitulo}>📥 Retorno Masivo de Excedentes de Proyecto</Text>
+                <Text style={styles.modalSub}>
+                  Reintegra al Almacén General de Planta los materiales y conexiones sobrantes de obras y proyectos.
+                </Text>
+
+                {/* CABECERA DE ENTREGA */}
+                <View style={{ backgroundColor: '#0B132B', borderRadius: 8, padding: 12, marginBottom: 12 }}>
+                  <Text style={styles.inputLabel}>PROYECTO DE ORIGEN *</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Ej. Modernización Prensa MP-1 / Cogeneración Fase 3"
+                    placeholderTextColor="#64748B"
+                    value={proyOrigenDevolucion}
+                    onChangeText={setProyOrigenDevolucion}
+                  />
+
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>DEPTO. EMISOR *</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder="Ej. Instrumentación / Mecánica"
+                        placeholderTextColor="#64748B"
+                        value={deptoEmisorDevolucion}
+                        onChangeText={setDeptoEmisorDevolucion}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.inputLabel}>RESPONSABLE QUE ENTREGA *</Text>
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder="Nombre y nómina"
+                        placeholderTextColor="#64748B"
+                        value={responsableEntregaDevolucion}
+                        onChangeText={setResponsableEntregaDevolucion}
+                      />
+                    </View>
                   </View>
-                  <TouchableOpacity onPress={() => setModalReingresoProyectoVisible(false)}>
-                    <Text style={{ color: '#94a3b8', fontSize: 20 }}>✕</Text>
+                </View>
+
+                {/* BOTÓN CARGAR PLANTILLA */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <Text style={styles.inputLabel}>LISTA DE MATERIALES (EXCEL / CSV)</Text>
+                  <TouchableOpacity
+                    style={{ backgroundColor: '#1E293B', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, borderWidth: 1, borderColor: '#38BDF8' }}
+                    onPress={cargarEjemploMasivoExcedentes}
+                  >
+                    <Text style={{ color: '#38BDF8', fontSize: 11, fontWeight: 'bold' }}>⚡ Cargar Ejemplo / Plantilla</Text>
                   </TouchableOpacity>
                 </View>
 
-                <Text style={styles.modalSub}>
-                  Reintegra materiales no utilizados a la existencia física para mantener el control de inventario y costos:
-                </Text>
-
-                <Text style={styles.inputLabel}>PROYECTO / ORDEN DE TRABAJO DE ORIGEN *</Text>
                 <TextInput
-                  style={styles.textInput}
-                  placeholder="Ej. Paro Anual MP-1 / OT-2026-002"
+                  style={[styles.textInput, { height: 95, textAlignVertical: 'top', fontSize: 11, fontFamily: 'monospace' }]}
+                  placeholder="Pega aquí los renglones de tu archivo Excel o CSV:\nCODIGO, DESCRIPCION, CANTIDAD, UNIDAD, ESTADO"
                   placeholderTextColor="#64748B"
-                  value={reingresoProyectoNombre}
-                  onChangeText={setReingresoProyectoNombre}
+                  multiline
+                  value={textoMasivoDevolucion}
+                  onChangeText={setTextoMasivoDevolucion}
                 />
 
-                <Text style={styles.inputLabel}>CÓDIGO DE CUENTA DE CARGO / CeCo *</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Ej. CC-1200 Máquina Papel 1"
-                  placeholderTextColor="#64748B"
-                  value={reingresoCeco}
-                  onChangeText={setReingresoCeco}
-                />
+                <TouchableOpacity
+                  style={{
+                    backgroundColor: '#0284C7',
+                    paddingVertical: 10,
+                    borderRadius: 8,
+                    alignItems: 'center',
+                    marginBottom: 12,
+                  }}
+                  onPress={procesarTextoMasivoExcedentes}
+                >
+                  <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 12 }}>
+                    🔍 Validar y Previsualizar Partidas ({partidasValidadasDevolucion.length})
+                  </Text>
+                </TouchableOpacity>
 
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+                {/* TABLA PREVIA DE PARTIDAS VALIDADAS */}
+                {partidasValidadasDevolucion.length > 0 && (
+                  <View style={styles.tablaPreviaPartidas}>
+                    <View style={styles.filaTablaPreviaHeader}>
+                      <Text style={[styles.colTablaPreviaHeader, { width: 30 }]}>#</Text>
+                      <Text style={[styles.colTablaPreviaHeader, { width: 85 }]}>Código</Text>
+                      <Text style={[styles.colTablaPreviaHeader, { flex: 1 }]}>Descripción</Text>
+                      <Text style={[styles.colTablaPreviaHeader, { width: 55, textAlign: 'center' }]}>Cant</Text>
+                    </View>
+                    {partidasValidadasDevolucion.map((partida, idx) => (
+                      <View key={partida.id} style={styles.filaTablaPreviaItem}>
+                        <Text style={[styles.colTablaPreviaTexto, { width: 30, color: '#94A3B8' }]}>{idx + 1}</Text>
+                        <Text style={[styles.colTablaPreviaTexto, { width: 85, color: '#38BDF8', fontWeight: 'bold' }]}>{partida.codigo}</Text>
+                        <Text style={[styles.colTablaPreviaTexto, { flex: 1 }]} numberOfLines={1}>{partida.descripcion}</Text>
+                        <Text style={[styles.colTablaPreviaTexto, { width: 55, textAlign: 'center', color: '#10B981', fontWeight: 'bold' }]}>
+                          {partida.cantidad} {partida.unidad}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                <View style={styles.filaBotonesModal}>
                   <TouchableOpacity
                     style={[styles.btnModal, { backgroundColor: '#334155' }]}
                     onPress={() => setModalReingresoProyectoVisible(false)}
@@ -8855,9 +9680,11 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
 
                   <TouchableOpacity
                     style={[styles.btnModal, { backgroundColor: '#10B981' }]}
-                    onPress={procesarReingresoMasivo}
+                    onPress={confirmarIngresoStockExcedentes}
                   >
-                    <Text style={styles.btnModalTexto}>📥 Registrar Retorno</Text>
+                    <Text style={[styles.btnModalTexto, { fontWeight: 'bold' }]}>
+                      📦 Confirmar e Ingresar a Stock
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </ScrollView>
@@ -8865,81 +9692,213 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
           </View>
         </Modal>
 
-        {/* MODAL 3: PRE-VALE OFICIAL DE MATERIALES DE ALMACÉN */}
-        <Modal visible={modalPrevaleVisible} transparent animationType="slide">
+        {/* MODAL 3: COMPROBANTE OFICIAL DIGITAL DE RETORNO */}
+        <Modal visible={modalComprobanteVisible} transparent animationType="slide">
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalCardGrande, { maxHeight: '90%', backgroundColor: '#0B132B', borderColor: '#0284C7' }]}>
+            <View style={[styles.modalCardGrande, { maxHeight: '90%' }]}>
               <ScrollView showsVerticalScrollIndicator={false}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ fontSize: 20 }}>📤</Text>
-                    <Text style={[styles.modalTitulo, { color: '#00A8E8', fontSize: 16 }]}>Pre-Vale Oficial de Almacén</Text>
+                <View style={styles.comprobanteBoxOficial}>
+                  <Text style={styles.comprobanteTituloOficial}>COMPROBANTE OFICIAL DE RETORNO</Text>
+                  <Text style={styles.comprobanteSubOficial}>ALMACÉN GENERAL • PLANTA GUADALUPE / MONTERREY</Text>
+
+                  {comprobanteActivo && (
+                    <>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>FOLIO DE DEVOLUCIÓN:</Text>
+                        <Text style={[styles.comprobanteValor, { color: '#F59E0B' }]}>{comprobanteActivo.folio}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>FECHA Y HORA:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.fechaHora}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>PROYECTO ORIGEN:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.proyectoOrigen}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>DEPTO. EMISOR:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.deptoEmisor}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>ENTREGÓ:</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.responsableEntrega}</Text>
+                      </View>
+                      <View style={styles.comprobanteDatoFila}>
+                        <Text style={styles.comprobanteLabel}>RECIBIÓ (ALMACÉN):</Text>
+                        <Text style={styles.comprobanteValor}>{comprobanteActivo.almacenistaRecibe}</Text>
+                      </View>
+
+                      <Text style={[styles.inputLabel, { marginTop: 14, color: '#00A8E8' }]}>
+                        PARTIDAS INGRESADAS AL INVENTARIO ({comprobanteActivo.totalPartidas}):
+                      </Text>
+                      {comprobanteActivo.partidas.map((item, i) => (
+                        <View key={item.id} style={{ paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: '#1E293B' }}>
+                          <Text style={{ color: '#E2E8F0', fontSize: 11 }}>
+                            {i + 1}. <Text style={{ color: '#38BDF8', fontWeight: 'bold' }}>[{item.codigo}]</Text> {item.descripcion}
+                          </Text>
+                          <Text style={{ color: '#10B981', fontSize: 10, fontWeight: 'bold' }}>
+                            Cant: {item.cantidad} {item.unidad} • Estado: {item.estado}
+                          </Text>
+                        </View>
+                      ))}
+                    </>
+                  )}
+                </View>
+
+                <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
+                  <TouchableOpacity
+                    style={[styles.btnModal, { flex: 1, backgroundColor: '#0284C7' }]}
+                    onPress={copiarComprobanteDevolucion}
+                  >
+                    <Text style={styles.btnModalTexto}>📋 Copiar Comprobante</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.btnModal, { flex: 1, backgroundColor: '#334155' }]}
+                    onPress={() => setModalComprobanteVisible(false)}
+                  >
+                    <Text style={styles.btnModalTexto}>Cerrar Acuse</Text>
+                  </TouchableOpacity>
+                </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+
+                {/* =============================================================== */}
+        {/* MODAL UNIVERSAL v46: EXPORTACIÓN DE VALES (PDF, WHATSAPP, COPIA) */}
+        {/* =============================================================== */}
+        <Modal visible={modalReporteValeVisible} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCardGrande, { maxHeight: '92%', backgroundColor: '#0B132B', borderColor: valeVisualizado?.esEntregado ? '#10B981' : '#0284C7' }]}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {/* CABECERA */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                    <Text style={{ fontSize: 22 }}>{valeVisualizado?.esEntregado ? '✅' : '📤'}</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.modalTitulo, { color: valeVisualizado?.esEntregado ? '#10B981' : '#00A8E8', fontSize: 16 }]}>
+                        {valeVisualizado?.titulo || 'Comprobante de Materiales'}
+                      </Text>
+                      <Text style={{ color: '#94A3B8', fontSize: 11 }}>Folio: {valeVisualizado?.folio || 'S/F'}</Text>
+                    </View>
                   </View>
-                  <TouchableOpacity onPress={() => setModalPrevaleVisible(false)}>
-                    <Text style={{ color: '#94A3B8', fontSize: 20 }}>✕</Text>
+                  <TouchableOpacity onPress={() => setModalReporteValeVisible(false)}>
+                    <Text style={{ color: '#94A3B8', fontSize: 22, padding: 4 }}>✕</Text>
                   </TouchableOpacity>
                 </View>
 
-                <Text style={styles.modalSub}>
-                  Resumen previo consolidado para presentación en ventanilla y control de costos antes del despacho físico:
-                </Text>
+                {/* BADGE DE ESTATUS */}
+                <View style={[
+                  styles.badgeEstatusValeModal,
+                  { backgroundColor: valeVisualizado?.esEntregado ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)', borderColor: valeVisualizado?.esEntregado ? '#10B981' : '#F59E0B' }
+                ]}>
+                  <Text style={[styles.badgeEstatusValeModalTexto, { color: valeVisualizado?.esEntregado ? '#34D399' : '#FBBF24' }]}>
+                    {valeVisualizado?.estatusTexto || 'REGISTRO DE MATERIALES'}
+                  </Text>
+                </View>
 
+                {/* TICKET / COMPROBANTE OFICIAL */}
                 <View style={styles.ticketPrevaleContainer}>
                   <Text style={styles.ticketPrevaleHeader}>=================================================</Text>
-                  <Text style={styles.ticketPrevaleTitulo}>PCM NEXO • PRE-VALE DE MATERIALES</Text>
+                  <Text style={styles.ticketPrevaleTitulo}>PCM NEXO • {valeVisualizado?.titulo ? valeVisualizado.titulo.toUpperCase() : 'VALE OFICIAL'}</Text>
                   <Text style={styles.ticketPrevaleHeader}>=================================================</Text>
-                  <Text style={styles.ticketDatoTexto}>📋 ORDEN DE TRABAJO : {otCasada.id} ({otCasada.tag})</Text>
-                  <Text style={styles.ticketDatoTexto}>📁 PROYECTO         : {otCasada.proyecto}</Text>
-                  <Text style={styles.ticketDatoTexto}>🏷️ CUENTA DE CARGO  : {otCasada.cuentaCargo}</Text>
-                  <Text style={styles.ticketDatoTexto}>👤 SOLICITANTE / NÓM: #{usuarioActivo?.nomina || otCasada.tecnicoAsignado?.nomina} - {usuarioActivo?.nombre || otCasada.tecnicoAsignado?.nombre}</Text>
-                  <Text style={styles.ticketDatoTexto}>🏭 SEDE / PLANTA    : {plantaSeleccionada?.nombre || 'Planta Guadalupe, N.L.'}</Text>
-                  <Text style={styles.ticketDatoTexto}>📅 FECHA Y HORA     : {new Date().toLocaleDateString('es-MX')} {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
-                  <Text style={styles.ticketDatoTexto}>📦 ALMACÉN          : {esAlmacenGeneral ? 'Almacén General (MRO & Mayor)' : 'Almacén Especializado / Técnico'}</Text>
+                  <Text style={styles.ticketDatoTexto}>📄 FOLIO OFICIAL     : {valeVisualizado?.folio}</Text>
+                  <Text style={styles.ticketDatoTexto}>📋 ORDEN DE TRABAJO : {valeVisualizado?.otId} ({valeVisualizado?.otTag})</Text>
+                  <Text style={styles.ticketDatoTexto}>📁 PROYECTO ASOCIADO: {valeVisualizado?.proyecto}</Text>
+                  <Text style={styles.ticketDatoTexto}>🏷️ CUENTA DE CARGO  : {valeVisualizado?.cuentaCargo}</Text>
+                  <Text style={styles.ticketDatoTexto}>👤 SOLICITANTE / NÓM: {valeVisualizado?.solicitante}</Text>
+                  <Text style={styles.ticketDatoTexto}>🏭 PLANTA / SEDE    : {valeVisualizado?.planta}</Text>
+                  <Text style={styles.ticketDatoTexto}>📦 ALMACÉN          : {valeVisualizado?.almacenTipo}</Text>
+                  <Text style={styles.ticketDatoTexto}>📅 FECHA SOLICITUD  : {valeVisualizado?.fechaHora}</Text>
+                  {valeVisualizado?.fechaEntrega ? (
+                    <Text style={styles.ticketDatoTexto}>⏱️ FECHA ENTREGA    : {valeVisualizado.fechaEntrega}</Text>
+                  ) : null}
                   <Text style={styles.ticketPrevaleDivider}>-------------------------------------------------</Text>
-                  <Text style={[styles.ticketDatoTexto, { fontWeight: 'bold', color: '#F59E0B' }]}>PARTIDAS SOLICITADAS:</Text>
-                  {carritoSobrantes.map((it, idx) => (
-                    <View key={it.id} style={{ marginVertical: 4 }}>
+                  <Text style={[styles.ticketDatoTexto, { fontWeight: 'bold', color: '#F59E0B' }]}>
+                    PARTIDAS ({valeVisualizado?.items ? valeVisualizado.items.length : 0}):
+                  </Text>
+
+                  {(valeVisualizado?.items || []).map((it, idx) => (
+                    <View key={idx} style={{ marginVertical: 4 }}>
                       <Text style={styles.ticketItemTexto}>
                         {idx + 1}. [{it.id}] {it.descripcion}
                       </Text>
                       <Text style={styles.ticketItemSubTexto}>
-                        • Cant: {it.cantidadPedida} {it.unidad} | Ubic: {it.ubicacion || 'Almacén'}
+                        • Cant: {it.cantidad} {it.unidad} | Ubic: {it.ubicacion || 'Almacén'}
                       </Text>
                       <Text style={styles.ticketItemSubTexto}>
-                        • P.Unit: ${(it.costoUnitario || 0).toLocaleString('es-MX')} MXN | Subtotal: ${((it.costoUnitario || 0) * it.cantidadPedida).toLocaleString('es-MX')} MXN
+                        • P.Unit: ${(it.costoUnitario || 0).toLocaleString('es-MX')} MXN | Subtotal: ${(it.subtotal || 0).toLocaleString('es-MX')} MXN
                       </Text>
                     </View>
                   ))}
+
                   <Text style={styles.ticketPrevaleDivider}>-------------------------------------------------</Text>
                   <Text style={styles.ticketTotalTexto}>
-                    💰 TOTAL ESTIMADO: ${totalCarritoCosto.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
+                    💰 TOTAL: ${(valeVisualizado?.totalCosto || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
                   </Text>
                   <Text style={styles.ticketPrevaleHeader}>=================================================</Text>
                 </View>
 
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+                {/* BOTÓN DESTACADO: CONFIRMAR Y SURTIR ENTREGA DIRECTAMENTE DESDE EL PRE-VALE FLOTANTE */}
+                {!valeVisualizado?.esEntregado && (
                   <TouchableOpacity
-                    style={[styles.btnModal, { backgroundColor: '#0284C7', flex: 1 }]}
-                    onPress={copiarPrevaleAlPortapapeles}
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#10B981', borderColor: '#34D399', marginVertical: 8 }]}
+                    activeOpacity={0.85}
+                    onPress={() => confirmarSurtidoOT(valeVisualizado?.otId)}
                   >
-                    <Text style={styles.btnModalTexto}>📋 Copiar Vale</Text>
+                    <Ionicons name="checkmark-done-circle" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={[styles.btnModalAccionExportTexto, { fontSize: 13, fontWeight: 'bold' }]}>
+                      📦 Confirmar y Surtir Entrega Ahora (Descontar Stock)
+                    </Text>
                   </TouchableOpacity>
+                )}
+
+                {/* OPCIONES DE EXPORTACIÓN */}
+                <Text style={{ color: '#94A3B8', fontSize: 11, fontWeight: 'bold', marginTop: 12, marginBottom: 8, textAlign: 'center' }}>
+                  OPCIONES DE EXPORTACIÓN & ENVÍO:
+                </Text>
+
+                <View style={{ gap: 8 }}>
+                  {/* BOTÓN 1: WHATSAPP */}
                   <TouchableOpacity
-                    style={[styles.btnModal, { backgroundColor: '#10B981', flex: 1 }]}
-                    onPress={() => {
-                      Alert.alert('🖨️ Vale Validado', 'Pre-Vale autorizado. Preséntalo en ventanilla de almacén para surtido físico inmediato.');
-                    }}
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#128C7E', borderColor: '#25D366' }]}
+                    activeOpacity={0.85}
+                    onPress={() => compartirValeWhatsApp(valeVisualizado?.textoPlano || '')}
                   >
-                    <Text style={styles.btnModalTexto}>🖨️ Validar / Imprimir</Text>
+                    <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.btnModalAccionExportTexto}>💬 Enviar por WhatsApp</Text>
+                  </TouchableOpacity>
+
+                  {/* BOTÓN 2: PDF / IMPRIMIR */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#0284C7', borderColor: '#38BDF8' }]}
+                    activeOpacity={0.85}
+                    onPress={() => imprimirOPdfVale(valeVisualizado?.textoPlano || '', valeVisualizado?.titulo || 'Vale de Materiales')}
+                  >
+                    <Ionicons name="print-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.btnModalAccionExportTexto}>📄 Imprimir / Guardar en PDF</Text>
+                  </TouchableOpacity>
+
+                  {/* BOTÓN 3: COPIAR AL PORTAPAPELES */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#4F46E5', borderColor: '#818CF8' }]}
+                    activeOpacity={0.85}
+                    onPress={() => copiarValePortapapeles(valeVisualizado?.textoPlano || '')}
+                  >
+                    <Ionicons name="copy-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                    <Text style={styles.btnModalAccionExportTexto}>📋 Copiar al Portapapeles</Text>
+                  </TouchableOpacity>
+
+                  {/* BOTÓN 4: CERRAR */}
+                  <TouchableOpacity
+                    style={[styles.btnModalAccionExport, { backgroundColor: '#334155', borderColor: '#475569', marginTop: 4 }]}
+                    activeOpacity={0.85}
+                    onPress={() => setModalReporteValeVisible(false)}
+                  >
+                    <Text style={styles.btnModalAccionExportTexto}>Cerrar Comprobante</Text>
                   </TouchableOpacity>
                 </View>
-
-                <TouchableOpacity
-                  style={[styles.btnModal, { backgroundColor: '#334155', marginTop: 8 }]}
-                  onPress={() => setModalPrevaleVisible(false)}
-                >
-                  <Text style={styles.btnModalTexto}>Cerrar</Text>
-                </TouchableOpacity>
               </ScrollView>
             </View>
           </View>
@@ -12003,18 +12962,6 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
 // 3. ESTILOS CORPORATIVOS INDUSTRIALES (DARK MODE UNIFICADO PCM NEXO)
 // ============================================================================
 const styles = StyleSheet.create({
-  btnVideoNavidad: {
-    backgroundColor: '#78350F',
-    borderWidth: 1,
-    borderColor: '#F59E0B',
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
   contenedorVideoPlayer: {
     backgroundColor: '#0B132B',
     borderRadius: 14,
@@ -12026,32 +12973,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 4,
   },
-  // --- ESTILOS: MODO AUDITORÍA JEFATURA ---
-  bannerModoAuditoriaJefatura: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1E293B',
-    borderLeftWidth: 4,
-    borderLeftColor: '#F59E0B',
-    padding: 10,
-    marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 4,
-    borderRadius: 8,
-  },
-  bannerModoAuditoriaTitulo: {
-    color: '#F59E0B',
-    fontWeight: 'bold',
-    fontSize: 12,
-    letterSpacing: 0.5,
-  },
-  bannerModoAuditoriaSub: {
-    color: '#94A3B8',
-    fontSize: 11,
-    marginTop: 2,
-    lineHeight: 15,
-  },
-  // --- ESTILOS: PIZARRÓN MURAL PCM ---
   cardAnuncioMural: {
     backgroundColor: '#1C2541',
     borderRadius: 14,
@@ -12059,12 +12980,6 @@ const styles = StyleSheet.create({
     borderColor: '#3A506B',
     padding: 16,
     marginBottom: 14,
-  },
-  cardAnuncioHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
   },
   badgeAnuncioCat: {
     paddingHorizontal: 10,
@@ -12078,21 +12993,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#FFFFFF',
   },
-  anuncioFechaTexto: {
-    color: '#8D99AE',
-    fontSize: 11,
-  },
   anuncioTituloTexto: {
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: 'bold',
     marginBottom: 6,
-  },
-  anuncioAutorTexto: {
-    color: '#00A8E8',
-    fontSize: 12,
-    fontWeight: '600',
-    marginBottom: 8,
   },
   anuncioDescTexto: {
     color: '#E2E8F0',
@@ -12137,7 +13042,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // --- ESTILOS: REINGRESO MASIVO Y COMPROBANTE ---
   tablaPreviaPartidas: {
     borderWidth: 1,
     borderColor: '#334155',
@@ -12209,7 +13113,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
-  // --- ESTILOS: FESTEJO NAVIDEÑO ANIMADO ---
   cardNavidenaDestacada: {
     backgroundColor: '#1E1B4B',
     borderRadius: 14,
@@ -12248,21 +13151,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 15,
   },
-  tituloInvitacionNavidad: {
-    color: '#FBBF24',
-    fontSize: 20,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    letterSpacing: 1,
-    marginTop: 8,
-  },
-  subtituloInvitacionNavidad: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '600',
-    textAlign: 'center',
-    marginBottom: 14,
-  },
   cajaDetallesNavidad: {
     backgroundColor: '#1E293B',
     borderRadius: 12,
@@ -12294,7 +13182,6 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 10,
   },
-
   barraNavGlobalUniversal: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -12353,47 +13240,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
-
-  filaBotonesNavHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  btnNavAtrasHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#132238',
-    borderWidth: 1,
-    borderColor: '#00A8E8',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  btnNavAtrasHeaderTexto: {
-    color: '#00A8E8',
-    fontSize: 12,
-    fontWeight: '700',
-    marginLeft: 3,
-  },
-  btnNavInicioHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#271722',
-    borderWidth: 1,
-    borderColor: '#EF476F',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  btnNavInicioHeaderTexto: {
-    color: '#EF476F',
-    fontSize: 12,
-    fontWeight: '700',
-    marginLeft: 3,
-  },
-  // ==========================================================================
-  // ESTILOS: SELECTOR DE IDIOMA Y BOTÓN DE ACCESO A OPERACIONES (v10)
-  // ==========================================================================
   cajaSelectorIdioma: {
     width: '100%',
     maxWidth: 440,
@@ -12469,7 +13315,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
-
   itemDivisionMejorado: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -12520,10 +13365,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
   },
-
-  // ==========================================================================
-  // ESTILOS UNIFICADOS: PANTALLA DE INICIO (DARK MODE INDUSTRIAL)
-  // ==========================================================================
   contenedorLogin: {
     flex: 1,
     width: '100%',
@@ -12594,53 +13435,6 @@ const styles = StyleSheet.create({
     color: '#8D99AE',
     fontSize: 11,
     fontWeight: '600',
-  },
-  bannerJumboKraft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1C2541',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-    padding: 14,
-    width: '100%',
-    maxWidth: 440,
-    marginBottom: 16,
-  },
-  circuloIconoKraft: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#0B132B',
-    borderWidth: 1,
-    borderColor: '#00A8E8',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  bannerKraftTitulo: {
-    color: '#ffffff',
-    fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 1,
-  },
-  badgeKraftStatus: {
-    backgroundColor: '#073B4C',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#06D6A0',
-  },
-  badgeKraftStatusTexto: {
-    color: '#06D6A0',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  bannerKraftSub: {
-    color: '#8D99AE',
-    fontSize: 11,
-    marginTop: 3,
-    lineHeight: 15,
   },
   cardLoginUnified: {
     backgroundColor: '#1C2541',
@@ -12735,49 +13529,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-
-  seccionDemoUnified: {
-    marginTop: 18,
-    paddingTop: 14,
-    borderTopWidth: 1,
-    borderTopColor: '#2B3A55',
-  },
-  tituloDemoUnified: {
-    color: '#00A8E8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  },
-  subDemoUnified: {
-    color: '#8D99AE',
-    fontSize: 11,
-    marginBottom: 10,
-  },
-  filaBotonesDemoUnified: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  btnDemoPillUnified: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#0B132B',
-    paddingHorizontal: 9,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
-  demoPillDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 5,
-  },
-  btnDemoTextoUnified: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: '600',
-  },
   footerSeguridadLogin: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -12789,15 +13540,6 @@ const styles = StyleSheet.create({
     padding: 10,
     marginTop: 16,
   },
-  footerSeguridadTexto: {
-    color: '#8D99AE',
-    fontSize: 10,
-    textAlign: 'center',
-    flex: 1,
-    lineHeight: 14,
-  },
-
-  // ESTILOS NUEVOS PARA SUCURSALES & TELEMETRÍA GUADALUPE
   seccionTituloRow: {
     marginBottom: 12,
   },
@@ -12901,24 +13643,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 2,
   },
-  btnVerBitacoraGpe: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#1C2541',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#00A8E8',
-    marginBottom: 16,
-  },
-  btnVerBitacoraGpeTexto: {
-    color: '#00A8E8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    marginLeft: 6,
-  },
   subtituloActivosGpe: {
     color: '#CBD5E1',
     fontSize: 11,
@@ -12977,27 +13701,6 @@ const styles = StyleSheet.create({
   detalleActivoDato: {
     color: '#CBD5E1',
     fontSize: 11,
-  },
-  ultimoMotivoTexto: {
-    color: '#F59E0B',
-    fontSize: 10,
-    fontStyle: 'italic',
-    marginTop: 2,
-  },
-  ultimoMotivoTextoSinFalla: {
-    color: '#64748B',
-    fontSize: 10,
-    fontStyle: 'italic',
-    marginTop: 2,
-  },
-  footerActivoAccion: {
-    marginTop: 6,
-    alignItems: 'flex-end',
-  },
-  textoTocarParaJustificar: {
-    color: '#00A8E8',
-    fontSize: 10,
-    fontWeight: 'bold',
   },
   cajaPlantaEnConstruccion: {
     marginTop: 20,
@@ -13061,180 +13764,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
-  modalCardParo: {
-    backgroundColor: '#1C2541',
-    borderRadius: 16,
-    padding: 20,
-    width: '94%',
-    maxHeight: '90%',
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  filaSelectoresEstado: {
-    marginBottom: 12,
-  },
-  btnSelectorEstadoModal: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-    marginBottom: 6,
-    backgroundColor: '#111C38',
-  },
-  textoSelectorEstadoModal: {
-    color: '#CBD5E1',
-    fontSize: 12,
-  },
-  filaChipsDisciplina: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: 12,
-  },
-  chipDisciplina: {
-    backgroundColor: '#111C38',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginRight: 6,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  chipDisciplinaActivo: {
-    backgroundColor: '#1E3A5F',
-    borderColor: '#00A8E8',
-  },
-  chipDisciplinaTexto: {
-    color: '#8D99AE',
-    fontSize: 11,
-  },
-  chipDisciplinaTextoActivo: {
-    color: '#00A8E8',
-    fontWeight: 'bold',
-  },
-  filaCheckRequiereOT: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#111C38',
-    padding: 10,
-    borderRadius: 8,
-    marginVertical: 10,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  textoCheckRequiereOT: {
-    color: '#CBD5E1',
-    fontSize: 11,
-    marginLeft: 10,
-    flex: 1,
-  },
-  cajaAuditoriaSimple: {
-    backgroundColor: '#0F172A',
-    padding: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-    marginBottom: 14,
-  },
-  textoAuditoriaSimple: {
-    color: '#06D6A0',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  textoAuditoriaSub: {
-    color: '#8D99AE',
-    fontSize: 9,
-    marginTop: 2,
-  },
-  filaBotonesModalParo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 10,
-  },
-  btnCancelarModalParo: {
-    flex: 1,
-    backgroundColor: '#2B395B',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginRight: 6,
-  },
-  btnCancelarModalParoTexto: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  btnGuardarModalParo: {
-    flex: 1,
-    backgroundColor: '#00A8E8',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginLeft: 6,
-  },
-  btnGuardarModalParoTexto: {
-    color: '#0B132B',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  cardItemBitacora: {
-    backgroundColor: '#111C38',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#2B395B',
-  },
-  filaTopBitacora: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  textoActivoBitacora: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  badgeMiniEvento: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  textoMiniEvento: {
-    fontSize: 9,
-    fontWeight: 'bold',
-  },
-  textoMotivoBitacora: {
-    color: '#CBD5E1',
-    fontSize: 11,
-    marginBottom: 2,
-  },
-  textoAccionBitacora: {
-    color: '#06D6A0',
-    fontSize: 10,
-    marginBottom: 4,
-  },
-  filaFooterBitacora: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: '#1E293B',
-    paddingTop: 4,
-  },
-  textoAuditoriaBitacora: {
-    color: '#8D99AE',
-    fontSize: 9,
-  },
-  textoFuentePlcBitacora: {
-    color: '#00A8E8',
-    fontSize: 9,
-  },
-
-  // ==========================================================================
-  // OPERACIONES TABLERO, AUDITORÍA, FORMULARIO Y ESPECIALIDADES
-  // ==========================================================================
   cardOT: {
     backgroundColor: '#1C2541',
     borderRadius: 10,
@@ -13428,10 +13957,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 1,
   },
-
-  // ==========================================================================
-  // ESTILOS DINÁMICOS V3: OPERACIONES, SEMÁFORO 5 ESTADOS, FUZZY SEARCH & LOTO
-  // ==========================================================================
   filaKPIs: {
     flexDirection: 'row',
     gap: 8,
@@ -14128,8 +14653,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
-
-contenedorApp: {
+  contenedorApp: {
     flex: 1,
     width: '100%',
     maxWidth: 680,
@@ -14284,16 +14808,6 @@ contenedorApp: {
     marginBottom: 12,
     alignItems: 'center',
   },
-  alertaPendientesTitulo: {
-    color: '#FFD166',
-    fontWeight: 'bold',
-    fontSize: 12,
-  },
-  alertaPendientesSub: {
-    color: '#ffffff',
-    fontSize: 10,
-    marginTop: 2,
-  },
   filaKPIs: {
     flexDirection: 'row',
     gap: 8,
@@ -14340,140 +14854,6 @@ contenedorApp: {
     marginBottom: 6,
     letterSpacing: 0.5,
   },
-  filaFiltrosEspecialidad: {
-    marginBottom: 10,
-  },
-  btnFiltroChip: {
-    backgroundColor: '#1C2541',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginRight: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  btnFiltroChipActivo: {
-    backgroundColor: '#00A8E8',
-    borderColor: '#00A8E8',
-  },
-  textoFiltroChip: {
-    color: '#8D99AE',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  textoFiltroChipActivo: {
-    color: '#0B132B',
-    fontWeight: 'bold',
-  },
-  cardOTTablero: {
-    backgroundColor: '#1C2541',
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  filaCardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 4,
-  },
-  otCardId: {
-    color: '#00A8E8',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  otCardTag: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  badgeEstatusOT: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-  },
-  badgeEstatusTexto: {
-    color: '#0B132B',
-    fontSize: 9,
-    fontWeight: 'bold',
-  },
-  otCardDetalle: {
-    color: '#8D99AE',
-    fontSize: 11,
-    marginTop: 2,
-  },
-  otCardFalla: {
-    color: '#e2e8f0',
-    fontSize: 12,
-    marginVertical: 4,
-  },
-  cajaAvisoPendienteCard: {
-    backgroundColor: 'rgba(255, 209, 102, 0.1)',
-    borderRadius: 4,
-    padding: 6,
-    marginVertical: 4,
-    borderLeftWidth: 3,
-    borderLeftColor: '#FFD166',
-  },
-  textoAvisoPendienteCard: {
-    color: '#FFD166',
-    fontSize: 10,
-  },
-  filaCardFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#2b3960',
-    paddingTop: 6,
-  },
-  otCardSolicitante: {
-    color: '#8D99AE',
-    fontSize: 10,
-  },
-  cardModuloPrincipal: {
-    backgroundColor: '#1C2541',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  cabeceraEtapa: {
-    borderBottomWidth: 1,
-    borderBottomColor: '#2b3960',
-    paddingBottom: 10,
-    marginBottom: 12,
-  },
-  tituloEtapa: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-  subtituloEtapa: {
-    color: '#8D99AE',
-    fontSize: 11,
-    marginTop: 2,
-  },
-  cajaAvisoPermiso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 209, 102, 0.1)',
-    borderWidth: 1,
-    borderColor: '#FFD166',
-    borderRadius: 6,
-    padding: 8,
-    marginBottom: 12,
-  },
-  textoAvisoPermiso: {
-    color: '#FFD166',
-    fontSize: 10,
-    flex: 1,
-    fontWeight: 'bold',
-  },
   cajaAuditoria: {
     backgroundColor: '#0B132B',
     borderRadius: 8,
@@ -14482,48 +14862,6 @@ contenedorApp: {
     borderColor: '#00A8E8',
     marginBottom: 14,
   },
-  filaAuditoriaTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  auditoriaTitulo: {
-    color: '#00A8E8',
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-  badgeTagAuditoria: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  badgeTagAuditoriaTexto: {
-    color: '#0B132B',
-    fontSize: 8,
-    fontWeight: 'bold',
-  },
-  auditoriaCuerpo: {
-    gap: 2,
-  },
-  auditoriaDato: {
-    color: '#ffffff',
-    fontSize: 12,
-  },
-  auditoriaNegrita: {
-    fontWeight: 'bold',
-    color: '#06D6A0',
-  },
-  auditoriaSub: {
-    color: '#8D99AE',
-    fontSize: 10,
-  },
-  auditoriaFecha: {
-    color: '#00A8E8',
-    fontSize: 9,
-    marginTop: 2,
-  },
   labelCampo: {
     color: '#00A8E8',
     fontSize: 10,
@@ -14531,11 +14869,6 @@ contenedorApp: {
     marginBottom: 4,
     marginTop: 8,
     letterSpacing: 0.5,
-  },
-  subtituloCampos: {
-    color: '#8D99AE',
-    fontSize: 10,
-    marginBottom: 8,
   },
   inputTexto: {
     backgroundColor: '#0B132B',
@@ -14547,274 +14880,14 @@ contenedorApp: {
     paddingVertical: 8,
     fontSize: 12,
   },
-  btnChipEspecialidad: {
-    backgroundColor: '#0B132B',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-    marginRight: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  btnChipEspecialidadActivo: {
-    backgroundColor: '#00A8E8',
-    borderColor: '#00A8E8',
-  },
   textoChipEspecialidad: {
     color: '#8D99AE',
     fontSize: 11,
-  },
-  textoChipEspecialidadActivo: {
-    color: '#0B132B',
-    fontWeight: 'bold',
-  },
-  filaAgregarEspecialidad: {
-    flexDirection: 'row',
-    gap: 6,
-    marginBottom: 10,
-  },
-  inputNuevaEspecialidad: {
-    flex: 1,
-    backgroundColor: '#0B132B',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-    color: '#ffffff',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    fontSize: 11,
-  },
-  btnAgregarEspecialidad: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#3A506B',
-    paddingHorizontal: 12,
-    borderRadius: 6,
-  },
-  btnAgregarEspecialidadTexto: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: 'bold',
-    marginLeft: 2,
   },
   filaPrioridades: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: 14,
-  },
-  btnPillPrio: {
-    flex: 1,
-    backgroundColor: '#0B132B',
-    paddingVertical: 8,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-    alignItems: 'center',
-  },
-  textoPillPrio: {
-    color: '#8D99AE',
-    fontSize: 11,
-  },
-  btnAccionVerde: {
-    flexDirection: 'row',
-    backgroundColor: '#06D6A0',
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 16,
-  },
-  btnAccionVerdeTexto: {
-    color: '#0B132B',
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-  btnAccionAzul: {
-    backgroundColor: '#00A8E8',
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  btnAccionAzulTexto: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  btnDeshabilitado: {
-    backgroundColor: '#3A506B',
-    opacity: 0.6,
-  },
-  cardFilaEnergia: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#0B132B',
-    borderRadius: 6,
-    padding: 8,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  energiaTitulo: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  energiaDesc: {
-    color: '#8D99AE',
-    fontSize: 9,
-  },
-  filaCheckboxesEnergia: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  btnCheckEnergia: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1C2541',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  btnCheckEnergiaBloquearActivo: {
-    borderColor: '#EF476F',
-    backgroundColor: 'rgba(239, 71, 111, 0.15)',
-  },
-  btnCheckEnergiaNoAplicaActivo: {
-    borderColor: '#06D6A0',
-    backgroundColor: 'rgba(6, 214, 160, 0.15)',
-  },
-  textoCheckEnergia: {
-    color: '#8D99AE',
-    fontSize: 10,
-    marginLeft: 4,
-  },
-  avisoBotonBloqueado: {
-    color: '#FFD166',
-    fontSize: 10,
-    textAlign: 'center',
-    marginTop: 6,
-  },
-  seccionContenedorInterno: {
-    backgroundColor: '#0B132B',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  seccionInternaTitulo: {
-    color: '#00A8E8',
-    fontSize: 11,
-    fontWeight: '900',
-    marginBottom: 10,
-    letterSpacing: 0.5,
-  },
-  cajaVisorCronometro: {
-    backgroundColor: '#1C2541',
-    borderRadius: 8,
-    padding: 12,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#00A8E8',
-    marginBottom: 10,
-  },
-  visorCronometroSub: {
-    color: '#8D99AE',
-    fontSize: 9,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  },
-  visorCronometroDigitos: {
-    color: '#06D6A0',
-    fontSize: 32,
-    fontWeight: '900',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    marginVertical: 4,
-  },
-  bannerTecnicoCasado: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(6, 214, 160, 0.1)',
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    marginBottom: 8,
-  },
-  textoTecnicoCasado: {
-    color: '#06D6A0',
-    fontSize: 10,
-  },
-  textoSinActividad: {
-    color: '#FFD166',
-    fontSize: 10,
-    marginBottom: 6,
-  },
-  filaBotonesCronometro: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
-  },
-  btnTimer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 6,
-  },
-  btnTimerInicio: {
-    backgroundColor: '#06D6A0',
-  },
-  btnTimerPausa: {
-    backgroundColor: '#FFD166',
-  },
-  btnTimerFinalizar: {
-    backgroundColor: '#EF476F',
-  },
-  btnTimerTexto: {
-    color: '#0B132B',
-    fontWeight: 'bold',
-    fontSize: 11,
-    marginLeft: 4,
-  },
-  cardActividadItem: {
-    backgroundColor: '#1C2541',
-    borderRadius: 6,
-    padding: 8,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  cardActividadSeleccionada: {
-    borderColor: '#00A8E8',
-    backgroundColor: '#182b52',
-  },
-  actividadDescTexto: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  actividadTiempoTexto: {
-    color: '#00A8E8',
-    fontSize: 12,
-    fontWeight: 'bold',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-  },
-  filaActividadSub: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 4,
-    paddingTop: 4,
-    borderTopWidth: 1,
-    borderTopColor: '#2b3960',
-  },
-  actividadTecnicoNomina: {
-    color: '#8D99AE',
-    fontSize: 9,
   },
   badgeEstadoAct: {
     color: '#FFD166',
@@ -14826,17 +14899,6 @@ contenedorApp: {
     gap: 6,
     marginTop: 6,
   },
-  inputNuevaActividad: {
-    flex: 1,
-    backgroundColor: '#1C2541',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-    color: '#ffffff',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    fontSize: 11,
-  },
   btnAgregarActividad: {
     backgroundColor: '#00A8E8',
     paddingHorizontal: 12,
@@ -14844,53 +14906,10 @@ contenedorApp: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  formRefacciones: {
-    backgroundColor: '#1C2541',
-    borderRadius: 6,
-    padding: 10,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  btnAgregarRefaccion: {
-    flexDirection: 'row',
-    backgroundColor: '#00A8E8',
-    borderRadius: 6,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  btnAgregarRefaccionTexto: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  textoVacioMateriales: {
-    color: '#8D99AE',
-    fontSize: 10,
-    textAlign: 'center',
-    marginVertical: 4,
-  },
-  cardMaterialItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1C2541',
-    borderRadius: 6,
-    padding: 8,
-    marginBottom: 4,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
   materialNombre: {
     color: '#ffffff',
     fontSize: 11,
     fontWeight: 'bold',
-  },
-  materialDetalle: {
-    color: '#8D99AE',
-    fontSize: 9,
   },
   cajaResumenOT: {
     backgroundColor: '#0B132B',
@@ -14899,33 +14918,6 @@ contenedorApp: {
     borderWidth: 1,
     borderColor: '#00A8E8',
     marginBottom: 12,
-  },
-  resumenTitulo: {
-    color: '#00A8E8',
-    fontSize: 11,
-    fontWeight: '900',
-    marginBottom: 6,
-  },
-  resumenDato: {
-    color: '#ffffff',
-    fontSize: 11,
-    marginBottom: 2,
-  },
-  resumenSub: {
-    color: '#FFD166',
-    fontSize: 10,
-    fontWeight: 'bold',
-    marginBottom: 2,
-  },
-  resumenActItem: {
-    color: '#8D99AE',
-    fontSize: 10,
-    marginLeft: 6,
-  },
-  resumenMatItem: {
-    color: '#8D99AE',
-    fontSize: 10,
-    marginLeft: 6,
   },
   filaChecklistCierre: {
     flexDirection: 'row',
@@ -14937,18 +14929,10 @@ contenedorApp: {
     borderWidth: 1,
     borderColor: '#3A506B',
   },
-  filaChecklistCierreActivo: {
-    borderColor: '#06D6A0',
-    backgroundColor: 'rgba(6, 214, 160, 0.08)',
-  },
   textoChecklistCierre: {
     color: '#8D99AE',
     fontSize: 11,
     flex: 1,
-  },
-  filaCondicionEntrega: {
-    gap: 6,
-    marginBottom: 8,
   },
   btnCondicionEntrega: {
     flexDirection: 'row',
@@ -14959,78 +14943,9 @@ contenedorApp: {
     borderWidth: 1,
     borderColor: '#3A506B',
   },
-  btnCondicionEntregaTotal: {
-    borderColor: '#06D6A0',
-    backgroundColor: 'rgba(6, 214, 160, 0.08)',
-  },
-  btnCondicionEntregaPendientes: {
-    borderColor: '#FFD166',
-    backgroundColor: 'rgba(255, 209, 102, 0.08)',
-  },
   textoCondicionEntrega: {
     color: '#8D99AE',
     fontSize: 11,
-  },
-  cajaComentariosPendientes: {
-    backgroundColor: 'rgba(255, 209, 102, 0.1)',
-    borderRadius: 6,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#FFD166',
-    marginBottom: 12,
-  },
-  tituloComentariosPendientes: {
-    color: '#FFD166',
-    fontSize: 10,
-    fontWeight: '900',
-    marginBottom: 2,
-  },
-  subComentariosPendientes: {
-    color: '#ffffff',
-    fontSize: 9,
-    marginBottom: 6,
-  },
-  cajaFirmasDual: {
-    flexDirection: 'row',
-    gap: 10,
-    marginVertical: 12,
-  },
-  columnaFirma: {
-    flex: 1,
-    backgroundColor: '#0B132B',
-    borderRadius: 8,
-    padding: 10,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#3A506B',
-  },
-  firmaRol: {
-    color: '#8D99AE',
-    fontSize: 9,
-    fontWeight: 'bold',
-  },
-  firmaNombre: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: 'bold',
-    marginTop: 4,
-  },
-  firmaNomina: {
-    color: '#00A8E8',
-    fontSize: 10,
-  },
-  selloVerificado: {
-    borderWidth: 1,
-    borderColor: '#06D6A0',
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    marginTop: 6,
-  },
-  selloTexto: {
-    color: '#06D6A0',
-    fontSize: 8,
-    fontWeight: 'bold',
   },
   modalOverlay: {
     flex: 1,
@@ -15095,24 +15010,6 @@ contenedorApp: {
     color: '#8D99AE',
     fontSize: 10,
   },
-
-  btnVolverMenuDirecto: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1C2541',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 8,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#00A8E8',
-  },
-  btnVolverMenuTextoDirecto: {
-    color: '#00A8E8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    marginLeft: 3,
-  },
   btnPillSesionMenu: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -15137,7 +15034,6 @@ contenedorApp: {
     fontSize: 10,
     fontWeight: 'bold',
   },
-
   btnVerPermisosCintillo: {
     backgroundColor: '#1e3a5f',
     paddingHorizontal: 8,
@@ -15161,19 +15057,6 @@ contenedorApp: {
   },
   chipRestringidoTexto: {
     color: '#f87171',
-    fontSize: 9,
-    fontWeight: 'bold',
-  },
-  chipConsulta: {
-    backgroundColor: '#082f49',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: '#0284c7',
-  },
-  chipConsultaTexto: {
-    color: '#38bdf8',
     fontSize: 9,
     fontWeight: 'bold',
   },
@@ -15282,7 +15165,6 @@ contenedorApp: {
     borderWidth: 1,
     backgroundColor: '#1e293b',
   },
-
   safeContainer: {
     flex: 1,
     width: '100%',
@@ -15301,15 +15183,6 @@ contenedorApp: {
     shadowOpacity: 0.5,
     shadowRadius: 20,
   },
-  scrollLogin: {
-    paddingHorizontal: 20,
-    paddingBottom: 40,
-    alignItems: 'center',
-  },
-  headerLoginMarca: {
-    alignItems: 'center',
-    marginVertical: 18,
-  },
   badgePcmMarca: {
     backgroundColor: '#0284c7',
     paddingHorizontal: 16,
@@ -15322,40 +15195,6 @@ contenedorApp: {
     fontWeight: '900',
     fontSize: 18,
     letterSpacing: 2,
-  },
-  tituloPlataforma: {
-    color: '#ffffff',
-    fontSize: 24,
-    fontWeight: '900',
-    letterSpacing: 2,
-  },
-  subtituloPlataforma: {
-    color: '#38bdf8',
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  cardLogin: {
-    backgroundColor: '#0f172a',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#1e293b',
-    padding: 20,
-    width: '100%',
-    maxWidth: 420,
-  },
-  cardLoginTitulo: {
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  cardLoginSub: {
-    color: '#94a3b8',
-    fontSize: 12,
-    textAlign: 'center',
-    marginBottom: 16,
-    marginTop: 2,
   },
   inputLabel: {
     color: '#cbd5e1',
@@ -15374,57 +15213,6 @@ contenedorApp: {
     color: '#ffffff',
     fontSize: 13,
   },
-  btnPrincipal: {
-    backgroundColor: '#0284c7',
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
-    marginTop: 18,
-  },
-  btnPrincipalTexto: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-  btnSecundarioBorde: {
-    borderWidth: 1,
-    borderColor: '#0284c7',
-    borderRadius: 10,
-    paddingVertical: 10,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  btnSecundarioTexto: {
-    color: '#38bdf8',
-    fontWeight: '600',
-    fontSize: 12,
-  },
-  demoLabel: {
-    color: '#94a3b8',
-    fontSize: 11,
-    marginTop: 18,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  filaDemoBtns: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 6,
-  },
-  btnPillDemo: {
-    flex: 1,
-    backgroundColor: '#1e293b',
-    paddingVertical: 8,
-    borderRadius: 6,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  btnPillTexto: {
-    color: '#cbd5e1',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
   headerPrincipal: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -15438,19 +15226,6 @@ contenedorApp: {
     color: '#38bdf8',
     fontSize: 11,
     fontWeight: '600',
-  },
-  btnSalir: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  btnSalirTexto: {
-    color: '#f87171',
-    fontSize: 12,
-    fontWeight: 'bold',
   },
   cintilloUsuario: {
     backgroundColor: '#0f172a',
@@ -15536,17 +15311,6 @@ contenedorApp: {
     borderBottomWidth: 1,
     borderColor: '#1e293b',
   },
-  btnVolver: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-  },
-  btnVolverTexto: {
-    color: '#cbd5e1',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
   headerTituloSeccion: {
     color: '#ffffff',
     fontSize: 14,
@@ -15611,15 +15375,6 @@ contenedorApp: {
     color: '#64748b',
     fontSize: 10,
   },
-  itemDivision: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#0f172a',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#1e293b',
-  },
   badgeDivision: {
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -15630,31 +15385,11 @@ contenedorApp: {
     fontSize: 9,
     fontWeight: 'bold',
   },
-  nombreDivision: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  subDivision: {
-    color: '#64748b',
-    fontSize: 10,
-  },
   contenedorEnDiseno: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-  },
-  iconoEnDisenoBox: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    borderWidth: 2,
-    borderColor: '#f59e0b',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
   },
   tituloEnDiseno: {
     color: '#f59e0b',
@@ -15689,46 +15424,6 @@ contenedorApp: {
     color: '#ffffff',
     fontSize: 12,
     fontWeight: 'bold',
-  },
-  cajaAvisoOperativo: {
-    backgroundColor: '#0d2238',
-    borderRadius: 8,
-    padding: 10,
-    borderLeftWidth: 3,
-    borderLeftColor: '#38bdf8',
-  },
-  cardItemInventario: {
-    backgroundColor: '#0f172a',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#1e293b',
-  },
-  codigoStock: {
-    color: '#38bdf8',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  badgeStock: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
-  badgeStockTexto: {
-    color: '#4ade80',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  descStock: {
-    color: '#ffffff',
-    fontSize: 13,
-    fontWeight: '600',
-    marginVertical: 4,
-  },
-  ubicaStock: {
-    color: '#94a3b8',
-    fontSize: 11,
   },
   barraSubpestanas: {
     flexDirection: 'row',
@@ -15870,19 +15565,6 @@ contenedorApp: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-  },
-  btnCrearSolicitudGrande: {
-    backgroundColor: '#10b981',
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
-    marginTop: 14,
-  },
-  btnCrearSolicitudTexto: {
-    color: '#071224',
-    fontWeight: 'bold',
-    fontSize: 12,
-    letterSpacing: 0.5,
   },
   cardSolicitudSurtido: {
     backgroundColor: '#0f172a',
@@ -16061,29 +15743,6 @@ contenedorApp: {
     fontSize: 12,
     fontWeight: 'bold',
   },
-
-  // ESTILOS ADICIONALES PARA MANTENIMIENTO Y PAROS,
-  headerModulo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#0a192f',
-    borderBottomWidth: 1,
-    borderBottomColor: '#1e3a5f',
-  },
-  headerModuloTitulo: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  headerModuloSub: {
-    color: '#38bdf8',
-    fontSize: 11,
-    marginTop: 2,
-  },
   btnVolverMenu: {
     backgroundColor: '#0284c7',
     paddingHorizontal: 12,
@@ -16126,73 +15785,6 @@ contenedorApp: {
     padding: 16,
     paddingBottom: 40,
   },
-  filaKpi: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  cardKpi: {
-    flex: 1,
-    backgroundColor: '#0f172a',
-    borderRadius: 10,
-    padding: 12,
-    marginHorizontal: 4,
-    borderLeftWidth: 4,
-    alignItems: 'center',
-  },
-  cardOrdenTaller: {
-    backgroundColor: '#0f172a',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#1e293b',
-  },
-  cardOrdenTallerSeleccionada: {
-    borderColor: '#38bdf8',
-    backgroundColor: '#0c213d',
-  },
-  tagOrdenTexto: {
-    color: '#38bdf8',
-    fontSize: 15,
-    fontWeight: 'bold',
-  },
-  descFallaTexto: {
-    color: '#cbd5e1',
-    fontSize: 12,
-    marginTop: 4,
-  },
-  filaOrdenFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#1e293b',
-  },
-  btnVerEtapas: {
-    backgroundColor: '#0369a1',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-  },
-  btnVerEtapasTexto: {
-    color: '#ffffff',
-    fontSize: 11,
-    fontWeight: 'bold',
-  },
-  badgeAmbar: {
-    backgroundColor: '#854d0e',
-  },
-  badgeVerde: {
-    backgroundColor: '#065f46',
-  },
-  badgeEstatus: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
   cardFormulario: {
     backgroundColor: '#0f172a',
     borderRadius: 14,
@@ -16201,215 +15793,9 @@ contenedorApp: {
     borderColor: '#1e293b',
     marginBottom: 14,
   },
-  labelForm: {
-    color: '#94a3b8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  inputForm: {
-    backgroundColor: '#1e293b',
-    borderRadius: 8,
-    color: '#ffffff',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 13,
-  },
-  badgePrioridadBox: {
-    paddingVertical: 8,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  badgePrioridadTexto: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 12,
-  },
-  cajaLotoCert: {
-    backgroundColor: '#064e3b',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#059669',
-  },
-  filaEnergia: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginTop: 6,
-  },
   nombreEnergia: {
     color: '#ffffff',
     fontSize: 12,
-  },
-  tagBloqueo: {
-    color: '#f87171',
-    fontWeight: 'bold',
-    fontSize: 11,
-  },
-  tagNoAplica: {
-    color: '#64748b',
-    fontSize: 11,
-  },
-  cajaFlukeBox: {
-    backgroundColor: '#082f49',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#0284c7',
-    marginBottom: 12,
-  },
-  flukeTitulo: {
-    color: '#38bdf8',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  flukeRango: {
-    color: '#cbd5e1',
-    fontSize: 11,
-    marginTop: 2,
-  },
-  filaCalibracion: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  columnaError: {
-    flex: 1,
-    backgroundColor: '#1e293b',
-    borderRadius: 8,
-    padding: 10,
-    marginHorizontal: 4,
-    alignItems: 'center',
-  },
-  labelError: {
-    color: '#94a3b8',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  valorError: {
-    fontSize: 18,
-    fontWeight: '900',
-    marginTop: 2,
-  },
-  subError: {
-    color: '#64748b',
-    fontSize: 10,
-  },
-  cardCronometro: {
-    backgroundColor: '#0b1d3a',
-    borderRadius: 14,
-    padding: 18,
-    borderWidth: 1.5,
-    borderColor: '#0284c7',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  cronometroSub: {
-    color: '#38bdf8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    letterSpacing: 1,
-  },
-  visorCronometroGrande: {
-    color: '#ffffff',
-    fontSize: 38,
-    fontWeight: '900',
-    letterSpacing: 2,
-    marginVertical: 10,
-  },
-  btnPausarOT: {
-    flex: 1,
-    backgroundColor: '#f59e0b',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  btnIniciarOT: {
-    flex: 1,
-    backgroundColor: '#10b981',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  btnConcluirOT: {
-    flex: 1,
-    backgroundColor: '#ef4444',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  btnCronometroTexto: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  filaTecnicoCuadrilla: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginTop: 6,
-  },
-  badgeTecnicoActivo: {
-    backgroundColor: '#064e3b',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeTecnicoActivoTexto: {
-    color: '#34d399',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  cajaTotalHH: {
-    backgroundColor: '#082f49',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#0284c7',
-    marginTop: 12,
-  },
-  cajaConformidadVerde: {
-    backgroundColor: '#064e3b',
-    borderRadius: 10,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#059669',
-  },
-  btnPrimarioCierre: {
-    backgroundColor: '#10b981',
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 14,
-  },
-  btnPrimarioCierreTexto: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 13,
-    letterSpacing: 0.5,
-  },
-  btnOpcionPausa: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 8,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  btnOpcionPausaActiva: {
-    borderColor: '#38bdf8',
-    backgroundColor: '#0f2b48',
   },
   headerParo: {
     flexDirection: 'row',
@@ -16634,81 +16020,6 @@ contenedorApp: {
     fontSize: 13,
     marginVertical: 10,
   },
-  edicionLiteTexto: {
-    color: '#94a3b8',
-    fontSize: 11,
-    marginTop: 4,
-  },
-  inputLogin: {
-    backgroundColor: '#1e293b',
-    borderRadius: 8,
-    color: '#ffffff',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    marginBottom: 12,
-  },
-  labelInput: {
-    color: '#94a3b8',
-    fontSize: 11,
-    fontWeight: 'bold',
-    marginBottom: 6,
-  },
-  btnIngresar: {
-    backgroundColor: '#0284c7',
-    paddingVertical: 12,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  btnIngresarTexto: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  btnNuevoRegistro: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: '#38bdf8',
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  btnNuevoRegistroTexto: {
-    color: '#38bdf8',
-    fontWeight: 'bold',
-    fontSize: 12,
-  },
-  seccionDemo: {
-    marginTop: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#1e293b',
-  },
-  tituloDemo: {
-    color: '#94a3b8',
-    fontSize: 11,
-    marginBottom: 8,
-  },
-  filaBotonesDemo: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  btnDemoPill: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  btnDemoTexto: {
-    color: '#cbd5e1',
-    fontSize: 10,
-    fontWeight: '600',
-  },
   modalCard: {
     backgroundColor: '#0f172a',
     borderRadius: 16,
@@ -16743,101 +16054,6 @@ contenedorApp: {
     paddingVertical: 10,
     borderRadius: 8,
   },
-  cajaAvisoTablero: {
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#0284c7',
-    padding: 12,
-    marginBottom: 14,
-  },
-  btnAvanzarSiguienteEtapa: {
-    backgroundColor: '#0284c7',
-    borderRadius: 10,
-    paddingVertical: 13,
-    alignItems: 'center',
-    marginTop: 18,
-    shadowColor: '#0284c7',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  btnAvanzarSiguienteEtapaTexto: {
-    color: '#ffffff',
-    fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  },
-  tagBloqueoBtn: {
-    backgroundColor: '#991b1b',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#ef4444',
-  },
-  tagNoAplicaBtn: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  tagEnergiaBtnTexto: {
-    color: '#ffffff',
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  inputCalib: {
-    backgroundColor: '#1e293b',
-    borderRadius: 8,
-    borderWidth: 1.5,
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '900',
-    textAlign: 'center',
-    paddingVertical: 8,
-    marginVertical: 4,
-  },
-  // ESTILOS OPERATIVOS ADICIONALES (FASE OPERACIONES),
-  cajaSelectorEquipos: {
-    backgroundColor: '#0b1329',
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1e293b',
-  },
-  labelSelectorEquipos: {
-    color: '#64748b',
-    fontSize: 9,
-    fontWeight: 'bold',
-    marginBottom: 4,
-    letterSpacing: 0.5,
-  },
-  chipOTHeader: {
-    backgroundColor: '#1e293b',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginRight: 6,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  chipOTHeaderActivo: {
-    backgroundColor: '#0284c7',
-    borderColor: '#38bdf8',
-  },
-  chipOTHeaderTexto: {
-    color: '#94a3b8',
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  chipOTHeaderTextoActivo: {
-    color: '#ffffff',
-    fontWeight: 'bold',
-  },
   btnFiltroEsp: {
     backgroundColor: '#0f172a',
     paddingHorizontal: 12,
@@ -16860,41 +16076,6 @@ contenedorApp: {
     color: '#38bdf8',
     fontWeight: 'bold',
   },
-  btnNuevaOTGrande: {
-    backgroundColor: '#0284c7',
-    borderRadius: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
-    marginBottom: 14,
-    shadowColor: '#0284c7',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  btnNuevaOTGrandeTexto: {
-    color: '#ffffff',
-    fontSize: 13,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  },
-  btnPedirMaterialOT: {
-    backgroundColor: '#10b981',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  btnPedirMaterialOTTexto: {
-    color: '#ffffff',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-
-  // =========================================================================
-  // ESTILOS EXCLUSIVOS: GESTIÓN DE SEGURIDAD & CONDICIONES INSEGURAS (EHS)
-  // =========================================================================
   cajaBannerEhs: {
     backgroundColor: '#0F172A',
     borderRadius: 12,
@@ -17198,10 +16379,6 @@ contenedorApp: {
     padding: 10,
     marginBottom: 10,
   },
-
-  // ==========================================================================
-  // ESTILOS AUXILIARES AGREGADOS PARA BITÁCORA Y PANTALLAS
-  // ==========================================================================
   btnGuardarAccion: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -17293,7 +16470,6 @@ contenedorApp: {
     textAlign: 'center',
     lineHeight: 16,
   },
-  // --- ESTILOS ADICIONALES PÁGINA 2 & FESTEJO NAVIDEÑO PCM (v31.0) ---
   bannerAvanceOperacionesPizarron: {
     backgroundColor: '#0F172A',
     borderWidth: 1.5,
@@ -17398,18 +16574,6 @@ contenedorApp: {
     marginLeft: 8,
     flex: 1,
   },
-  btnPersonalizarNavidad: {
-    flex: 1,
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    borderWidth: 1,
-    borderColor: '#38BDF8',
-    paddingVertical: 10,
-    borderRadius: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
   btnRsvpNavidad: {
     flex: 1,
     backgroundColor: '#10B981',
@@ -17420,7 +16584,6 @@ contenedorApp: {
     justifyContent: 'center',
     gap: 4,
   },
-  // --- ESTILOS INVITACIÓN OFICIAL NUEVO LEÓN (v33.0) ---
   contenedorImagenInvitacionAnimada: {
     width: '100%',
     alignItems: 'center',
@@ -17454,8 +16617,6 @@ contenedorApp: {
     fontWeight: 'bold',
     fontSize: 12,
   },
-
-  // --- ESTILOS MEJORAS VISUALES v34.0 (JUMBO NAVIDEÑO, COUNTDOWN, AFORO, AVATARES, GLOW & GLASS) ---
   contenedorJumboHeroNavidad: {
     width: '100%',
     height: 190,
@@ -17597,10 +16758,6 @@ contenedorApp: {
     fontSize: 11,
     marginTop: 1,
   },
-
-  // ==========================================================================
-  // ESTILOS NUEVOS v44: ALMACENES CASADOS, PRE-VALE & PIZARRÓN LUMINOSO
-  // ==========================================================================
   cajaOtCasadaAlmacen: {
     backgroundColor: '#0F172A',
     borderRadius: 12,
@@ -17672,19 +16829,6 @@ contenedorApp: {
     fontSize: 11,
     fontWeight: '600',
     flex: 1,
-  },
-  cajaAvisoImputacionCarrito: {
-    backgroundColor: 'rgba(2, 132, 199, 0.12)',
-    borderLeftWidth: 3,
-    borderLeftColor: '#0284C7',
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  cajaAvisoImputacionTexto: {
-    color: '#E2E8F0',
-    fontSize: 12,
-    lineHeight: 17,
   },
   cajaTotalCarrito: {
     backgroundColor: '#0F172A',
@@ -17807,13 +16951,6 @@ contenedorApp: {
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
   },
-  chipEspecialidadLuminoso: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#CBD5E1',
-  },
-  chipEspecialidadTextoLuminoso: {
-    color: '#334155',
-  },
   cardAnimadaFestejoLuminoso: {
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
@@ -17858,5 +16995,127 @@ contenedorApp: {
     color: '#FFFFFF',
     fontWeight: 'bold',
   },
+  badgeEstatusValeModal: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  badgeEstatusValeModalTexto: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+  },
+  btnModalAccionExport: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  btnModalAccionExportTexto: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  bannerCostosMaterialesOT: {
+    backgroundColor: '#0F172A',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#0284C7',
+    padding: 12,
+    marginBottom: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  tituloGastoMaterialesOT: {
+    color: '#10B981',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  subGastoMaterialesOT: {
+    color: '#94A3B8',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  btnExportarValesOT: {
+    backgroundColor: '#0284C7',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  btnExportarValesOTTexto: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 11,
+  },
+  cajaOtGrupoCarrito: {
+    backgroundColor: '#0F172A',
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: '#0284C7',
+    padding: 12,
+    marginBottom: 16,
+  },
+  headerOtGrupoCarrito: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#1E293B',
+    paddingBottom: 8,
+    marginBottom: 10,
+  },
+  tituloOtGrupoCarrito: {
+    color: '#38BDF8',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  subOtGrupoCarrito: {
+    color: '#CBD5E1',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  cecoOtGrupoCarrito: {
+    color: '#F59E0B',
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  badgeSubtotalOtGrupo: {
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderWidth: 1,
+    borderColor: '#10B981',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    alignItems: 'flex-end',
+  },
+  badgeSubtotalOtGrupoTexto: {
+    color: '#10B981',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  btnAccionOtGrupo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  btnAccionOtGrupoTexto: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
 });
-
