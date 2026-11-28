@@ -11,7 +11,7 @@
  * 5. Adaptación responsiva Full HD (maxWidth: 680px) centrada en PC y 100% fluida en teléfonos móviles.
  * ============================================================================
  */
-const VERSION_APP = 'v46.0 - Edición Oficial Doble Exportación Vales (PDF, WhatsApp, Portapapeles)';
+const VERSION_APP = 'v50.0 - Edición Oficial Contador Surtido Dinámico & Filtro Histórico de Vales';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -701,6 +701,75 @@ const SOLICITUDES_SURTIDO_INICIALES = [
       { id: 'ALM-MEC-00142', descripcion: 'Retén de Aceite 35x52x8 Doble Labio Viton', cantidadPedida: 1, unidad: 'PZA', ubicacion: 'Estante M-02 / Gaveta 12', costoUnitario: 145 },
     ],
     totalCosto: 525,
+    estatus: 'SURTIDO_Y_DESCONTADO',
+  },
+];
+
+// ============================================================================
+// BÓVEDA HISTÓRICA: VALES ARCHIVADOS DE AÑOS ANTERIORES (CONSULTA & AUDITORÍA)
+// NOTA TÉCNICA: Pendiente integración bidireccional automática con Google Sheets
+// ============================================================================
+const VALES_HISTORICOS_ARCHIVADOS = [
+  {
+    id: 'SOL-SURT-2025-084',
+    folioVale: 'VALE-ENT-2025-084',
+    otId: 'OT-2025-084',
+    otTag: 'BOM-202_PASTA_ALTA',
+    proyecto: 'PRJ-PASTA-02 Overhaul Bombas Pasta',
+    cuentaCargo: 'CC-1100 Preparación Pasta',
+    solicitante: 'Roberto Mendoza (#1150)',
+    nomina: '1150',
+    fechaHora: '14/10/2025 11:20',
+    fechaEntrega: '14/10/2025 11:45',
+    anio: '2025',
+    almacen: 'Almacén General de Planta (MRO)',
+    almacenTipo: 'GENERAL',
+    items: [
+      { id: 'ALM-MEC-00034', descripcion: 'Cordón Grafitado 3/8 pulg para prensaestopas de bombas', cantidadPedida: 10, unidad: 'MTS', ubicacion: 'Estante M-03 / Rollo 02', costoUnitario: 220 },
+      { id: 'ALM-MEC-00142', descripcion: 'Retén de Aceite 35x52x8 Doble Labio Viton', cantidadPedida: 2, unidad: 'PZA', ubicacion: 'Estante M-02 / Gaveta 12', costoUnitario: 145 },
+    ],
+    totalCosto: 2490,
+    estatus: 'SURTIDO_Y_DESCONTADO',
+  },
+  {
+    id: 'SOL-SURT-2025-052',
+    folioVale: 'VALE-ENT-2025-052',
+    otId: 'OT-2025-052',
+    otTag: 'TT-104_SECADOR_MP1',
+    proyecto: 'PRJ-CALD-01 Eficiencia Térmica Calderas',
+    cuentaCargo: 'CC-1400 Generación de Vapor',
+    solicitante: 'Carlos Mendoza (#1024)',
+    nomina: '1024',
+    fechaHora: '18/06/2025 09:10',
+    fechaEntrega: '18/06/2025 09:30',
+    anio: '2025',
+    almacen: 'Almacén Especializado / Técnico',
+    almacenTipo: 'ESPECIALIZADO',
+    items: [
+      { id: 'ALM-INS-00305', descripcion: 'Cable Apantallado Belden 2x18 AWG para señal 4-20mA', cantidadPedida: 30, unidad: 'MTS', ubicacion: 'Zona Carreteles / Rack E-02', costoUnitario: 65 },
+      { id: 'ALM-INS-00412', descripcion: 'Manómetro Wika 0-10 Bar con glicerina 1/4 NPT Acero Inox', cantidadPedida: 1, unidad: 'PZA', ubicacion: 'Vitrina Patrones / Gaveta INS-04', costoUnitario: 890 },
+    ],
+    totalCosto: 2840,
+    estatus: 'SURTIDO_Y_DESCONTADO',
+  },
+  {
+    id: 'SOL-SURT-2024-112',
+    folioVale: 'VALE-ENT-2024-112',
+    otId: 'OT-2024-112',
+    otTag: 'PLC-RACK-01_MESA',
+    proyecto: 'PRJ-MIG-2024 Automatización Mesa de Formación',
+    cuentaCargo: 'CC-1200 Máquina Papel 1',
+    solicitante: 'Carlos Mendoza (#1024)',
+    nomina: '1024',
+    fechaHora: '05/11/2024 16:00',
+    fechaEntrega: '05/11/2024 16:25',
+    anio: '2024',
+    almacen: 'Almacén Especializado / Técnico',
+    almacenTipo: 'ESPECIALIZADO',
+    items: [
+      { id: 'ALM-PLC-00018', descripcion: 'Tarjeta Entradas Analógicas 8ch 4-20mA Allen-Bradley 1756-IF8', cantidadPedida: 1, unidad: 'PZA', ubicacion: 'Bóveda PLC / Anaquel C-02', costoUnitario: 24200 },
+    ],
+    totalCosto: 24200,
     estatus: 'SURTIDO_Y_DESCONTADO',
   },
 ];
@@ -3960,6 +4029,10 @@ const [anunciosMural, setAnunciosMural] = useState(ANUNCIOS_MURAL_INICIALES);
   const [nuevoSobranteCant, setNuevoSobranteCant] = useState('');
   const [nuevoSobranteUnidad, setNuevoSobranteUnidad] = useState('PZA');
   const [solicitudesSurtido, setSolicitudesSurtido] = useState(SOLICITUDES_SURTIDO_INICIALES);
+  const [filtroSurtido, setFiltroSurtido] = useState('TODOS');
+  const [modalBovedaVisible, setModalBovedaVisible] = useState(false);
+  const [bovedaAnioSeleccionado, setBovedaAnioSeleccionado] = useState('2026'); // '2026' | '2025' | '2024' | 'TODOS'
+  const [busquedaBoveda, setBusquedaBoveda] = useState(''); // 'TODOS' | 'ENTREGADOS' | 'PENDIENTES'
   const [subpantallaAlterno, setSubpantallaAlterno] = useState('CATALOGO'); // 'CATALOGO' | 'CARRITO' | 'SURTIDO'
   const [filtroOtCarrito, setFiltroOtCarrito] = useState('TODAS');
   // ESTADOS DE ENLACE RELACIONAL CASADO: ORDEN DE TRABAJO ➔ PROYECTO ➔ CUENTA DE CARGO ➔ NÓMINA
@@ -4501,7 +4574,103 @@ const agregarAlCarrito = (item) => {
     }
   };
 
-  const abrirPreValeParaOT = (otId) => {
+  
+  // ==========================================================================
+  // BÓVEDA HISTÓRICA & CONSULTA MULTI-AÑO (PREPARADO PARA GOOGLE SHEETS)
+  // ==========================================================================
+  // PENDIENTE GUARDADO: Integración bidireccional automática con Google Sheets
+  // (BD_Historico_Vales) vía Google Apps Script al confirmar entregas en piso.
+  const todosLosValesHistoricos = useMemo(() => {
+    // Combinar vales activos de la sesión con los vales históricos archivados
+    const activosMapeados = solicitudesSurtido.map((s) => {
+      let anioDetectado = '2026';
+      if (s.fechaEntrega && s.fechaEntrega.includes('202')) {
+        const match = s.fechaEntrega.match(/202[4-9]/);
+        if (match) anioDetectado = match[0];
+      } else if (s.fechaHora && s.fechaHora.includes('202')) {
+        const match = s.fechaHora.match(/202[4-9]/);
+        if (match) anioDetectado = match[0];
+      }
+      return { ...s, anio: s.anio || anioDetectado };
+    });
+    return [...activosMapeados, ...VALES_HISTORICOS_ARCHIVADOS];
+  }, [solicitudesSurtido]);
+
+  const valesBovedaFiltrados = useMemo(() => {
+    let lista = todosLosValesHistoricos;
+    if (bovedaAnioSeleccionado !== 'TODOS') {
+      lista = lista.filter((v) => (v.anio || '2026') === bovedaAnioSeleccionado);
+    }
+    if (busquedaBoveda.trim()) {
+      const q = busquedaBoveda.trim().toLowerCase();
+      lista = lista.filter((v) =>
+        (v.folioVale || '').toLowerCase().includes(q) ||
+        (v.otId || '').toLowerCase().includes(q) ||
+        (v.otTag || '').toLowerCase().includes(q) ||
+        (v.proyecto || '').toLowerCase().includes(q) ||
+        (v.cuentaCargo || '').toLowerCase().includes(q) ||
+        (v.solicitante || '').toLowerCase().includes(q) ||
+        (v.items || []).some((it) => (it.descripcion || '').toLowerCase().includes(q) || (it.id || '').toLowerCase().includes(q))
+      );
+    }
+    return lista;
+  }, [todosLosValesHistoricos, bovedaAnioSeleccionado, busquedaBoveda]);
+
+  const totalGastoBovedaFiltrado = useMemo(() => {
+    return valesBovedaFiltrados.reduce((acc, v) => acc + (v.totalCosto || 0), 0);
+  }, [valesBovedaFiltrados]);
+
+  const exportarReporteSheetsBoveda = () => {
+    const anioStr = bovedaAnioSeleccionado === 'TODOS' ? 'TODOS LOS AÑOS' : `AÑO ${bovedaAnioSeleccionado}`;
+    const headerTSV = [
+      'FOLIO VALE',
+      'FECHA',
+      'AÑO',
+      'OT ID',
+      'TAG EQUIPO',
+      'PROYECTO',
+      'CUENTA DE CARGO (CeCo)',
+      'SOLICITANTE',
+      'NÓMINA',
+      'ALMACÉN',
+      'CANTIDAD PARTIDAS',
+      'TOTAL VALE ($ MXN)',
+      'ESTATUS',
+    ].join('\t');
+
+    const filasTSV = valesBovedaFiltrados.map((v) => [
+      v.folioVale || v.id,
+      v.fechaEntrega || v.fechaHora || '',
+      v.anio || '2026',
+      v.otId || 'OT-2026-001',
+      v.otTag || 'Equipo',
+      v.proyecto || 'General',
+      v.cuentaCargo || 'CC-General',
+      v.solicitante || 'Técnico',
+      v.nomina || '1024',
+      v.almacen || (v.almacenTipo === 'GENERAL' ? 'Almacén General (MRO)' : 'Almacén Especializado / Técnico'),
+      (v.items || []).length,
+      v.totalCosto || 0,
+      v.estatus === 'SURTIDO_Y_DESCONTADO' ? 'ENTREGADO' : 'PENDIENTE',
+    ].join('\t')).join('\n');
+
+    const textoCompleto = `${headerTSV}\n${filasTSV}`;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(textoCompleto).then(() => {
+        Alert.alert(
+          '📊 Datos Copiados para Google Sheets',
+          `Se compilaron ${valesBovedaFiltrados.length} registros del ${anioStr} en formato tabular limpio.\n\nTotal acumulado: $${totalGastoBovedaFiltrado.toLocaleString('es-MX')} MXN.\n\nPégalo directamente en tu hoja de Google Sheets (Ctrl + V) en cualquier celda.`
+        );
+      }).catch(() => {
+        copiarValePortapapeles(textoCompleto);
+      });
+    } else {
+      copiarValePortapapeles(textoCompleto);
+    }
+  };
+
+const abrirPreValeParaOT = (otId) => {
     const itemsOT = carritoSobrantes.filter((c) => (c.otId || otCasadaAlmacenId) === otId);
     if (itemsOT.length === 0) {
       Alert.alert('Carrito Vacío', `No hay materiales en el carrito para la orden ${otId}.`);
@@ -4654,6 +4823,9 @@ const agregarAlCarrito = (item) => {
 
     // CERRAR MODAL SI ESTABA ABIERTO
     setModalReporteValeVisible(false);
+
+    // CAMBIAR AUTOMÁTICAMENTE A LA PESTAÑA DE SURTIDO PARA VER EL VALE ENTREGADO
+    setSubpantallaAlterno('SURTIDO');
 
     Alert.alert(
       '✅ Entrega y Surtido Exitoso',
@@ -9152,7 +9324,7 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
             onPress={() => setSubpantallaAlterno('SURTIDO')}
           >
             <Text style={[styles.btnSubpestanaTexto, subpantallaAlterno === 'SURTIDO' && styles.textoActivoPestana]}>
-              📋 Surtido ({solicitudesSurtido.filter((s) => s.estatus !== 'SURTIDO_Y_DESCONTADO').length})
+              📋 Surtido ({solicitudesSurtido.length})
             </Text>
           </TouchableOpacity>
         </View>
@@ -9407,17 +9579,97 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
         {/* VISTA 3: BANDEJA DE SURTIDO Y CONFIRMACIÓN DE ENTREGA */}
         {subpantallaAlterno === 'SURTIDO' && (
           <ScrollView contentContainerStyle={styles.scrollContenido}>
+            {/* BOTÓN INSTITUCIONAL: ACCESO A BÓVEDA HISTÓRICA */}
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#0F172A',
+                borderColor: '#F59E0B',
+                borderWidth: 1.5,
+                borderRadius: 12,
+                paddingVertical: 11,
+                paddingHorizontal: 14,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginTop: 10,
+                marginBottom: 10,
+              }}
+              activeOpacity={0.85}
+              onPress={() => setModalBovedaVisible(true)}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+                <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(245, 158, 11, 0.2)', justifyContent: 'center', alignItems: 'center' }}>
+                  <Ionicons name="archive-outline" size={20} color="#F59E0B" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: '#F59E0B', fontWeight: 'bold', fontSize: 13 }}>
+                    🗄️ Bóveda Histórica & Consulta por Año
+                  </Text>
+                  <Text style={{ color: '#94A3B8', fontSize: 11, marginTop: 1 }}>
+                    Auditoría multi-año, búsqueda por Tag y exportación limpia para Sheets
+                  </Text>
+                </View>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#F59E0B" />
+            </TouchableOpacity>
+
             <Text style={styles.seccionTitulo}>BANDEJA DE PREPARACIÓN & SURTIDO FÍSICO</Text>
             <Text style={styles.seccionDesc}>
               El almacenista entrega las partes y confirma la recepción para descontar stock y sumar el costo a la OT.
             </Text>
 
-            {solicitudesSurtido.length === 0 ? (
+            {/* FILTROS RÁPIDOS DE ESTADO DE VALE */}
+            <View style={{ flexDirection: 'row', gap: 6, marginVertical: 8 }}>
+              <TouchableOpacity
+                style={[styles.chipOtCasada, filtroSurtido === 'TODOS' && styles.chipOtCasadaActiva]}
+                onPress={() => setFiltroSurtido('TODOS')}
+              >
+                <Text style={[styles.chipOtCasadaTexto, filtroSurtido === 'TODOS' && styles.chipOtCasadaTextoActiva]}>
+                  🌐 Todos ({solicitudesSurtido.length})
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.chipOtCasada, filtroSurtido === 'ENTREGADOS' && styles.chipOtCasadaActiva]}
+                onPress={() => setFiltroSurtido('ENTREGADOS')}
+              >
+                <Text style={[styles.chipOtCasadaTexto, filtroSurtido === 'ENTREGADOS' && styles.chipOtCasadaTextoActiva]}>
+                  ✅ Entregados ({solicitudesSurtido.filter((s) => s.estatus === 'SURTIDO_Y_DESCONTADO').length})
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.chipOtCasada, filtroSurtido === 'PENDIENTES' && styles.chipOtCasadaActiva]}
+                onPress={() => setFiltroSurtido('PENDIENTES')}
+              >
+                <Text style={[styles.chipOtCasadaTexto, filtroSurtido === 'PENDIENTES' && styles.chipOtCasadaTextoActiva]}>
+                  ⏳ Pendientes ({solicitudesSurtido.filter((s) => s.estatus !== 'SURTIDO_Y_DESCONTADO').length})
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {(filtroSurtido === 'ENTREGADOS'
+              ? solicitudesSurtido.filter((s) => s.estatus === 'SURTIDO_Y_DESCONTADO')
+              : filtroSurtido === 'PENDIENTES'
+              ? solicitudesSurtido.filter((s) => s.estatus !== 'SURTIDO_Y_DESCONTADO')
+              : solicitudesSurtido
+            ).length === 0 ? (
               <View style={styles.cajaVacia}>
-                <Text style={{ color: '#94a3b8' }}>No hay solicitudes de surtido registradas.</Text>
+                <Text style={{ color: '#94a3b8' }}>
+                  {filtroSurtido === 'PENDIENTES'
+                    ? 'No hay solicitudes de surtido pendientes.'
+                    : filtroSurtido === 'ENTREGADOS'
+                    ? 'No hay vales entregados registrados.'
+                    : 'No hay solicitudes de surtido registradas.'}
+                </Text>
               </View>
             ) : (
-              solicitudesSurtido.map((sol) => {
+              (filtroSurtido === 'ENTREGADOS'
+                ? solicitudesSurtido.filter((s) => s.estatus === 'SURTIDO_Y_DESCONTADO')
+                : filtroSurtido === 'PENDIENTES'
+                ? solicitudesSurtido.filter((s) => s.estatus !== 'SURTIDO_Y_DESCONTADO')
+                : solicitudesSurtido
+              ).map((sol) => {
                 const esEntregado = sol.estatus === 'SURTIDO_Y_DESCONTADO';
                 return (
                   <View
@@ -9899,6 +10151,205 @@ if (vistaActual === 'ALMACEN_PLANTAS') {
                     <Text style={styles.btnModalAccionExportTexto}>Cerrar Comprobante</Text>
                   </TouchableOpacity>
                 </View>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+
+        {/* =================================================================== */}
+        {/* MODAL BÓVEDA HISTÓRICA: CONSULTA POR AÑO Y EXPORTACIÓN PARA SHEETS  */}
+        {/* =================================================================== */}
+        <Modal visible={modalBovedaVisible} transparent animationType="slide">
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalCardGrande, { maxHeight: '92%', backgroundColor: '#0B132B', borderColor: '#F59E0B' }]}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {/* CABECERA */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+                    <Text style={{ fontSize: 22 }}>🗄️</Text>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.modalTitulo, { color: '#F59E0B', fontSize: 16 }]}>
+                        Bóveda Histórica de Vales de Almacén
+                      </Text>
+                      <Text style={{ color: '#94A3B8', fontSize: 11 }}>
+                        Consulta de refacciones despachadas a través de los años • Planta Guadalupe
+                      </Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity onPress={() => setModalBovedaVisible(false)}>
+                    <Text style={{ color: '#94A3B8', fontSize: 22, padding: 4 }}>✕</Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* SELECTOR DE AÑO DINÁMICO */}
+                <Text style={{ color: '#CBD5E1', fontSize: 11, fontWeight: 'bold', marginTop: 6, marginBottom: 4 }}>
+                  SELECCIONA EL AÑO DE AUDITORÍA:
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
+                  {[
+                    { id: '2026', label: '📅 2026 (Actual)' },
+                    { id: '2025', label: '📅 2025' },
+                    { id: '2024', label: '📅 2024' },
+                    { id: 'TODOS', label: '🌐 Todos' },
+                  ].map((a) => {
+                    const sel = bovedaAnioSeleccionado === a.id;
+                    return (
+                      <TouchableOpacity
+                        key={a.id}
+                        style={[
+                          styles.chipOtCasada,
+                          sel && { backgroundColor: '#F59E0B', borderColor: '#FBBF24' },
+                        ]}
+                        onPress={() => setBovedaAnioSeleccionado(a.id)}
+                      >
+                        <Text style={[styles.chipOtCasadaTexto, sel && { color: '#071224', fontWeight: 'bold' }]}>
+                          {a.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                {/* BUSCADOR PREDICTIVO EN BÓVEDA */}
+                <View style={[styles.cajaBuscadorPredictivo, { marginBottom: 10 }]}>
+                  <Text style={{ fontSize: 15 }}>🔍</Text>
+                  <TextInput
+                    style={styles.inputBuscador}
+                    placeholder="Buscar por OT, Tag, CeCo, Refacción o Técnico..."
+                    placeholderTextColor="#64748B"
+                    value={busquedaBoveda}
+                    onChangeText={setBusquedaBoveda}
+                  />
+                  {busquedaBoveda.length > 0 && (
+                    <TouchableOpacity onPress={() => setBusquedaBoveda('')}>
+                      <Text style={{ color: '#94A3B8', fontSize: 16 }}>✕</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+
+                {/* TARJETA TOTALIZADORA DEL PERIODO */}
+                <View style={{
+                  backgroundColor: '#0F172A',
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: '#334155',
+                  padding: 12,
+                  marginBottom: 10,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                }}>
+                  <View>
+                    <Text style={{ color: '#94A3B8', fontSize: 10, fontWeight: 'bold' }}>
+                      REGISTROS ENCONTRADOS:
+                    </Text>
+                    <Text style={{ color: '#38BDF8', fontSize: 15, fontWeight: 'bold' }}>
+                      {valesBovedaFiltrados.length} Vales Surtidos
+                    </Text>
+                  </View>
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ color: '#94A3B8', fontSize: 10, fontWeight: 'bold' }}>
+                      IMPORTE TOTAL PERIODO:
+                    </Text>
+                    <Text style={{ color: '#10B981', fontSize: 15, fontWeight: 'bold' }}>
+                      ${totalGastoBovedaFiltrado.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN
+                    </Text>
+                  </View>
+                </View>
+
+                {/* BOTÓN MAESTRO: EXPORTAR PARA GOOGLE SHEETS */}
+                <TouchableOpacity
+                  style={[styles.btnModalAccionExport, { backgroundColor: '#047857', borderColor: '#10B981', marginBottom: 12 }]}
+                  activeOpacity={0.85}
+                  onPress={exportarReporteSheetsBoveda}
+                >
+                  <Ionicons name="grid-outline" size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+                  <Text style={[styles.btnModalAccionExportTexto, { fontSize: 13, fontWeight: 'bold' }]}>
+                    📊 Exportar Tabla de Vales para Google Sheets / Excel
+                  </Text>
+                </TouchableOpacity>
+
+                {/* LISTADO DE VALES DEL AÑO SELECCIONADO */}
+                <Text style={{ color: '#CBD5E1', fontSize: 11, fontWeight: 'bold', marginBottom: 6 }}>
+                  VALES AUDITADOS ({valesBovedaFiltrados.length}):
+                </Text>
+
+                {valesBovedaFiltrados.length === 0 ? (
+                  <View style={[styles.cajaVacia, { padding: 20 }]}>
+                    <Text style={{ color: '#94A3B8', textAlign: 'center' }}>
+                      No se encontraron vales para el año {bovedaAnioSeleccionado} con ese filtro de búsqueda.
+                    </Text>
+                  </View>
+                ) : (
+                  valesBovedaFiltrados.map((val) => (
+                    <View
+                      key={val.id}
+                      style={[
+                        styles.cardSolicitudSurtido,
+                        { borderColor: '#334155', backgroundColor: '#0F172A', marginBottom: 8 },
+                      ]}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Text style={[styles.idSolicitudTexto, { color: '#F59E0B' }]}>
+                          {val.folioVale || val.id}
+                        </Text>
+                        <View style={{ backgroundColor: 'rgba(16, 185, 129, 0.15)', borderWidth: 1, borderColor: '#10B981', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+                          <Text style={{ color: '#34D399', fontSize: 10, fontWeight: 'bold' }}>
+                            📅 {val.anio || '2026'} • ENTREGADO
+                          </Text>
+                        </View>
+                      </View>
+
+                      <Text style={{ color: '#38BDF8', fontSize: 12, fontWeight: 'bold', marginTop: 4 }}>
+                        📋 OT: {val.otId || 'OT-2026-001'} ({val.otTag || 'Equipo'})
+                      </Text>
+                      <Text style={{ color: '#94A3B8', fontSize: 11, marginTop: 2 }}>
+                        📁 {val.proyecto || 'General'} • 🏷️ {val.cuentaCargo || 'CC-General'}
+                      </Text>
+                      <Text style={{ color: '#CBD5E1', fontSize: 11, marginTop: 2 }}>
+                        👤 Solicitó: {val.solicitante} • Fecha: {val.fechaEntrega || val.fechaHora}
+                      </Text>
+
+                      <View style={[styles.lineaDivisora, { marginVertical: 6 }]} />
+
+                      <Text style={{ color: '#E2E8F0', fontSize: 11 }}>
+                        • {(val.items || []).map((it) => `${it.cantidadPedida || it.cantidad}x ${it.descripcion}`).join(', ')}
+                      </Text>
+
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                        <Text style={{ color: '#10B981', fontWeight: 'bold', fontSize: 12 }}>
+                          💰 Total: ${(val.totalCosto || 0).toLocaleString('es-MX')} MXN
+                        </Text>
+                        <TouchableOpacity
+                          style={{
+                            backgroundColor: '#0284C7',
+                            paddingHorizontal: 10,
+                            paddingVertical: 5,
+                            borderRadius: 6,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 4,
+                          }}
+                          activeOpacity={0.85}
+                          onPress={() => abrirValeEntregado(val)}
+                        >
+                          <Ionicons name="document-text-outline" size={13} color="#FFFFFF" />
+                          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: 'bold' }}>
+                            Ver / Exportar
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ))
+                )}
+
+                <TouchableOpacity
+                  style={[styles.btnModalAccionExport, { backgroundColor: '#334155', borderColor: '#475569', marginTop: 8 }]}
+                  activeOpacity={0.85}
+                  onPress={() => setModalBovedaVisible(false)}
+                >
+                  <Text style={styles.btnModalAccionExportTexto}>Cerrar Bóveda</Text>
+                </TouchableOpacity>
               </ScrollView>
             </View>
           </View>
