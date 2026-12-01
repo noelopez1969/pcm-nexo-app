@@ -20,7 +20,7 @@
     "@expo/vector-icons": "^15.0.2",
     "react-dom": "19.2.3",
     "react-native-web": "^0.21.2",
-    "@expo/metro-runtime": "~56.0.21",
+    "@expo/metro-runtime": "~6.1.1",
     "expo-router": "~6.0.23",
     "expo-constants": "~19.0.4",
     "expo-linking": "~9.0.7"
