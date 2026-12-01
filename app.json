@@ -1,31 +1,29 @@
 {
-  "expo": {
-    "name": "PCM Nexo",
-    "slug": "pcm-nexo-app",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#071224"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#071224"
-      }
-    },
-    "web": {
-      "favicon": "./assets/favicon.png",
-      "bundler": "metro"
-    }
-  }
+  "name": "pcm-nexo-app",
+  "version": "1.0.0",
+  "description": "PCM Nexo - Plataforma Integral de Operaciones de Planta y Comedor Industrial",
+  "license": "0BSD",
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "build": "npx expo export -p web"
+  },
+  "dependencies": {
+    "expo": "~56.0.24",
+    "expo-status-bar": "~56.0.4",
+    "react": "19.2.3",
+    "react-native": "0.85.3",
+    "react-native-paper": "4.9.2",
+    "@expo/vector-icons": "^15.0.2",
+    "react-dom": "19.2.3",
+    "react-native-web": "^0.21.2",
+    "@expo/metro-runtime": "~56.0.21",
+    "expo-router": "~6.0.23",
+    "expo-constants": "~19.0.4",
+    "expo-linking": "~9.0.7"
+  },
+  "private": true
 }
