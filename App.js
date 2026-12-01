@@ -35,7 +35,6 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 const ALTO_STATUS_BAR = Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 12 : 44;
-const ALTO_STATUS_COMEDOR = Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 8 : 12;
 
 // ============================================================================
 // 1. ROLES PRECONFIGURADOS & MATRIZ RBAC DE PLANTA
@@ -1183,6 +1182,11 @@ const JUMBO_SIN_TEXTO_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAg
 
 // 2. LOGOTIPO PCM EN PERSPECTIVA OFICIAL (PARA APARICIÓN DINÁMICA SOBRE EL ROLLO)
 const LOGO_STAMP_TIGHT_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJUAAAB9CAMAAACca9GSAAAB/lBMVEXpyqskGhGtJSIRBAIdFw4rIhioIh2OGRGnHRySIxnHqZKymIdMOC5uWU7Qs5jxp5OQeGn7uqX2xq+WNielRTiyV0l4CALUuKV6FgjVh3PomIeZg3OlinXNeGh4Y1eqNCwhDAaXKiK6oo/1s5tYRDmFaVg1KCKuk3u4ZFPEaFhWSUOGDAfaw69EKySuHiBkSTtnTUSXRDJCKh13aWSMc1yDbWFMPkBcUk2qS0HEraLiinr10bh1JBTLWlFXAQDWmIbjk3zu1MMeIBKOUTjEbmHIc17Xkn18MRuoUDy2dVzESUPai4AiHyE9MCZcHg5FNhxyPC9sUz9/d3CfHSCNMh+dkX++eWWnjYC8q6DHQz7f0cfyf3bljobgwZ7hzMEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADJQfg7AAAAgHRSTlMA/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEJbNY4AAAz7SURBVHja3ZuHduK6FoYRshFu2GCbjuktkEmde6aX08vtvb//Y1wVF8mWICaZJOvqnJWZJGB/7PLvrS1PpfIw622r1Womq9V6W3nK1WrN3X5vuwnDV68CboXhZtT73p23Wo/M03Q/9r69mhpIvYyp/2rT67vNRwLqbcLAj4FqVdWq1SiZH4bf9tzmF/WqOwoMZFBLiAhysvEYf6mTlwejL2U09004bbfxLaolVx3tdsgYf9tvPryVwim2EjFL/U4oY7I4SyICtuk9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';
+const RADAR_GLOW_BASE64 = 'data:image/png;
+const REFLEJO_PISO_BASE64 = 'data:image/png;
+const BTN_GRADIENT_BASE64 = 'data:image/png;
+const FLAG_MEXICO_BASE64 = 'data:image/png;base64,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';
+const FLAG_USA_BASE64 = 'data:image/png;base64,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';
 const JUMBO_KRAFT_BASE64 = JUMBO_SIN_TEXTO_BASE64;
 
 const I18N = {
@@ -1297,169 +1301,200 @@ const obtenerTextoI18N = (clave, idioma = 'ES', parametros = {}) => {
 // • Entrada elástica del Logo PCM con rebote interno
 // • Selección bilingüe (🇲🇽 Español / 🇺🇸 English) con botones de banderas
 // ============================================================================
+// ============================================================================
+// COMPONENTE: PANTALLA DE INICIO (SPLASH SCREEN CINEMÁTICO MASTER v20)
+// • Trayectoria ondulada "S" con rotación pendular
+// • Radar radial cibernético y Reflejo en el piso con luz cian degradada
+// • 3 Badges telemétricos: Planta Activa (LED pulsante), OEE 95%, Safety Lock
+// • Banderas reales con micro-sombreado (México 🇲🇽 / USA 🇺🇸)
+// • Botón con degradado eléctrico para Continuar al Acceso
+// ============================================================================
 function SplashScreenAnimado({ onFinalizar, idiomaActual, onCambiarIdioma }) {
-  // Garantizar fondo oscuro completo en monitores de PC y navegadores web
-  useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      try {
-        if (document.body) {
-          document.body.style.backgroundColor = '#050B14';
-          document.body.style.margin = '0';
-          document.body.style.padding = '0';
-        }
-        let styleTag = document.getElementById('pcm-nexo-web-layout');
-        if (!styleTag && document.head) {
-          styleTag = document.createElement('style');
-          styleTag.id = 'pcm-nexo-web-layout';
-          styleTag.innerHTML =
-            'html, body { background-color: #050B14 !important; margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 100% !important; display: flex !important; justify-content: center !important; } ' +
-            '#root, #__next, div[data-testid="root"] { background-color: #050B14 !important; display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; min-height: 100% !important; margin: 0 auto !important; }';
-          document.head.appendChild(styleTag);
-        }
-      } catch (e) {}
-    }
-  }, []);
+  const [idioma, setIdioma] = useState((idiomaActual || 'es').toLowerCase());
+  const [animacionCompletada, setAnimacionCompletada] = useState(false);
 
-  // Valores animados para el Jumbo Kraft (ondulación fluida, sinuosa y cinematográfica)
-  const posX = useRef(new Animated.Value(-170)).current;
-  const posY = useRef(new Animated.Value(-210)).current;
-  const scaleJumbo = useRef(new Animated.Value(0.18)).current;
+  const t = {
+    es: {
+      versionBadge: 'PCM NEXO • v33.0 Oficial',
+      btnOmitir: 'Omitir ➔',
+      badgePlanta: 'Planta Activa',
+      badgeOee: 'OEE 95%',
+      badgeSafety: 'Safety Lock',
+      titulo: 'PCM NEXO',
+      subtitulo: 'Plataforma Integral de Operaciones en Planta',
+      bienvenida: 'Bienvenido al sistema inteligente de gestión operativa de Papeles y Conversiones de México.',
+      labelIdioma: 'Selecciona tu idioma preferido / Select language:',
+      btnContinuar: 'Continuar al Acceso ➔',
+    },
+    en: {
+      versionBadge: 'PCM NEXO • v33.0 Official',
+      btnOmitir: 'Skip ➔',
+      badgePlanta: 'Active Plant',
+      badgeOee: 'OEE 95%',
+      badgeSafety: 'Safety Lock',
+      titulo: 'PCM NEXO',
+      subtitulo: 'Integrated Plant Operations Platform',
+      bienvenida: 'Welcome to the intelligent operational management system of Papeles y Conversiones de México.',
+      labelIdioma: 'Select your preferred language / Selecciona tu idioma:',
+      btnContinuar: 'Continue to Login ➔',
+    },
+  }[idioma] || {
+    versionBadge: 'PCM NEXO • v33.0 Oficial',
+    btnOmitir: 'Omitir ➔',
+    badgePlanta: 'Planta Activa',
+    badgeOee: 'OEE 95%',
+    badgeSafety: 'Safety Lock',
+    titulo: 'PCM NEXO',
+    subtitulo: 'Plataforma Integral de Operaciones en Planta',
+    bienvenida: 'Bienvenido al sistema inteligente de gestión operativa de Papeles y Conversiones de México.',
+    labelIdioma: 'Selecciona tu idioma preferido / Select language:',
+    btnContinuar: 'Continuar al Acceso ➔',
+  };
+
+  // VARIABLES ANIMADAS (100% NATIVE DRIVER)
+  const posX = useRef(new Animated.Value(-150)).current;
+  const posY = useRef(new Animated.Value(-140)).current;
+  const scaleJumbo = useRef(new Animated.Value(0.24)).current;
   const progressTimeline = useRef(new Animated.Value(0)).current;
 
-  // Valores animados para el Logotipo PCM integrado sobre el rollo (aparición gradual y lenta)
+  // Sello elástico PCM
   const scaleLogo = useRef(new Animated.Value(0.1)).current;
   const opacityLogo = useRef(new Animated.Value(0)).current;
 
-  // Valores animados para el Panel de Bienvenida e Idioma
-  const panelOpacity = useRef(new Animated.Value(0)).current;
-  const panelTranslateY = useRef(new Animated.Value(35)).current;
+  // Elementos de la escena final que aparecen al aterrizar
+  const topBarOpacity = useRef(new Animated.Value(0)).current;
+  const haloOpacity = useRef(new Animated.Value(0)).current;
+  const haloScale = useRef(new Animated.Value(0.75)).current;
+  const reflejoOpacity = useRef(new Animated.Value(0)).current;
 
-  const [animacionCompletada, setAnimacionCompletada] = useState(false);
+  // Badges telemétricos
+  const badgePlantaScale = useRef(new Animated.Value(0)).current;
+  const badgePlantaOpacity = useRef(new Animated.Value(0)).current;
+  const badgeOeeScale = useRef(new Animated.Value(0)).current;
+  const badgeOeeOpacity = useRef(new Animated.Value(0)).current;
+  const badgeSafetyScale = useRef(new Animated.Value(0)).current;
+  const badgeSafetyOpacity = useRef(new Animated.Value(0)).current;
+
+  // Tarjeta inferior de bienvenida
+  const panelOpacity = useRef(new Animated.Value(0)).current;
+  const panelTranslateY = useRef(new Animated.Value(30)).current;
+
+  // Pulso LED de Planta Activa
+  const ledPulseAnim = useRef(new Animated.Value(1)).current;
+
   const animacionRef = useRef(null);
 
+  // Pulso infinito del LED verde
   useEffect(() => {
-    // SECUENCIA DE ANIMACIÓN INDUSTRIAL ONDULADA Y GRADUAL (~5.0s en total)
-    // 1. Trayectoria ondulada continua en forma de 'S' / ola sinoidal para el Jumbo Kraft (3.4 segundos)
+    const pulseLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(ledPulseAnim, { toValue: 0.35, duration: 800, useNativeDriver: true }),
+        Animated.timing(ledPulseAnim, { toValue: 1.0, duration: 800, useNativeDriver: true }),
+      ])
+    );
+    pulseLoop.start();
+    return () => pulseLoop.stop();
+  }, []);
+
+  // INICIAR SECUENCIA CINEMÁTICA COMPLETA
+  const iniciarSecuencia = () => {
+    if (animacionRef.current) animacionRef.current.stop();
+    setAnimacionCompletada(false);
+
+    posX.setValue(-150);
+    posY.setValue(-140);
+    scaleJumbo.setValue(0.24);
+    progressTimeline.setValue(0);
+    scaleLogo.setValue(0.1);
+    opacityLogo.setValue(0);
+
+    topBarOpacity.setValue(0);
+    haloOpacity.setValue(0);
+    haloScale.setValue(0.75);
+    reflejoOpacity.setValue(0);
+
+    badgePlantaScale.setValue(0);
+    badgePlantaOpacity.setValue(0);
+    badgeOeeScale.setValue(0);
+    badgeOeeOpacity.setValue(0);
+    badgeSafetyScale.setValue(0);
+    badgeSafetyOpacity.setValue(0);
+
+    panelOpacity.setValue(0);
+    panelTranslateY.setValue(30);
+
+    // 1. TRAYECTORIA SINUIDAL CONTINUA (S-CURVE) DEL JUMBO KRAFT (2.7s)
     const animJumboX = Animated.sequence([
-      Animated.timing(posX, {
-        toValue: 130,
-        duration: 900,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      }),
-      Animated.timing(posX, {
-        toValue: -75,
-        duration: 900,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      }),
-      Animated.timing(posX, {
-        toValue: 35,
-        duration: 800,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      }),
-      Animated.timing(posX, {
-        toValue: 0,
-        duration: 800,
-        easing: Easing.out(Easing.sin),
-        useNativeDriver: true,
-      }),
+      Animated.timing(posX, { toValue: 110, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(posX, { toValue: -60, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(posX, { toValue: 30, duration: 650, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(posX, { toValue: 0, duration: 650, easing: Easing.out(Easing.sin), useNativeDriver: true }),
     ]);
 
     const animJumboY = Animated.sequence([
-      Animated.timing(posY, {
-        toValue: 60,
-        duration: 850,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      }),
-      Animated.timing(posY, {
-        toValue: -55,
-        duration: 850,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      }),
-      Animated.timing(posY, {
-        toValue: 25,
-        duration: 850,
-        easing: Easing.inOut(Easing.sin),
-        useNativeDriver: true,
-      }),
-      Animated.timing(posY, {
-        toValue: 0,
-        duration: 850,
-        easing: Easing.out(Easing.sin),
-        useNativeDriver: true,
-      }),
+      Animated.timing(posY, { toValue: 60, duration: 750, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(posY, { toValue: -35, duration: 750, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(posY, { toValue: 15, duration: 600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(posY, { toValue: 0, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: true }),
     ]);
 
-    // Crecimiento y escala progresiva suave
     const animJumboScale = Animated.timing(scaleJumbo, {
       toValue: 1.0,
-      duration: 3400,
-      easing: Easing.out(Easing.sin),
+      duration: 2700,
+      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
       useNativeDriver: true,
     });
 
-    // Línea de tiempo para el balanceo y rotación ondulada
     const animTimeline = Animated.timing(progressTimeline, {
       toValue: 1.0,
-      duration: 3400,
-      easing: Easing.inOut(Easing.sin),
+      duration: 2700,
+      easing: Easing.linear,
       useNativeDriver: true,
     });
 
-    // 2. Aparición dinámica del logotipo PCM: inicia pequeño (0.1), crece hasta casi abarcar el jumbo (1.95) y se contrae a su tamaño final (1.0)
-    const animLogo = Animated.sequence([
-      Animated.parallel([
-        Animated.timing(opacityLogo, {
-          toValue: 1.0,
-          duration: 350,
-          easing: Easing.out(Easing.ease),
-          useNativeDriver: true,
-        }),
-        Animated.timing(scaleLogo, {
-          toValue: 1.95,
-          duration: 650,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.timing(scaleLogo, {
-        toValue: 1.0,
-        duration: 450,
-        easing: Easing.inOut(Easing.cubic),
-        useNativeDriver: true,
-      }),
+    // 2. SELLO OFICIAL PCM ESTAMPADO
+    const animLogo = Animated.parallel([
+      Animated.timing(opacityLogo, { toValue: 1, duration: 650, easing: Easing.out(Easing.ease), useNativeDriver: true }),
+      Animated.spring(scaleLogo, { toValue: 1, friction: 5.5, tension: 70, useNativeDriver: true }),
     ]);
 
-    // 3. Despliegue suave del panel de bienvenida y selector de idioma
-    const animPanel = Animated.parallel([
-      Animated.timing(panelOpacity, {
-        toValue: 1.0,
-        duration: 650,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.timing(panelTranslateY, {
-        toValue: 0,
-        duration: 650,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
+    // 3. ATERRIZAJE EN EL ESCENARIO: SE ENCIENDEN RADAR, REFLEJO, BADGES Y TARJETA
+    const animEscenaFinal = Animated.parallel([
+      Animated.timing(topBarOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
+      Animated.timing(haloOpacity, { toValue: 1, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.spring(haloScale, { toValue: 1, friction: 6, tension: 50, useNativeDriver: true }),
+      Animated.timing(reflejoOpacity, { toValue: 0.95, duration: 700, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+      Animated.sequence([
+        Animated.parallel([
+          Animated.timing(badgePlantaOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
+          Animated.spring(badgePlantaScale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }),
+        ]),
+        Animated.parallel([
+          Animated.timing(badgeOeeOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
+          Animated.spring(badgeOeeScale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }),
+        ]),
+        Animated.parallel([
+          Animated.timing(badgeSafetyOpacity, { toValue: 1, duration: 250, useNativeDriver: true }),
+          Animated.spring(badgeSafetyScale, { toValue: 1, friction: 5, tension: 80, useNativeDriver: true }),
+        ]),
+      ]),
+      Animated.parallel([
+        Animated.timing(panelOpacity, { toValue: 1, duration: 550, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+        Animated.timing(panelTranslateY, { toValue: 0, duration: 550, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      ]),
     ]);
 
     animacionRef.current = Animated.sequence([
       Animated.parallel([animJumboX, animJumboY, animJumboScale, animTimeline]),
       animLogo,
-      animPanel,
+      animEscenaFinal,
     ]);
 
-    animacionRef.current.start(() => {
-      setAnimacionCompletada(true);
-    });
+    animacionRef.current.start(() => setAnimacionCompletada(true));
+  };
 
+  useEffect(() => {
+    iniciarSecuencia();
     return () => {
       if (animacionRef.current) animacionRef.current.stop();
     };
@@ -1473,174 +1508,259 @@ function SplashScreenAnimado({ onFinalizar, idiomaActual, onCambiarIdioma }) {
     progressTimeline.setValue(1.0);
     scaleLogo.setValue(1.0);
     opacityLogo.setValue(1.0);
+    topBarOpacity.setValue(1.0);
+    haloOpacity.setValue(1.0);
+    haloScale.setValue(1.0);
+    reflejoOpacity.setValue(0.95);
+    badgePlantaScale.setValue(1.0);
+    badgePlantaOpacity.setValue(1.0);
+    badgeOeeScale.setValue(1.0);
+    badgeOeeOpacity.setValue(1.0);
+    badgeSafetyScale.setValue(1.0);
+    badgeSafetyOpacity.setValue(1.0);
     panelOpacity.setValue(1.0);
     panelTranslateY.setValue(0);
     setAnimacionCompletada(true);
   };
 
-  // Interpolación de balanceo y rotación ondulada armónica (pendular suave)
   const spinInterpolation = progressTimeline.interpolate({
     inputRange: [0, 0.25, 0.5, 0.75, 1.0],
     outputRange: ['-16deg', '12deg', '-8deg', '4deg', '0deg'],
   });
 
+  const seleccionarIdioma = (nuevo) => {
+    setIdioma(nuevo);
+    if (onCambiarIdioma) onCambiarIdioma(nuevo);
+  };
+
   return (
     <SafeAreaView style={stylesSplash.contenedorSplash}>
       <StatusBar barStyle="light-content" backgroundColor="#071224" />
 
-      {/* BOTÓN DISCRETO OMITIR (ESQUINA SUPERIOR DERECHA) */}
-      <View style={stylesSplash.filaTopOmitir}>
+      {/* 1. BARRA SUPERIOR DE VERSIÓN Y BOTÓN OMITIR */}
+      <Animated.View style={[stylesSplash.filaTopBar, { opacity: topBarOpacity }]}>
         <View style={stylesSplash.badgeVersion}>
-          <Text style={stylesSplash.badgeVersionTexto}>PCM NEXO • v33.0 Oficial</Text>
+          <View style={stylesSplash.puntoRojoLive} />
+          <Text style={stylesSplash.badgeVersionTexto}>{t.versionBadge}</Text>
         </View>
+
         <TouchableOpacity
-          style={stylesSplash.btnOmitir}
+          style={stylesSplash.btnOmitirDiscreto}
           activeOpacity={0.7}
           onPress={omitirAnimacion}
         >
-          <Text style={stylesSplash.btnOmitirTexto}>
-            {obtenerTextoI18N('splash_btn_omitir', idiomaActual)}
-          </Text>
+          <Text style={stylesSplash.btnOmitirTexto}>{t.btnOmitir}</Text>
         </TouchableOpacity>
-      </View>
+      </Animated.View>
 
-      {/* ESCENARIO CENTRAL DE ANIMACIÓN: JUMBO KRAFT Y SELLO PCM INTEGRADO */}
-      <View style={stylesSplash.escenarioAnimacion}>
-        <Animated.View
-          style={[
-            stylesSplash.contenedorJumboAnimado,
-            {
-              transform: [
-                { translateX: posX },
-                { translateY: posY },
-                { scale: scaleJumbo },
-                { rotate: spinInterpolation },
-              ],
-            },
-          ]}
-        >
-          <View style={stylesSplash.cajaJumboCuadrada}>
-            {/* 1. ROLLO JUMBO KRAFT 100% LIMPIO (SIN LOGO DURANTE TODO EL VUELO) */}
+      {/* 2. ESCENARIO CENTRAL INDUSTRIAL: JUMBO KRAFT + RADAR DEGRADADO + REFLEJO */}
+      <View style={stylesSplash.escenarioJumboCentral}>
+        <View style={stylesSplash.cajaEscenarioRelativa}>
+          {/* 1. RADAR CIRCULAR DEGRADADO CON ANILLOS TECNOLÓGICOS (FONDO) */}
+          <Animated.View
+            style={[
+              stylesSplash.haloRadarFondo,
+              {
+                opacity: haloOpacity,
+                transform: [{ scale: haloScale }],
+              },
+            ]}
+            pointerEvents="none"
+          >
             <Image
-              source={{ uri: JUMBO_SIN_TEXTO_BASE64 }}
-              style={stylesSplash.jumboImg}
+              source={{ uri: RADAR_GLOW_BASE64 }}
+              style={stylesSplash.imgRadarGlow}
               resizeMode="contain"
             />
+          </Animated.View>
 
-            {/* 2. LOGOTIPO PCM DINÁMICO: APARECE PEQUEÑO, CRECE HASTA CASI ABARCAR EL JUMBO Y TOMA SU TAMAÑO FINAL */}
-            <Animated.View
-              style={[
-                stylesSplash.contenedorLogoStampCentrado,
-                {
-                  opacity: opacityLogo,
-                  transform: [{ scale: scaleLogo }],
-                },
-              ]}
-            >
+          {/* 2. REFLEJO EN EL PISO CON LUZ CIAN Y DEGRADADO SUAVE (BASE DEBAJO DEL JUMBO) */}
+          <Animated.View
+            style={[
+              stylesSplash.contenedorReflejoPiso,
+              {
+                opacity: reflejoOpacity,
+              },
+            ]}
+            pointerEvents="none"
+          >
+            <Image
+              source={{ uri: REFLEJO_PISO_BASE64 }}
+              style={stylesSplash.imgReflejoFloor}
+              resizeMode="contain"
+            />
+          </Animated.View>
+
+          {/* 3. CONTENEDOR ANIMADO DEL ROLLO JUMBO KRAFT (FRENTE) */}
+          <Animated.View
+            style={[
+              stylesSplash.contenedorJumboVuelo,
+              {
+                transform: [
+                  { translateX: posX },
+                  { translateY: posY },
+                  { scale: scaleJumbo },
+                  { rotate: spinInterpolation },
+                ],
+              },
+            ]}
+          >
+            <View style={stylesSplash.cajaJumbo}>
               <Image
-                source={{ uri: LOGO_STAMP_TIGHT_BASE64 }}
-                style={stylesSplash.logoStampImg}
+                source={{ uri: JUMBO_KRAFT_BASE64 }}
+                style={stylesSplash.jumboImg}
                 resizeMode="contain"
               />
-            </Animated.View>
-          </View>
-        </Animated.View>
+
+              {/* SELLO OFICIAL PCM ESTAMPADO */}
+              <Animated.View
+                style={[
+                  stylesSplash.contenedorLogoStamp,
+                  {
+                    opacity: opacityLogo,
+                    transform: [{ scale: scaleLogo }],
+                  },
+                ]}
+              >
+                <Image
+                  source={{ uri: LOGO_PCM_STAMP_BASE64 || LOGO_STAMP_TIGHT_BASE64 }}
+                  style={stylesSplash.logoStampImg}
+                  resizeMode="contain"
+                />
+              </Animated.View>
+            </View>
+          </Animated.View>
+
+          {/* BADGE 1 (SUPERIOR IZQUIERDO): [ • Planta Activa ] */}
+          <Animated.View
+            style={[
+              stylesSplash.badgePlantaActiva,
+              {
+                opacity: badgePlantaOpacity,
+                transform: [{ scale: badgePlantaScale }],
+              },
+            ]}
+          >
+            <Animated.View style={[stylesSplash.ledVerdePulso, { opacity: ledPulseAnim }]} />
+            <Text style={stylesSplash.badgePlantaTexto}>{t.badgePlanta}</Text>
+          </Animated.View>
+
+          {/* BADGE 2 (SUPERIOR DERECHO): [ ⚡ OEE 95% ] */}
+          <Animated.View
+            style={[
+              stylesSplash.badgeOee,
+              {
+                opacity: badgeOeeOpacity,
+                transform: [{ scale: badgeOeeScale }],
+              },
+            ]}
+          >
+            <Text style={stylesSplash.iconoRayo}>⚡</Text>
+            <Text style={stylesSplash.badgeOeeTexto}>{t.badgeOee}</Text>
+          </Animated.View>
+
+          {/* BADGE 3 (INFERIOR DERECHO): [ 🛡️ Safety Lock ] */}
+          <Animated.View
+            style={[
+              stylesSplash.badgeSafetyLock,
+              {
+                opacity: badgeSafetyOpacity,
+                transform: [{ scale: badgeSafetyScale }],
+              },
+            ]}
+          >
+            <Text style={{ fontSize: 12, marginRight: 4 }}>🛡️</Text>
+            <Text style={stylesSplash.badgeSafetyTexto}>{t.badgeSafety}</Text>
+          </Animated.View>
+        </View>
       </View>
 
-      {/* PANEL DE BIENVENIDA Y SELECTOR DE IDIOMA (DESPLIEGUE SUAVE) */}
+      {/* 3. TÍTULOS Y TARJETA INFERIOR DE BIENVENIDA & SELECCIÓN DE IDIOMA */}
       <Animated.View
         style={[
-          stylesSplash.panelInferior,
+          stylesSplash.bloqueInferior,
           {
             opacity: panelOpacity,
             transform: [{ translateY: panelTranslateY }],
           },
         ]}
       >
-        <Text style={stylesSplash.tituloBienvenida}>
-          {obtenerTextoI18N('splash_titulo', idiomaActual)}
-        </Text>
-        <Text style={stylesSplash.subtituloBienvenida}>
-          {obtenerTextoI18N('splash_subtitulo', idiomaActual)}
-        </Text>
-        <Text style={stylesSplash.descBienvenida}>
-          {obtenerTextoI18N('splash_bienvenida', idiomaActual)}
-        </Text>
+        <View style={stylesSplash.tarjetaBienvenida}>
+          <Text style={stylesSplash.tituloPcmNexo}>{t.titulo}</Text>
+          <Text style={stylesSplash.subtituloPlataforma}>{t.subtitulo}</Text>
+          <Text style={stylesSplash.textoBienvenidaDesc}>{t.bienvenida}</Text>
 
-        {/* SELECTOR DE IDIOMAS CON BANDERAS */}
-        <View style={stylesSplash.contenedorSelectorIdioma}>
-          <Text style={stylesSplash.labelSeleccionaIdioma}>
-            {obtenerTextoI18N('splash_selecciona_idioma', idiomaActual)}
-          </Text>
-          <View style={stylesSplash.filaBotonesIdioma}>
-            {/* BOTÓN ESPAÑOL (MÉXICO) */}
-            <TouchableOpacity
-              style={[
-                stylesSplash.btnBandera,
-                (idiomaActual === 'es' || idiomaActual === 'ES') && stylesSplash.btnBanderaActivo,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => onCambiarIdioma('es')}
-            >
-              <Text style={stylesSplash.emojiBandera}>🇲🇽</Text>
-              <View style={stylesSplash.textosBandera}>
-                <Text
-                  style={[
-                    stylesSplash.nombreIdioma,
-                    (idiomaActual === 'es' || idiomaActual === 'ES') && stylesSplash.textoActivo,
-                  ]}
-                >
-                  Español
-                </Text>
-                <Text style={stylesSplash.subIdioma}>México</Text>
-              </View>
-              {(idiomaActual === 'es' || idiomaActual === 'ES') && (
-                <View style={stylesSplash.checkActivo}>
-                  <Text style={stylesSplash.checkTexto}>✓</Text>
-                </View>
-              )}
-            </TouchableOpacity>
+          {/* SELECTOR DE IDIOMAS TIPO CÁPSULA CON BANDERAS REALES */}
+          <View style={stylesSplash.seccionSelectorIdioma}>
+            <Text style={stylesSplash.labelIdiomaPrompt}>{t.labelIdioma}</Text>
 
-            {/* BOTÓN INGLÉS (ESTADOS UNIDOS / INTERNACIONAL) */}
-            <TouchableOpacity
-              style={[
-                stylesSplash.btnBandera,
-                (idiomaActual === 'en' || idiomaActual === 'EN') && stylesSplash.btnBanderaActivo,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => onCambiarIdioma('en')}
-            >
-              <Text style={stylesSplash.emojiBandera}>🇺🇸</Text>
-              <View style={stylesSplash.textosBandera}>
-                <Text
-                  style={[
-                    stylesSplash.nombreIdioma,
-                    (idiomaActual === 'en' || idiomaActual === 'EN') && stylesSplash.textoActivo,
-                  ]}
-                >
-                  English
-                </Text>
-                <Text style={stylesSplash.subIdioma}>United States</Text>
-              </View>
-              {(idiomaActual === 'en' || idiomaActual === 'EN') && (
-                <View style={stylesSplash.checkActivo}>
-                  <Text style={stylesSplash.checkTexto}>✓</Text>
+            <View style={stylesSplash.filaCapsulasIdioma}>
+              {/* CÁPSULA ESPAÑOL (MÉXICO) */}
+              <TouchableOpacity
+                style={[
+                  stylesSplash.btnCapsulaIdioma,
+                  idioma === 'es' && stylesSplash.btnCapsulaIdiomaActivo,
+                ]}
+                activeOpacity={0.8}
+                onPress={() => seleccionarIdioma('es')}
+              >
+                <View style={stylesSplash.contenidoCapsula}>
+                  <Image source={{ uri: FLAG_MEXICO_BASE64 }} style={stylesSplash.imgBanderaWaving} resizeMode="contain" />
+                  <View style={{ marginLeft: 8 }}>
+                    <Text style={[stylesSplash.capsulaTextoPrincipal, idioma === 'es' && stylesSplash.capsulaTextoActivo]}>
+                      Español
+                    </Text>
+                    <Text style={stylesSplash.capsulaTextoSub}>México</Text>
+                  </View>
                 </View>
-              )}
-            </TouchableOpacity>
+                {idioma === 'es' && (
+                  <View style={stylesSplash.circuloCheckRojo}>
+                    <Text style={stylesSplash.palomaCheckTexto}>✓</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+
+              {/* CÁPSULA ENGLISH (UNITED STATES) */}
+              <TouchableOpacity
+                style={[
+                  stylesSplash.btnCapsulaIdioma,
+                  idioma === 'en' && stylesSplash.btnCapsulaIdiomaActivo,
+                ]}
+                activeOpacity={0.8}
+                onPress={() => seleccionarIdioma('en')}
+              >
+                <View style={stylesSplash.contenidoCapsula}>
+                  <Image source={{ uri: FLAG_USA_BASE64 }} style={stylesSplash.imgBanderaWaving} resizeMode="contain" />
+                  <View style={{ marginLeft: 8 }}>
+                    <Text style={[stylesSplash.capsulaTextoPrincipal, idioma === 'en' && stylesSplash.capsulaTextoActivo]}>
+                      English
+                    </Text>
+                    <Text style={stylesSplash.capsulaTextoSub}>United States</Text>
+                  </View>
+                </View>
+                {idioma === 'en' && (
+                  <View style={stylesSplash.circuloCheckRojo}>
+                    <Text style={stylesSplash.palomaCheckTexto}>✓</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
 
-        {/* BOTÓN DE AVANCE A LOGIN TRAS SELECCIÓN */}
-        <TouchableOpacity
-          style={stylesSplash.btnContinuar}
-          activeOpacity={0.85}
-          onPress={onFinalizar}
-        >
-          <Text style={stylesSplash.btnContinuarTexto}>
-            {obtenerTextoI18N('splash_btn_continuar', idiomaActual)}
-          </Text>
-        </TouchableOpacity>
+          {/* BOTÓN MAESTRO DE ACCESO CON DEGRADADO ELÉCTRICO */}
+          <TouchableOpacity
+            style={stylesSplash.contenedorBtnContinuar}
+            activeOpacity={0.85}
+            onPress={onFinalizar}
+          >
+            <Image
+              source={{ uri: BTN_GRADIENT_BASE64 }}
+              style={stylesSplash.imgBtnFondoDegradado}
+              resizeMode="cover"
+            />
+            <Text style={stylesSplash.btnContinuarTexto}>{t.btnContinuar}</Text>
+          </TouchableOpacity>
+        </View>
       </Animated.View>
     </SafeAreaView>
   );
@@ -1664,75 +1784,106 @@ const stylesSplash = StyleSheet.create({
     borderColor: '#1E293B',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.6,
     shadowRadius: 20,
   },
-  filaTopOmitir: {
+  filaTopBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    zIndex: 99,
+    zIndex: 50,
   },
   badgeVersion: {
-    backgroundColor: 'rgba(2, 132, 199, 0.15)',
-    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#0284c7',
+    borderColor: '#0284C7',
+  },
+  puntoRojoLive: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#EF4444',
+    marginRight: 6,
   },
   badgeVersionTexto: {
-    color: '#38bdf8',
+    color: '#38BDF8',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 0.5,
   },
-  btnOmitir: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  btnOmitirDiscreto: {
+    backgroundColor: 'rgba(15, 23, 42, 0.8)',
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 6,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: '#334155',
   },
   btnOmitirTexto: {
-    color: '#cbd5e1',
+    color: '#94A3B8',
     fontSize: 12,
     fontWeight: '600',
   },
-  escenarioAnimacion: {
+  escenarioJumboCentral: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: 10,
   },
-  contenedorJumboAnimado: {
-    width: '100%',
-    maxWidth: 350,
+  cajaEscenarioRelativa: {
+    width: 280,
     height: 250,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  cajaJumboCuadrada: {
+  haloRadarFondo: {
+    position: 'absolute',
+    width: 380,
+    height: 380,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  imgRadarGlow: {
+    width: '100%',
+    height: '100%',
+  },
+  contenedorReflejoPiso: {
+    position: 'absolute',
+    bottom: -32,
+    width: 280,
+    height: 85,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+  },
+  imgReflejoFloor: {
+    width: '100%',
+    height: '100%',
+  },
+  contenedorJumboVuelo: {
     width: 240,
-    height: 240,
+    height: 200,
+    zIndex: 20,
+  },
+  cajaJumbo: {
+    width: '100%',
+    height: '100%',
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  jumboOverlayStamp: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
   },
   jumboImg: {
     width: '100%',
     height: '100%',
   },
-  contenedorLogoStampCentrado: {
+  contenedorLogoStamp: {
     position: 'absolute',
     left: '56.45%',
     top: '37.3%',
@@ -1745,418 +1896,208 @@ const stylesSplash = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  contenedorLogoPCMAnimado: {
+  badgePlantaActiva: {
     position: 'absolute',
-    top: '22%',
-    width: 140,
-    height: 70,
-    backgroundColor: 'rgba(7, 18, 36, 0.92)',
-    borderRadius: 12,
-    padding: 6,
-    borderWidth: 1.5,
-    borderColor: '#38bdf8',
-    justifyContent: 'center',
+    top: 4,
+    left: -4,
+    flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#38bdf8',
+    backgroundColor: 'rgba(11, 23, 42, 0.92)',
+    borderRadius: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1.2,
+    borderColor: '#0EA5E9',
+    shadowColor: '#0EA5E9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 8,
+    zIndex: 30,
+  },
+  ledVerdePulso: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#10B981',
+    marginRight: 6,
+  },
+  badgePlantaTexto: {
+    color: '#E0F2FE',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  badgeOee: {
+    position: 'absolute',
+    top: 14,
+    right: -10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(11, 23, 42, 0.92)',
+    borderRadius: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1.2,
+    borderColor: '#38BDF8',
+    zIndex: 30,
+  },
+  iconoRayo: {
+    color: '#38BDF8',
+    fontSize: 12,
+    marginRight: 4,
+  },
+  badgeOeeTexto: {
+    color: '#E0F2FE',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  badgeSafetyLock: {
+    position: 'absolute',
+    bottom: 24,
+    right: -8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(11, 23, 42, 0.92)',
+    borderRadius: 18,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1.2,
+    borderColor: '#0284C7',
+    zIndex: 30,
+  },
+  badgeSafetyTexto: {
+    color: '#E0F2FE',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  bloqueInferior: {
+    width: '100%',
+    zIndex: 40,
+  },
+  tarjetaBienvenida: {
+    backgroundColor: 'rgba(11, 23, 42, 0.88)',
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1.5,
+    borderColor: '#0284C7',
+    shadowColor: '#0284C7',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
     elevation: 8,
   },
-  logoPCMImg: {
-    width: '100%',
-    height: '100%',
-  },
-  panelInferior: {
-    backgroundColor: '#0b1b33',
-    borderRadius: 18,
-    padding: 18,
-    borderWidth: 1.5,
-    borderColor: '#1e3a5f',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 10,
-  },
-  tituloBienvenida: {
-    color: '#ffffff',
-    fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: 2,
-    marginBottom: 2,
-  },
-  subtituloBienvenida: {
-    color: '#38bdf8',
-    fontSize: 12,
-    fontWeight: 'bold',
-    letterSpacing: 0.8,
-    marginBottom: 6,
-  },
-  descBienvenida: {
-    color: '#94a3b8',
-    fontSize: 12,
-    textAlign: 'center',
-    lineHeight: 17,
-    marginBottom: 14,
-    paddingHorizontal: 8,
-  },
-  contenedorSelectorIdioma: {
-    width: '100%',
-    marginBottom: 14,
-  },
-  labelSeleccionaIdioma: {
-    color: '#cbd5e1',
-    fontSize: 12,
-    fontWeight: '700',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  filaBotonesIdioma: {
-    flexDirection: 'row',
-    gap: 10,
-    width: '100%',
-  },
-  btnBandera: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#0f2744',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#1e3a5f',
-  },
-  btnBanderaActivo: {
-    borderColor: '#38bdf8',
-    backgroundColor: '#13355d',
-    shadowColor: '#38bdf8',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 4,
-  },
-  emojiBandera: {
-    fontSize: 26,
-    marginRight: 8,
-  },
-  textosBandera: {
-    flex: 1,
-  },
-  nombreIdioma: {
-    color: '#cbd5e1',
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
-  textoActivo: {
-    color: '#38bdf8',
-  },
-  subIdioma: {
-    color: '#64748b',
-    fontSize: 10,
-  },
-  checkActivo: {
-    backgroundColor: '#38bdf8',
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  checkTexto: {
-    color: '#071224',
-    fontSize: 11,
-    fontWeight: '900',
-  },
-  btnContinuar: {
-    backgroundColor: '#0284c7',
-    width: '100%',
-    paddingVertical: 13,
-    borderRadius: 12,
-    alignItems: 'center',
-    shadowColor: '#0284c7',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 6,
-  },
-  btnContinuarTexto: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-  },
-  // ==========================================================================
-  // ESTILOS AUXILIARES AGREGADOS PARA BITÁCORA Y PANTALLAS
-  // ==========================================================================
-  btnGuardarAccion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    gap: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  btnGuardarAccionTexto: {
+  tituloPcmNexo: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 22,
     fontWeight: 'bold',
+    textAlign: 'center',
+    letterSpacing: 1.2,
   },
-  btnTabPestana: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#334155',
-    backgroundColor: '#0F172A',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textoTabPestana: {
-    color: '#94A3B8',
+  subtituloPlataforma: {
+    color: '#38BDF8',
     fontSize: 12,
     fontWeight: '600',
-  },
-  cardKpiAlmacen: {
-    backgroundColor: '#0F172A',
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-  },
-  cardKpiTitulo: {
-    color: '#94A3B8',
-    fontSize: 10,
-    fontWeight: 'bold',
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  cardKpiValor: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
-  cardKpiSub: {
-    color: '#64748B',
-    fontSize: 10,
+    textAlign: 'center',
     marginTop: 2,
+    marginBottom: 6,
   },
-  tarjetaElementoLista: {
-    backgroundColor: '#0B132B',
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-    marginBottom: 10,
-  },
-  tarjetaElementoTitulo: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: 'bold',
-  },
-  seccionFormularioTitulo: {
-    color: '#F1F5F9',
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  cardSeccionFormulario: {
-    backgroundColor: '#0B132B',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-    marginBottom: 16,
-  },
-  footerSeguridadLoginTexto: {
-    color: '#64748B',
+  textoBienvenidaDesc: {
+    color: '#94A3B8',
     fontSize: 11,
     textAlign: 'center',
     lineHeight: 16,
+    marginBottom: 12,
   },
-  // --- ESTILOS: MODO AUDITORÍA JEFATURA ---
-  bannerModoAuditoriaJefatura: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1E293B',
-    borderLeftWidth: 4,
-    borderLeftColor: '#F59E0B',
-    padding: 10,
-    marginHorizontal: 16,
-    marginTop: 8,
-    marginBottom: 4,
-    borderRadius: 8,
+  seccionSelectorIdioma: {
+    marginBottom: 12,
   },
-  bannerModoAuditoriaTitulo: {
-    color: '#F59E0B',
-    fontWeight: 'bold',
-    fontSize: 12,
-    letterSpacing: 0.5,
-  },
-  bannerModoAuditoriaSub: {
-    color: '#94A3B8',
+  labelIdiomaPrompt: {
+    color: '#CBD5E1',
     fontSize: 11,
-    marginTop: 2,
-    lineHeight: 15,
-  },
-  // --- ESTILOS: PIZARRÓN MURAL PCM ---
-  cardAnuncioMural: {
-    backgroundColor: '#1C2541',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#3A506B',
-    padding: 16,
-    marginBottom: 14,
-  },
-  cardAnuncioHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  badgeAnuncioCat: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  badgeAnuncioCatTexto: {
     fontWeight: 'bold',
-    fontSize: 11,
-    color: '#FFFFFF',
-  },
-  anuncioFechaTexto: {
-    color: '#8D99AE',
-    fontSize: 11,
-  },
-  anuncioTituloTexto: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: 'bold',
-    marginBottom: 6,
-  },
-  anuncioAutorTexto: {
-    color: '#00A8E8',
-    fontSize: 12,
-    fontWeight: '600',
+    textAlign: 'center',
     marginBottom: 8,
   },
-  anuncioDescTexto: {
-    color: '#E2E8F0',
-    fontSize: 13,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
-  anuncioPrecioTag: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderWidth: 1,
-    borderColor: '#10B981',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    alignSelf: 'flex-start',
-    marginBottom: 12,
-  },
-  anuncioPrecioTexto: {
-    color: '#10B981',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  btnContactoMural: {
-    backgroundColor: '#00A8E8',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 8,
+  filaCapsulasIdioma: {
     flexDirection: 'row',
+    gap: 10,
+  },
+  btnCapsulaIdioma: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1.2,
+    borderColor: '#334155',
+  },
+  btnCapsulaIdiomaActivo: {
+    backgroundColor: 'rgba(2, 132, 199, 0.25)',
+    borderColor: '#38BDF8',
+    shadowColor: '#38BDF8',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+  },
+  contenidoCapsula: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  imgBanderaWaving: {
+    width: 28,
+    height: 20,
+  },
+  capsulaTextoPrincipal: {
+    color: '#94A3B8',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  capsulaTextoActivo: {
+    color: '#38BDF8',
+  },
+  capsulaTextoSub: {
+    color: '#64748B',
+    fontSize: 10,
+  },
+  circuloCheckRojo: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#EF4444',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
   },
-  btnContactoMuralTexto: {
-    color: '#071224',
+  palomaCheckTexto: {
+    color: '#FFFFFF',
+    fontSize: 12,
     fontWeight: 'bold',
-    fontSize: 13,
   },
-  // --- ESTILOS: REINGRESO MASIVO Y COMPROBANTE ---
-  tablaPreviaPartidas: {
-    borderWidth: 1,
-    borderColor: '#334155',
-    borderRadius: 8,
-    overflow: 'hidden',
-    marginTop: 10,
-    marginBottom: 14,
-  },
-  filaTablaPreviaHeader: {
-    flexDirection: 'row',
-    backgroundColor: '#0B132B',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#334155',
-  },
-  colTablaPreviaHeader: {
-    color: '#38BDF8',
-    fontWeight: 'bold',
-    fontSize: 11,
-  },
-  filaTablaPreviaItem: {
-    flexDirection: 'row',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
-    alignItems: 'center',
-  },
-  colTablaPreviaTexto: {
-    color: '#E2E8F0',
-    fontSize: 11,
-  },
-  comprobanteBoxOficial: {
-    backgroundColor: '#0B132B',
-    borderWidth: 2,
-    borderColor: '#00A8E8',
+  contenedorBtnContinuar: {
+    height: 48,
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
+    overflow: 'hidden',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#0284C7',
+    shadowColor: '#38BDF8',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
-  comprobanteTituloOficial: {
-    color: '#00A8E8',
+  imgBtnFondoDegradado: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+  },
+  btnContinuarTexto: {
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: 'bold',
-    textAlign: 'center',
-    letterSpacing: 1,
-  },
-  comprobanteSubOficial: {
-    color: '#8D99AE',
-    fontSize: 10,
-    textAlign: 'center',
-    marginBottom: 14,
-    fontWeight: '600',
-  },
-  comprobanteDatoFila: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
-  },
-  comprobanteLabel: {
-    color: '#64748B',
-    fontSize: 11,
-  },
-  comprobanteValor: {
-    color: '#F8FAFC',
-    fontSize: 11,
-    fontWeight: '600',
+    letterSpacing: 0.5,
   },
 });
 
@@ -17834,13 +17775,13 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   anuncioTituloTexto: {
-    color: '#FFFFFF',
+    color: '#0F172A', // Título negro/azul profundo 100% visible
     fontSize: 15,
     fontWeight: 'bold',
     marginBottom: 6,
   },
   anuncioDescTexto: {
-    color: '#E2E8F0',
+    color: '#1E293B', // Cuerpo de texto oscuro de máxima legibilidad
     fontSize: 13,
     lineHeight: 20,
     marginBottom: 12,
@@ -17856,7 +17797,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   anuncioPrecioTexto: {
-    color: '#10B981',
+    color: '#047857', // Verde esmeralda oscuro
     fontWeight: 'bold',
     fontSize: 13,
   },
@@ -21589,12 +21530,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   anuncioAutorTextoNuevo: {
-    color: '#F8FAFC',
+    color: '#0F172A', // Alto contraste 100% legible
     fontSize: 13,
     fontWeight: 'bold',
   },
   anuncioDeptoSubNuevo: {
-    color: '#94A3B8',
+    color: '#475569', // Pizarra medio oscuro nítido
     fontSize: 11,
     marginTop: 1,
   },
