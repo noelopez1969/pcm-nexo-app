@@ -1,14 +1,14 @@
 {
-  "background_color": "#ffffff",
+  "background_color": "#071224",
   "dir": "ltr",
   "display": "standalone",
   "name": "PCM Nexo",
-  "orientation": "any",
+  "orientation": "portrait",
   "scope": "/",
   "short_name": "PCM Nexo",
   "start_url": "/",
-  "theme_color": "#ffffff",
-  "description": "App oficial PCM Nexo",
+  "theme_color": "#071224",
+  "description": "App oficial PCM Nexo - Operaciones y Comedor",
   "icons": [
     {
       "src": "/icon.png",

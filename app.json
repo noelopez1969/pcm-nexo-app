@@ -1,19 +1,32 @@
 {
   "expo": {
     "name": "PCM Nexo",
-    "slug": "pcm-nexo",
+    "slug": "pcm-nexo-app",
     "version": "1.0.0",
-    "icon": "./public/icon.png",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#071224"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#071224"
+      }
+    },
     "web": {
-
-      "name": "PCM Nexo",
-      "shortName": "PCM Nexo",
-      "description": "App oficial PCM Nexo",
-      "backgroundColor": "#ffffff",
-      "themeColor": "#ffffff",
-      "display": "standalone",
-      "startUrl": "/",
-      "favicon": "./public/icon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "static"
     }
   }
 }
