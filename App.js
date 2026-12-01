@@ -35,6 +35,7 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 const ALTO_STATUS_BAR = Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 12 : 44;
+const ALTO_STATUS_COMEDOR = Platform.OS === 'android' ? (StatusBar.currentHeight || 28) + 8 : 12;
 
 // ============================================================================
 // 1. ROLES PRECONFIGURADOS & MATRIZ RBAC DE PLANTA
@@ -9568,16 +9569,10 @@ const promedioAvanceParo = useMemo(() => {
             </View>
             <Text style={styles.tituloPlataformaUnified}>PCM NEXO</Text>
             <Text style={styles.subtituloPlataformaUnified}>{t.marcaSub}</Text>
-            <TouchableOpacity
-              style={[styles.badgeSedeLogin, { borderColor: '#00A8E8', borderWidth: 1.5, backgroundColor: 'rgba(0, 168, 232, 0.15)', paddingVertical: 8, paddingHorizontal: 14 }]}
-              activeOpacity={0.7}
-              onPress={() => iniciarSesion()}
-            >
-              <Ionicons name="location" size={16} color="#00A8E8" style={{ marginRight: 6 }} />
-              <Text style={[styles.badgeSedeLoginTexto, { color: '#38BDF8', fontWeight: 'bold' }]}>
-                {t.sedeActiva} ➔
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.badgeSedeLogin}>
+              <Ionicons name="location-outline" size={12} color="#00A8E8" style={{ marginRight: 4 }} />
+              <Text style={styles.badgeSedeLoginTexto}>{t.sedeActiva}</Text>
+            </View>
           </View>
 
           {/* =================================================================== */}
@@ -9667,19 +9662,6 @@ const promedioAvanceParo = useMemo(() => {
             >
               <Ionicons name="restaurant-outline" size={20} color="#071224" style={{ marginRight: 8 }} />
               <Text style={[styles.btnIngresarLoginTextoUnified, { color: '#071224' }]}>🍱 Acceso Directo al Comedor Industrial</Text>
-            </TouchableOpacity>
-
-            {/* BOTÓN DIRECTO AL TALLER Y OPERACIONES SIN PASOS INTERMEDIOS */}
-            <TouchableOpacity
-              style={[styles.btnIngresarLoginUnified, { backgroundColor: '#F59E0B', marginTop: 10 }]}
-              activeOpacity={0.85}
-              onPress={() => {
-                iniciarSesion();
-                setVistaActual('MENU');
-              }}
-            >
-              <Ionicons name="construct" size={20} color="#071224" style={{ marginRight: 8 }} />
-              <Text style={[styles.btnIngresarLoginTextoUnified, { color: '#071224' }]}>🔧 Acceso Directo al Taller de Operaciones</Text>
             </TouchableOpacity>
 
 
