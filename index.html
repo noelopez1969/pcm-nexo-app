@@ -8801,7 +8801,7 @@ showToast(`Turno ${labelPrep} en preparación.`);
     const NOMINA_ADMIN_MAESTRO = '12333';
     const NOMINA_COCINA_ANNA = '2001';
     const NOMINA_TV_KIOSCO = '5000';
-    const STORAGE_PADRON_KEY = 'PCM_PADRON_USUARIOS_V1'; try { const _a = JSON.parse(localStorage.getItem(STORAGE_PADRON_KEY) || '[]'); if (Array.isArray(_a) && _a.length && !_a.some(u => String(u.nomina) === '3001')) { _a.push({ nomina: '3001', nombre: 'Comprador Pruebas', depto: 'Compras', pin: '3001', rol: 'COMPRAS' }); localStorage.setItem(STORAGE_PADRON_KEY, JSON.stringify(_a)); } } catch(e) {}
+    const STORAGE_PADRON_KEY = 'PCM_PADRON_USUARIOS_V1'; try { const _a = JSON.parse(localStorage.getItem(STORAGE_PADRON_KEY) || '[]'); const _bajas = JSON.parse(localStorage.getItem('PCM_BAJAS_NOMINAS') || '[]'); if (Array.isArray(_a) && _a.length && !_a.some(u => String(u.nomina) === '3001') && !_bajas.includes('3001')) { _a.push({ nomina: '3001', nombre: 'Comprador Pruebas', depto: 'Compras', pin: '3001', rol: 'COMPRAS' }); localStorage.setItem(STORAGE_PADRON_KEY, JSON.stringify(_a)); } } catch(e) {}
     const STORAGE_AUDIT_KEY = 'PCM_AUDITORIA_V1';
     const STORAGE_THEME_KEY = 'PCM_THEME_V1';
     const STORAGE_LANG_KEY = 'PCM_LANG_V1';
@@ -12024,7 +12024,98 @@ let rows = data || [];
 </div>
 
 </script>
+<script>
+(function() {
+  window.pcmDarBajaUsuario = async function(nomina) {
+    const n = String(nomina || '').trim();
+    if (!n || n === '12333') { alert('No se puede dar de baja al Administrador Maestro (#12333).'); return; }
+    if (!confirm('¿Confirmas dar de baja definitiva a la nómina #' + n + '?')) return;
+    try {
+      const k = 'PCM_PADRON_USUARIOS_V1';
+      let arr = typeof getPadron === 'function' ? getPadron() : JSON.parse(localStorage.getItem(k) || '[]');
+      arr = arr.filter(u => String(u.nomina) !== n);
+      localStorage.setItem(k, JSON.stringify(arr));
+      const bajas = JSON.parse(localStorage.getItem('PCM_BAJAS_NOMINAS') || '[]');
+      if (!bajas.includes(n)) { bajas.push(n); localStorage.setItem('PCM_BAJAS_NOMINAS', JSON.stringify(bajas)); }
+      if (typeof appState !== 'undefined') appState.padronUsuarios = arr;
+      if (typeof renderPadronTable === 'function') renderPadronTable();
+      if (typeof sincronizarBaseNube === 'function') await sincronizarBaseNube();
+      alert('✅ Usuario #' + n + ' dado de baja y sincronizado.');
+    } catch (e) { alert('Error al dar de baja: ' + e.message); }
+  };
+
+  function inyectarControlesAdminPadron() {
+    const ses = window.usuarioActual || window.currentUser || window.sesionUsuario || JSON.parse(sessionStorage.getItem('PCM_SESSION') || localStorage.getItem('PCM_USUARIO_ACTUAL') || 'null');
+    const esAdmin = ses && (String(ses.nomina) === '12333' || JSON.stringify(ses).toUpperCase().includes('ADMIN'));
+    const btnSalir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'));
+    let btnPadronTop = document.getElementById('btn-admin-padron-top');
+
+    if (esAdmin && btnSalir && !btnPadronTop) {
+      btnPadronTop = document.createElement('button');
+      btnPadronTop.id = 'btn-admin-padron-top';
+      btnPadronTop.type = 'button';
+      btnPadronTop.innerHTML = '👥 Padrón y Roles (Admin)';
+      btnPadronTop.style.cssText = 'background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;padding:4px 10px;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;margin-right:8px;';
+      btnPadronTop.onclick = function() {
+        const modal = document.getElementById('padronModal') || document.querySelector('[id*="padron" i][class*="modal" i]') || document.getElementById('padronTotalBadge')?.closest('.fixed, [style*="position: fixed"], [style*="position:fixed"]');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.style.display = 'flex';
+          if (typeof renderPadronTable === 'function') renderPadronTable();
+        } else {
+          const btnComedor = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Comedor ANNA'));
+          if (btnComedor) btnComedor.click();
+          setTimeout(() => {
+            const btnAbrir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').toLowerCase().includes('padrón') || (b.textContent || '').toLowerCase().includes('padron'));
+            if (btnAbrir) btnAbrir.click();
+          }, 150);
+        }
+      };
+      btnSalir.parentNode.insertBefore(btnPadronTop, btnSalir);
+    } else if (!esAdmin && btnPadronTop) {
+      btnPadronTop.remove();
+    }
+
+    // Agregar boton de Baja rapida junto a cada boton Editar / PIN en la tabla del Padron
+    const btnsEdit = Array.from(document.querySelectorAll('button')).filter(b => (b.textContent || '').includes('Editar / PIN'));
+    btnsEdit.forEach(bEdit => {
+      if (bEdit.parentNode && !bEdit.parentNode.querySelector('.btn-baja-rapida')) {
+        const tr = bEdit.closest('tr');
+        const nomTxt = tr ? (tr.querySelector('td')?.textContent || '').replace('#', '').trim() : '';
+        if (nomTxt && nomTxt !== '12333') {
+          const bDel = document.createElement('button');
+          bDel.type = 'button';
+          bDel.className = 'btn-baja-rapida';
+          bDel.textContent = '🗑️ Baja';
+          bDel.style.cssText = 'background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:3px 8px;border-radius:5px;font-size:0.72rem;font-weight:700;cursor:pointer;margin-left:6px;';
+          bDel.onclick = () => window.pcmDarBajaUsuario(nomTxt);
+          bEdit.parentNode.appendChild(bDel);
+        }
+      }
+    });
+  }
+
+  setInterval(inyectarControlesAdminPadron, 800);
+})();
+</script>
+<script>
+setInterval(() => {
+  const btnSalir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'));
+  const btnPadronOrig = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('3,000 Usuarios'));
+  const headerTxt = (btnSalir?.parentNode?.textContent || ''); const esAdminReal = headerTxt.includes('12333'); if (btnPadronOrig) { btnPadronOrig.style.display = esAdminReal ? 'inline-flex' : 'none'; } if (esAdminReal && btnSalir && btnPadronOrig && btnPadronOrig.parentNode !== btnSalir.parentNode) {
+    const filaAdminComedor = btnPadronOrig.closest('div');
+    btnPadronOrig.style.cssText = 'background:#1e3a8a;color:#93c5fd;border:1px solid #3b82f6;padding:4px 10px;border-radius:6px;font-weight:700;font-size:0.78rem;cursor:pointer;margin-right:8px;';
+    btnSalir.parentNode.insertBefore(btnPadronOrig, btnSalir);
+    if (filaAdminComedor && filaAdminComedor.textContent.includes('CONTROL MAESTRO')) {
+      filaAdminComedor.style.display = 'none';
+    }
+  }
+}, 500);
+</script>
 </body>
 </html>
+
+
+
 
 
