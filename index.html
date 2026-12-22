@@ -12305,8 +12305,200 @@ setInterval(() => {
   });
 })();
 </script>
+<script>
+(function() {
+  async function syncYRenderBotonesLogin() {
+    if (typeof window.pcmCargarPadronNube === 'function') await window.pcmCargarPadronNube();
+    const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+    const btn3001 = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('#3001'));
+    if (!btn3001 || !btn3001.parentNode || !Array.isArray(padron)) return;
+
+    padron.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS')).forEach(c => {
+      const nom = String(c.nomina).trim();
+      if (!nom || document.getElementById('qbtn-' + nom)) return;
+      const b = btn3001.cloneNode(true);
+      b.id = 'qbtn-' + nom;
+      b.textContent = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
+      b.onclick = () => {
+        const inputs = document.querySelectorAll('input');
+        if (inputs[0]) { inputs[0].value = nom; inputs[0].dispatchEvent(new Event('input', { bubbles: true })); }
+        if (inputs[1]) { inputs[1].value = String(c.pin || nom); inputs[1].dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      btn3001.parentNode.appendChild(b);
+    });
+  }
+  setTimeout(syncYRenderBotonesLogin, 1200);
+  setInterval(syncYRenderBotonesLogin, 3500);
+})();
+</script>
+<script>
+(function() {
+  async function obtenerPadronCompleto() {
+    if (typeof window.pcmCargarPadronNube === 'function') {
+      await window.pcmCargarPadronNube();
+    }
+    try {
+      return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+    } catch (e) { return []; }
+  }
+
+  async function pintarBotonesRapidosSupabase() {
+    const arr = await obtenerPadronCompleto();
+    if (!Array.isArray(arr) || !arr.length) return;
+
+    const nodo3001 = Array.from(document.querySelectorAll('button, div, span')).find(el =>
+      el.children.length === 0 && (el.textContent || '').trim().includes('#3001')
+    );
+    const tarjeta = nodo3001 ? (nodo3001.closest('button') || nodo3001.parentElement) : null;
+    if (!tarjeta || !tarjeta.parentElement) return;
+
+    arr.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS')).forEach(c => {
+      const nom = String(c.nomina).trim();
+      if (!nom || document.getElementById('pcm-qbtn-' + nom)) return;
+      const clon = tarjeta.cloneNode(true);
+      clon.id = 'pcm-qbtn-' + nom;
+      clon.textContent = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
+      clon.style.cursor = 'pointer';
+      clon.onclick = function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const inputs = document.querySelectorAll('input');
+        if (inputs[0]) { inputs[0].value = nom; inputs[0].dispatchEvent(new Event('input', { bubbles: true })); }
+        if (inputs[1]) { inputs[1].value = String(c.pin || nom); inputs[1].dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      tarjeta.parentElement.appendChild(clon);
+    });
+  }
+
+  // Interceptar clic en "Continuar al Acceso" para autenticar usuarios nuevos de Supabase
+  document.addEventListener('click', async function(ev) {
+    const btn = ev.target && ev.target.closest('button, div');
+    if (!btn || !(btn.textContent || '').includes('Continuar al Acceso')) return;
+
+    const inputs = document.querySelectorAll('input');
+    const nom = (inputs[0]?.value || '').trim();
+    const pin = (inputs[1]?.value || '').trim();
+    if (!nom || !pin) return;
+
+    const arr = await obtenerPadronCompleto();
+    const userSb = Array.isArray(arr) ? arr.find(u => String(u.nomina).trim() === nom && String(u.pin).trim() === pin) : null;
+    if (!userSb) return;
+
+    // Si es un usuario nuevo de Supabase (no en la lista fija), asegurar que entre directo
+    const esFijo = ['1024', '2001', '5000', '12333', '3001'].includes(nom);
+    if (!esFijo) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const sesData = {
+        nomina: nom,
+        nombre: userSb.nombre || ('Usuario #' + nom),
+        depto: userSb.depto || userSb.departamento || 'Compras',
+        rol: (userSb.rol || 'COMPRAS').toUpperCase(),
+        pin: pin
+      };
+      window.usuarioActual = sesData;
+      window.currentUser = sesData;
+      sessionStorage.setItem('PCM_SESSION', JSON.stringify(sesData));
+      localStorage.setItem('PCM_USUARIO_ACTUAL', JSON.stringify(sesData));
+
+      // Ocultar pantalla de login y actualizar encabezado
+      const loginOverlay = btn.closest('.fixed, [id*="login" i], [class*="login" i]') || btn.parentElement?.parentElement?.parentElement;
+      if (loginOverlay) loginOverlay.style.display = 'none';
+
+      const btnSalir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'));
+      if (btnSalir && btnSalir.parentElement) {
+        const spanUser = Array.from(btnSalir.parentElement.querySelectorAll('span, div')).find(el => (el.textContent || '').includes('#'));
+        if (spanUser) spanUser.textContent = sesData.nombre + ' (#' + sesData.nomina + ' — ' + sesData.depto + ')';
+      }
+    }
+  }, true);
+
+  setTimeout(pintarBotonesRapidosSupabase, 900);
+  setInterval(pintarBotonesRapidosSupabase, 3000);
+})();
+</script>
+<script>
+(function() {
+  const SB_U = 'https://clhvcrztaxdopyelkmfl.supabase.co';
+  const SB_K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM';
+
+  async function cargarPadronReal() {
+    if (!SB_U || !SB_K) return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+    try {
+      const r = await fetch(SB_U + '/rest/v1/pcm_padron_usuarios?select=*&order=nomina.asc', {
+        headers: { 'apikey': SB_K, 'Authorization': 'Bearer ' + SB_K }
+      });
+      if (r.ok) {
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows.length) {
+          localStorage.setItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(rows));
+          return rows;
+        }
+      }
+    } catch (e) {}
+    return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+  }
+
+  async function renderBotonesCompras() {
+    const lista = await cargarPadronReal();
+    const el3001 = Array.from(document.querySelectorAll('*')).find(el =>
+      el.children.length === 0 && (el.textContent || '').trim() === '#3001 Compras'
+    );
+    const btn3001 = el3001 ? (el3001.closest('button') || el3001.parentElement) : null;
+    if (!btn3001 || !btn3001.parentElement) return;
+
+    lista.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS')).forEach(c => {
+      const nom = String(c.nomina).trim();
+      if (!nom || document.getElementById('qbtn-sb-' + nom)) return;
+      const clon = btn3001.cloneNode(true);
+      clon.id = 'qbtn-sb-' + nom;
+      clon.innerHTML = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
+      clon.onclick = function(e) {
+        e.preventDefault(); e.stopPropagation();
+        const inps = document.querySelectorAll('input');
+        if (inps[0]) { inps[0].value = nom; inps[0].dispatchEvent(new Event('input', { bubbles: true })); }
+        if (inps[1]) { inps[1].value = String(c.pin || nom); inps[1].dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      btn3001.parentElement.appendChild(clon);
+    });
+  }
+
+  document.addEventListener('click', async function(ev) {
+    const b = ev.target && ev.target.closest('button, div');
+    if (!b || !(b.textContent || '').includes('Continuar al Acceso')) return;
+    const inps = document.querySelectorAll('input');
+    const nom = (inps[0]?.value || '').trim();
+    const pin = (inps[1]?.value || '').trim();
+    if (!nom || !pin || ['1024', '2001', '5000', '12333', '3001'].includes(nom)) return;
+
+    const lista = await cargarPadronReal();
+    const u = lista.find(x => String(x.nomina).trim() === nom && String(x.pin).trim() === pin);
+    if (!u) return;
+
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const ses = { nomina: nom, nombre: u.nombre, depto: u.depto || 'Compras', rol: (u.rol || 'COMPRAS').toUpperCase(), pin: pin };
+    window.usuarioActual = ses; window.currentUser = ses;
+    sessionStorage.setItem('PCM_SESSION', JSON.stringify(ses));
+    localStorage.setItem('PCM_USUARIO_ACTUAL', JSON.stringify(ses));
+
+    const ov = b.closest('.fixed, [id*="login" i], [class*="login" i]') || b.parentElement?.parentElement?.parentElement;
+    if (ov) ov.style.display = 'none';
+    const bSalir = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').trim().includes('Salir'));
+    if (bSalir && bSalir.parentElement) {
+      const sp = Array.from(bSalir.parentElement.querySelectorAll('span, div')).find(el => (el.textContent || '').includes('#'));
+      if (sp) sp.textContent = ses.nombre + ' (#' + ses.nomina + ' — ' + ses.depto + ')';
+    }
+  }, true);
+
+  setTimeout(renderBotonesCompras, 600);
+  setInterval(renderBotonesCompras, 2500);
+})();
+</script>
 </body>
 </html>
+
+
+
 
 
 
