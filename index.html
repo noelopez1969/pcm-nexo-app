@@ -12442,7 +12442,7 @@ setInterval(() => {
   async function renderBotonesCompras() {
     const lista = await cargarPadronReal();
     const el3001 = Array.from(document.querySelectorAll('*')).find(el =>
-      el.children.length === 0 && (el.textContent || '').trim() === '#3001 Compras'
+      el.children.length === 0 && (el.textContent || '').includes('#3001') && el.tagName === 'BUTTON'
     );
     const btn3001 = el3001 ? (el3001.closest('button') || el3001.parentElement) : null;
     if (!btn3001 || !btn3001.parentElement) return;
@@ -12496,6 +12496,7 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
 
 
 
