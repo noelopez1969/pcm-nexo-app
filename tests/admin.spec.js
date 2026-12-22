@@ -1,5 +1,5 @@
 ﻿const { test, expect } = require('@playwright/test');
-const APP_URL = 'https://vercel.app';
+const APP_URL = 'https://pcm-nexo-app.vercel.app';
 test('Agente Admin', async ({ page }) => {
   await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });
   const b = page.locator('button:has-text("Ingresar"), button:has-text("Acceder")').first();
@@ -10,3 +10,5 @@ test('Agente Admin', async ({ page }) => {
   await expect(btnPadron).toBeVisible({ timeout: 10000 });
   await btnPadron.click();
 });
+
+

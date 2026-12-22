@@ -1,5 +1,5 @@
 ﻿const { test, expect } = require('@playwright/test');
-const APP_URL = 'https://vercel.app';
+const APP_URL = 'https://pcm-nexo-app.vercel.app';
 test('Agente Requisiciones', async ({ page }) => {
   const errores = []; page.on('pageerror', e => errores.push(e.message));
   await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });
@@ -11,3 +11,5 @@ test('Agente Requisiciones', async ({ page }) => {
   await page.waitForTimeout(4000);
   expect(errores).toEqual([]);
 });
+
+
