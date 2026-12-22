@@ -1,4 +1,4 @@
-name: Agente E2E Playwright - PCMNEXO
+name: Escuadrón de 4 Agentes E2E - PCMNEXO
 
 on:
   push:
@@ -6,27 +6,28 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-e2e:
+  agente-e2e:
+    name: Agente (${{ matrix.modulo }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        modulo: [compras, permisos, admin, requisiciones]
+
     steps:
-      - name: Descargar código del repositorio
+      - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js en la nube
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Instalar Playwright y Chromium en la nube
+      - name: Instalar Playwright
         run: |
           npm init -y
           npm install -D @playwright/test
           npx playwright install --with-deps chromium
 
-      - name: Esperar despliegue de Vercel (25s)
-        run: sleep 25
-
-      - name: Ejecutar pruebas automáticas E2E
-        env:
-          APP_URL: https://vercel.app
-        run: npx playwright test
+      - name: Ejecutar Agente ${{ matrix.modulo }}
+        run: npx playwright test tests/${{ matrix.modulo }}.spec.js
