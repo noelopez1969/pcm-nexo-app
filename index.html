@@ -12354,6 +12354,7 @@ setInterval(() => {
   setInterval(renderBotonesCompras, 2500);
 })();
 </script>
+
 <script>
 (function() {
   function getUserActual() {
@@ -12378,89 +12379,81 @@ setInterval(() => {
     return base;
   }
 
-  function aplicarAsignacionEnModalPartidas() {
-    const btnG = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Guardar Avance Compra') && b.getClientRects().length > 0);
-    const modal = btnG ? (btnG.closest('[class*="fixed"], [style*="fixed"]') || btnG.parentElement?.parentElement?.parentElement) : null;
-    if (!modal || !modal.querySelector('table')) return;
-    if (!modal) return;
+  function pintarAsignacionEnPartidas() {
+    const btnGuardar = Array.from(document.querySelectorAll('button')).find(b =>
+      (b.textContent || '').includes('Guardar Avance Compra') && b.getClientRects().length > 0
+    );
+    if (!btnGuardar) return;
 
+    const contenedor = btnGuardar.closest('[class*="fixed"], [style*="fixed"], [role="dialog"]') || btnGuardar.parentElement?.parentElement?.parentElement || document.body;
     const u = getUserActual();
     const compradores = getCompradoresList(u.padron);
     const asigMap = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
 
-    // Barra superior de asignación masiva solo para Admin General (#12333) y Admin de Compras
-    if (u.esAdminCompras && !modal.querySelector('#barra-asignacion-masiva')) {
-      const btnGuardar = Array.from(modal.querySelectorAll('button')).find(b => (b.textContent || '').includes('Guardar Avance Compra'));
-      if (btnGuardar && btnGuardar.parentElement) {
-        const wrap = document.createElement('div');
-        wrap.id = 'barra-asignacion-masiva';
-        wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #38bdf8;padding:4px 8px;border-radius:8px;margin-right:8px;';
-        const selAll = document.createElement('select');
-        selAll.style.cssText = 'background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:0.75rem;';
-        selAll.innerHTML = '<option value="">-- Asignar todo el folio a... --</option>' +
-          compradores.map(c => `<option value="${c.nomina}">#${c.nomina} ${c.nombre}</option>`).join('');
-        const btnAll = document.createElement('button');
-        btnAll.type = 'button';
-        btnAll.textContent = '👥 Aplicar';
-        btnAll.style.cssText = 'background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;';
-        btnAll.onclick = function() {
-          if (!selAll.value) return;
-          modal.querySelectorAll('select.sel-comprador-partida').forEach(s => {
-            s.value = selAll.value;
-            s.dispatchEvent(new Event('change'));
-          });
-        };
-        wrap.appendChild(selAll);
-        wrap.appendChild(btnAll);
-        btnGuardar.parentElement.insertBefore(wrap, btnGuardar);
-      }
+    // 1. Barra masiva arriba junto a "Guardar Avance Compra"
+    if (u.esAdminCompras && !document.getElementById('barra-asignacion-masiva')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'barra-asignacion-masiva';
+      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #38bdf8;padding:4px 8px;border-radius:8px;margin-right:8px;';
+      const selAll = document.createElement('select');
+      selAll.style.cssText = 'background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:4px 6px;font-size:0.75rem;';
+      selAll.innerHTML = '<option value="">-- Asignar todo el folio a... --</option>' +
+        compradores.map(c => `<option value="${c.nomina}">#${c.nomina} ${c.nombre}</option>`).join('');
+      const btnAll = document.createElement('button');
+      btnAll.type = 'button';
+      btnAll.textContent = '👥 Aplicar';
+      btnAll.style.cssText = 'background:#0284c7;color:#fff;border:none;border-radius:4px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+      btnAll.onclick = function() {
+        if (!selAll.value) return;
+        document.querySelectorAll('select.sel-comprador-partida').forEach(s => {
+          s.value = selAll.value;
+          s.dispatchEvent(new Event('change'));
+        });
+      };
+      wrap.appendChild(selAll);
+      wrap.appendChild(btnAll);
+      btnGuardar.parentElement.insertBefore(wrap, btnGuardar);
     }
 
-    const tabla = modal.querySelector('table');
-    const theadRow = tabla.querySelector('thead tr') || tabla.querySelector('tr');
-    if (theadRow && !theadRow.querySelector('.th-comprador-asig')) {
-      const th = document.createElement('th');
-      th.className = 'th-comprador-asig';
-      th.textContent = 'COMPRADOR ASIGNADO';
-      th.style.cssText = 'padding:8px;text-align:left;font-size:0.72rem;color:#38bdf8;';
-      theadRow.appendChild(th);
-    }
-
-    const folioMatch = (modal.textContent || '').match(/REQ-[A-Z0-9-]+/i);
+    const folioMatch = (contenedor.textContent || '').match(/REQ-[A-Z0-9-]+/i);
     const folio = folioMatch ? folioMatch[0].toUpperCase() : 'FOLIO';
 
-    Array.from(tabla.querySelectorAll('tr')).filter(r => r !== theadRow && r.querySelector('td')).forEach((tr, idx) => {
+    // 2. Recorrer cada fila visible de partida (buscando los checkboxes visibles dentro del modal)
+    const checks = Array.from(contenedor.querySelectorAll('input[type="checkbox"]')).filter(c => c.getClientRects().length > 0);
+    checks.forEach((chk, idx) => {
+      const fila = chk.closest('tr') || chk.parentElement?.parentElement;
+      if (!fila) return;
+
       const keyPartida = folio + '::' + idx;
       const asignadoActual = asigMap[keyPartida] || '';
 
-      if (!tr.querySelector('.td-comprador-asig')) {
-        const td = document.createElement('td');
-        td.className = 'td-comprador-asig';
-        td.style.cssText = 'padding:6px 8px;';
+      if (!fila.querySelector('.celda-comprador-asig')) {
+        const box = document.createElement(fila.tagName === 'TR' ? 'td' : 'div');
+        box.className = 'celda-comprador-asig';
+        box.style.cssText = 'padding:4px 8px;display:inline-flex;align-items:center;margin-left:auto;';
 
         if (u.esAdminCompras) {
           const sel = document.createElement('select');
           sel.className = 'sel-comprador-partida';
-          sel.style.cssText = 'background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:3px 6px;font-size:0.74rem;max-width:165px;';
-          sel.innerHTML = '<option value="">Sin asignar</option>' +
-            compradores.map(c => `<option value="${c.nomina}" ${String(c.nomina) === String(asignadoActual) ? 'selected' : ''}>#${c.nomina} ${c.nombre}</option>`).join('');
+          sel.style.cssText = 'background:#0f172a;color:#38bdf8;border:1px solid #0284c7;border-radius:5px;padding:3px 6px;font-size:0.73rem;font-weight:600;max-width:165px;';
+          sel.innerHTML = '<option value="">👤 Sin asignar</option>' +
+            compradores.map(c => `<option value="${c.nomina}" ${String(c.nomina) === String(asignadoActual) ? 'selected' : ''}>🛒 #${c.nomina} ${c.nombre}</option>`).join('');
           sel.onchange = function() {
             const m = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
             m[keyPartida] = sel.value;
             localStorage.setItem('PCM_ASIGNACION_PARTIDAS_V1', JSON.stringify(m));
           };
-          td.appendChild(sel);
+          box.appendChild(sel);
         } else {
           const compObj = compradores.find(c => String(c.nomina) === String(asignadoActual));
-          td.innerHTML = compObj
-            ? `<span style="background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:99px;font-size:0.7rem;font-weight:700;">#${compObj.nomina} ${compObj.nombre}</span>`
+          box.innerHTML = compObj
+            ? `<span style="background:#1e3a8a;color:#93c5fd;padding:2px 8px;border-radius:99px;font-size:0.7rem;font-weight:700;">🛒 #${compObj.nomina} ${compObj.nombre}</span>`
             : `<span style="color:#64748b;font-size:0.7rem;">Sin asignar</span>`;
         }
-        tr.appendChild(td);
+        fila.appendChild(box);
       }
 
-      const chk = tr.querySelector('input[type="checkbox"]');
-      if (chk && !u.esAdminCompras) {
+      if (!u.esAdminCompras) {
         const esMia = u.esComprador && String(asignadoActual) === String(u.nom);
         chk.disabled = !esMia;
         chk.style.cursor = esMia ? 'pointer' : 'not-allowed';
@@ -12469,11 +12462,12 @@ setInterval(() => {
     });
   }
 
-  setInterval(aplicarAsignacionEnModalPartidas, 600);
+  setInterval(pintarAsignacionEnPartidas, 500);
 })();
 </script>
 </body>
 </html>
+
 
 
 
