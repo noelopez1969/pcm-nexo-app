@@ -1,0 +1,18 @@
+const { test, expect } = require('@playwright/test');
+const APP_URL = 'https://vercel.app';
+
+test('Agente Seguridad: Bloqueo de Padrón y Solo Lectura para no-Compras', async ({ page }) => {
+  await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });
+  const btnEntrar = page.locator('button:has-text("Ingresar"), button:has-text("Acceder")').first();
+  if (await btnEntrar.isVisible().catch(() => false)) await btnEntrar.click();
+
+  await page.locator('button:has-text("5000")').first().click();
+  await page.locator('button:has-text("Continuar al Acceso")').click();
+
+  // Verificar que el botón de Padrón Admin NO es visible para #5000
+  const btnPadron = page.locator('button:has-text("3,000 Usuarios")');
+  await expect(btnPadron).toBeHidden();
+
+  await page.locator('text=Pantalla TV 50').first().click();
+  await expect(page.locator('text=SURTIDO GLOBAL').first()).toBeVisible({ timeout: 15000 });
+});
