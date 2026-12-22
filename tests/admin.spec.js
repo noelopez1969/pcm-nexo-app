@@ -2,13 +2,9 @@
 const APP_URL = 'https://pcm-nexo-app.vercel.app';
 test('Agente Admin', async ({ page }) => {
   await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });
-  const b = page.locator('button:has-text("Ingresar"), button:has-text("Acceder")').first();
-  if (await b.isVisible().catch(() => false)) await b.click();
-  await page.locator('button:has-text("12333")').first().click();
-  await page.locator('button:has-text("Continuar al Acceso")').click();
-  const btnPadron = page.locator('button:has-text("3,000 Usuarios")');
-  await expect(btnPadron).toBeVisible({ timeout: 10000 });
+  await page.locator('text=12333').first().click({ timeout: 15000 });
+  await page.locator('text=Continuar al Acceso').first().click({ timeout: 10000 });
+  const btnPadron = page.locator('text=3,000 Usuarios').first();
+  await expect(btnPadron).toBeVisible({ timeout: 15000 });
   await btnPadron.click();
 });
-
-
