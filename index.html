@@ -12174,37 +12174,7 @@ setInterval(() => {
   setInterval(inyectarBotonNuevaDivision, 700);
 })();
 </script>
-<script>
-(function() {
-  function inyectarBotonesComprasEnLogin() {
-    const btnRef = Array.from(document.querySelectorAll('button, div')).find(el => (el.textContent || '').trim().includes('#3001') && el.onclick);
-    if (!btnRef || !btnRef.parentNode) return;
 
-    const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
-    if (!Array.isArray(padron)) return;
-
-    const compradores = padron.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS'));
-    compradores.forEach(c => {
-      const nom = String(c.nomina || '').trim();
-      const idBtn = 'quick-login-compras-' + nom;
-      if (!nom || document.getElementById(idBtn)) return;
-
-      const clone = btnRef.cloneNode(true);
-      clone.id = idBtn;
-      clone.textContent = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
-      clone.onclick = function() {
-        const inpNom = document.querySelector('input[placeholder*="Nómina" i], input[id*="nomina" i], input[type="text"]');
-        const inpPin = document.querySelector('input[type="password"], input[placeholder*="PIN" i], input[id*="pin" i]');
-        if (inpNom) { inpNom.value = nom; inpNom.dispatchEvent(new Event('input', { bubbles: true })); }
-        if (inpPin) { inpPin.value = String(c.pin || nom); inpPin.dispatchEvent(new Event('input', { bubbles: true })); }
-      };
-      btnRef.parentNode.appendChild(clone);
-    });
-  }
-
-  setInterval(inyectarBotonesComprasEnLogin, 800);
-})();
-</script>
 <script>
 (function() {
   function getSbCfgPadron() {
@@ -12305,118 +12275,8 @@ setInterval(() => {
   });
 })();
 </script>
-<script>
-(function() {
-  async function syncYRenderBotonesLogin() {
-    if (typeof window.pcmCargarPadronNube === 'function') await window.pcmCargarPadronNube();
-    const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
-    const btn3001 = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('#3001'));
-    if (!btn3001 || !btn3001.parentNode || !Array.isArray(padron)) return;
 
-    padron.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS')).forEach(c => {
-      const nom = String(c.nomina).trim();
-      if (!nom || document.getElementById('qbtn-' + nom)) return;
-      const b = btn3001.cloneNode(true);
-      b.id = 'qbtn-' + nom;
-      b.textContent = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
-      b.onclick = () => {
-        const inputs = document.querySelectorAll('input');
-        if (inputs[0]) { inputs[0].value = nom; inputs[0].dispatchEvent(new Event('input', { bubbles: true })); }
-        if (inputs[1]) { inputs[1].value = String(c.pin || nom); inputs[1].dispatchEvent(new Event('input', { bubbles: true })); }
-      };
-      btn3001.parentNode.appendChild(b);
-    });
-  }
-  setTimeout(syncYRenderBotonesLogin, 1200);
-  setInterval(syncYRenderBotonesLogin, 3500);
-})();
-</script>
-<script>
-(function() {
-  async function obtenerPadronCompleto() {
-    if (typeof window.pcmCargarPadronNube === 'function') {
-      await window.pcmCargarPadronNube();
-    }
-    try {
-      return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
-    } catch (e) { return []; }
-  }
 
-  async function pintarBotonesRapidosSupabase() {
-    const arr = await obtenerPadronCompleto();
-    if (!Array.isArray(arr) || !arr.length) return;
-
-    const nodo3001 = Array.from(document.querySelectorAll('button, div, span')).find(el =>
-      el.children.length === 0 && (el.textContent || '').trim().includes('#3001')
-    );
-    const tarjeta = nodo3001 ? (nodo3001.closest('button') || nodo3001.parentElement) : null;
-    if (!tarjeta || !tarjeta.parentElement) return;
-
-    arr.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS')).forEach(c => {
-      const nom = String(c.nomina).trim();
-      if (!nom || document.getElementById('pcm-qbtn-' + nom)) return;
-      const clon = tarjeta.cloneNode(true);
-      clon.id = 'pcm-qbtn-' + nom;
-      clon.textContent = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
-      clon.style.cursor = 'pointer';
-      clon.onclick = function(ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const inputs = document.querySelectorAll('input');
-        if (inputs[0]) { inputs[0].value = nom; inputs[0].dispatchEvent(new Event('input', { bubbles: true })); }
-        if (inputs[1]) { inputs[1].value = String(c.pin || nom); inputs[1].dispatchEvent(new Event('input', { bubbles: true })); }
-      };
-      tarjeta.parentElement.appendChild(clon);
-    });
-  }
-
-  // Interceptar clic en "Continuar al Acceso" para autenticar usuarios nuevos de Supabase
-  document.addEventListener('click', async function(ev) {
-    const btn = ev.target && ev.target.closest('button, div');
-    if (!btn || !(btn.textContent || '').includes('Continuar al Acceso')) return;
-
-    const inputs = document.querySelectorAll('input');
-    const nom = (inputs[0]?.value || '').trim();
-    const pin = (inputs[1]?.value || '').trim();
-    if (!nom || !pin) return;
-
-    const arr = await obtenerPadronCompleto();
-    const userSb = Array.isArray(arr) ? arr.find(u => String(u.nomina).trim() === nom && String(u.pin).trim() === pin) : null;
-    if (!userSb) return;
-
-    // Si es un usuario nuevo de Supabase (no en la lista fija), asegurar que entre directo
-    const esFijo = ['1024', '2001', '5000', '12333', '3001'].includes(nom);
-    if (!esFijo) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      const sesData = {
-        nomina: nom,
-        nombre: userSb.nombre || ('Usuario #' + nom),
-        depto: userSb.depto || userSb.departamento || 'Compras',
-        rol: (userSb.rol || 'COMPRAS').toUpperCase(),
-        pin: pin
-      };
-      window.usuarioActual = sesData;
-      window.currentUser = sesData;
-      sessionStorage.setItem('PCM_SESSION', JSON.stringify(sesData));
-      localStorage.setItem('PCM_USUARIO_ACTUAL', JSON.stringify(sesData));
-
-      // Ocultar pantalla de login y actualizar encabezado
-      const loginOverlay = btn.closest('.fixed, [id*="login" i], [class*="login" i]') || btn.parentElement?.parentElement?.parentElement;
-      if (loginOverlay) loginOverlay.style.display = 'none';
-
-      const btnSalir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'));
-      if (btnSalir && btnSalir.parentElement) {
-        const spanUser = Array.from(btnSalir.parentElement.querySelectorAll('span, div')).find(el => (el.textContent || '').includes('#'));
-        if (spanUser) spanUser.textContent = sesData.nombre + ' (#' + sesData.nomina + ' — ' + sesData.depto + ')';
-      }
-    }
-  }, true);
-
-  setTimeout(pintarBotonesRapidosSupabase, 900);
-  setInterval(pintarBotonesRapidosSupabase, 3000);
-})();
-</script>
 <script>
 (function() {
   const SB_U = 'https://clhvcrztaxdopyelkmfl.supabase.co';
@@ -12494,8 +12354,126 @@ setInterval(() => {
   setInterval(renderBotonesCompras, 2500);
 })();
 </script>
+<script>
+(function() {
+  function getUserActual() {
+    const h = (Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'))?.parentNode?.textContent || '').toUpperCase();
+    const m = h.match(/#(\d+)/);
+    const nom = m ? m[1] : '';
+    const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+    const reg = Array.isArray(padron) ? padron.find(u => String(u.nomina).trim() === nom) : null;
+    const txt = (h + ' ' + JSON.stringify(reg || {})).toUpperCase();
+    const esAdminGeneral = nom === '12333' || txt.includes('"ADMIN"');
+    const esAdminCompras = esAdminGeneral || txt.includes('ADMIN_COMPRAS') || txt.includes('ADMIN DE COMPRAS');
+    const esComprador = esAdminCompras || txt.includes('COMPRAS');
+    return { nom, reg, esAdminGeneral, esAdminCompras, esComprador, padron: Array.isArray(padron) ? padron : [] };
+  }
+
+  function getCompradoresList(padron) {
+    const base = padron.filter(u => JSON.stringify(u).toUpperCase().includes('COMPRAS'));
+    if (!base.some(u => String(u.nomina) === '3001')) {
+      base.unshift({ nomina: '3001', nombre: 'Comprador Pruebas', rol: 'COMPRAS' });
+    }
+    return base;
+  }
+
+  function aplicarAsignacionEnModalPartidas() {
+    const modal = Array.from(document.querySelectorAll('div')).find(d =>
+      d.offsetParent !== null && (d.textContent || '').includes('Guardar Avance Compra') && d.querySelector('table')
+    );
+    if (!modal) return;
+
+    const u = getUserActual();
+    const compradores = getCompradoresList(u.padron);
+    const asigMap = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
+
+    // Barra superior de asignación masiva solo para Admin General (#12333) y Admin de Compras
+    if (u.esAdminCompras && !modal.querySelector('#barra-asignacion-masiva')) {
+      const btnGuardar = Array.from(modal.querySelectorAll('button')).find(b => (b.textContent || '').includes('Guardar Avance Compra'));
+      if (btnGuardar && btnGuardar.parentElement) {
+        const wrap = document.createElement('div');
+        wrap.id = 'barra-asignacion-masiva';
+        wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #38bdf8;padding:4px 8px;border-radius:8px;margin-right:8px;';
+        const selAll = document.createElement('select');
+        selAll.style.cssText = 'background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:0.75rem;';
+        selAll.innerHTML = '<option value="">-- Asignar todo el folio a... --</option>' +
+          compradores.map(c => `<option value="${c.nomina}">#${c.nomina} ${c.nombre}</option>`).join('');
+        const btnAll = document.createElement('button');
+        btnAll.type = 'button';
+        btnAll.textContent = '👥 Aplicar';
+        btnAll.style.cssText = 'background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+        btnAll.onclick = function() {
+          if (!selAll.value) return;
+          modal.querySelectorAll('select.sel-comprador-partida').forEach(s => {
+            s.value = selAll.value;
+            s.dispatchEvent(new Event('change'));
+          });
+        };
+        wrap.appendChild(selAll);
+        wrap.appendChild(btnAll);
+        btnGuardar.parentElement.insertBefore(wrap, btnGuardar);
+      }
+    }
+
+    const tabla = modal.querySelector('table');
+    const theadRow = tabla.querySelector('thead tr');
+    if (theadRow && !theadRow.querySelector('.th-comprador-asig')) {
+      const th = document.createElement('th');
+      th.className = 'th-comprador-asig';
+      th.textContent = 'COMPRADOR ASIGNADO';
+      th.style.cssText = 'padding:8px;text-align:left;font-size:0.72rem;color:#38bdf8;';
+      theadRow.appendChild(th);
+    }
+
+    const folioMatch = (modal.textContent || '').match(/REQ-[A-Z0-9-]+/i);
+    const folio = folioMatch ? folioMatch[0].toUpperCase() : 'FOLIO';
+
+    tabla.querySelectorAll('tbody tr').forEach((tr, idx) => {
+      const keyPartida = folio + '::' + idx;
+      const asignadoActual = asigMap[keyPartida] || '';
+
+      if (!tr.querySelector('.td-comprador-asig')) {
+        const td = document.createElement('td');
+        td.className = 'td-comprador-asig';
+        td.style.cssText = 'padding:6px 8px;';
+
+        if (u.esAdminCompras) {
+          const sel = document.createElement('select');
+          sel.className = 'sel-comprador-partida';
+          sel.style.cssText = 'background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:3px 6px;font-size:0.74rem;max-width:165px;';
+          sel.innerHTML = '<option value="">Sin asignar</option>' +
+            compradores.map(c => `<option value="${c.nomina}" ${String(c.nomina) === String(asignadoActual) ? 'selected' : ''}>#${c.nomina} ${c.nombre}</option>`).join('');
+          sel.onchange = function() {
+            const m = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
+            m[keyPartida] = sel.value;
+            localStorage.setItem('PCM_ASIGNACION_PARTIDAS_V1', JSON.stringify(m));
+          };
+          td.appendChild(sel);
+        } else {
+          const compObj = compradores.find(c => String(c.nomina) === String(asignadoActual));
+          td.innerHTML = compObj
+            ? `<span style="background:#1e3a8a;color:#93c5fd;padding:2px 7px;border-radius:99px;font-size:0.7rem;font-weight:700;">#${compObj.nomina} ${compObj.nombre}</span>`
+            : `<span style="color:#64748b;font-size:0.7rem;">Sin asignar</span>`;
+        }
+        tr.appendChild(td);
+      }
+
+      const chk = tr.querySelector('input[type="checkbox"]');
+      if (chk && !u.esAdminCompras) {
+        const esMia = u.esComprador && String(asignadoActual) === String(u.nom);
+        chk.disabled = !esMia;
+        chk.style.cursor = esMia ? 'pointer' : 'not-allowed';
+        chk.title = esMia ? 'Partida asignada a ti' : (asignadoActual ? 'Asignada a #' + asignadoActual : 'Pendiente de asignación por Admin de Compras');
+      }
+    });
+  }
+
+  setInterval(aplicarAsignacionEnModalPartidas, 600);
+})();
+</script>
 </body>
 </html>
+
 
 
 
