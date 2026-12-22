@@ -12160,8 +12160,40 @@ setInterval(() => {
   setInterval(inyectarBotonNuevaDivision, 700);
 })();
 </script>
+<script>
+(function() {
+  function inyectarBotonesComprasEnLogin() {
+    const btnRef = Array.from(document.querySelectorAll('button, div')).find(el => (el.textContent || '').trim().includes('#3001') && el.onclick);
+    if (!btnRef || !btnRef.parentNode) return;
+
+    const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+    if (!Array.isArray(padron)) return;
+
+    const compradores = padron.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS'));
+    compradores.forEach(c => {
+      const nom = String(c.nomina || '').trim();
+      const idBtn = 'quick-login-compras-' + nom;
+      if (!nom || document.getElementById(idBtn)) return;
+
+      const clone = btnRef.cloneNode(true);
+      clone.id = idBtn;
+      clone.textContent = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
+      clone.onclick = function() {
+        const inpNom = document.querySelector('input[placeholder*="Nómina" i], input[id*="nomina" i], input[type="text"]');
+        const inpPin = document.querySelector('input[type="password"], input[placeholder*="PIN" i], input[id*="pin" i]');
+        if (inpNom) { inpNom.value = nom; inpNom.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (inpPin) { inpPin.value = String(c.pin || nom); inpPin.dispatchEvent(new Event('input', { bubbles: true })); }
+      };
+      btnRef.parentNode.appendChild(clone);
+    });
+  }
+
+  setInterval(inyectarBotonesComprasEnLogin, 800);
+})();
+</script>
 </body>
 </html>
+
 
 
 
