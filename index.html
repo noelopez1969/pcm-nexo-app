@@ -1737,7 +1737,14 @@ window.tvVerDetalleFolio = function(r) {
 
         const _sesionActiva = window.usuarioActual || window.currentUser || window.sesionUsuario || JSON.parse(sessionStorage.getItem('PCM_SESSION') || localStorage.getItem('PCM_USUARIO_ACTUAL') || 'null');
     const _datosUser = _sesionActiva ? JSON.stringify(_sesionActiva).toUpperCase() : '';
-    const puedeEditarCompra = _datosUser.includes('"COMPRAS"') || _datosUser.includes('DEPTO":"COMPRAS') || _datosUser.includes('ROL":"COMPRAS') || _datosUser.includes('AREA":"COMPRAS');
+    const _headerUser = (Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'))?.parentNode?.textContent || '').toUpperCase();
+    const _sesObj = window.usuarioActual || window.currentUser || window.sesionUsuario || JSON.parse(sessionStorage.getItem('PCM_SESSION') || localStorage.getItem('PCM_USUARIO_ACTUAL') || 'null') || {};
+    const _matchNom = _headerUser.match(/#(\d+)/);
+    const _nomActiva = String(_sesObj.nomina || (_matchNom ? _matchNom[1] : '')).trim();
+    const _padronArr = (typeof getPadron === 'function' ? getPadron() : JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'));
+    const _regUser = Array.isArray(_padronArr) ? _padronArr.find(u => String(u.nomina).trim() === _nomActiva) : null;
+    const _txtRolDepto = (_headerUser + ' ' + JSON.stringify(_sesObj) + ' ' + JSON.stringify(_regUser || {})).toUpperCase();
+    const puedeEditarCompra = Boolean(_nomActiva) && _txtRolDepto.includes('COMPRAS');
     const items = (r.partidas || []).slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0)).map(p => {
         const n = window.pcmNormPartida(p);
         const cotizado = (p.notas_tecnicas || '').includes('[COTIZADO]');
@@ -1895,7 +1902,14 @@ window.tvVerDetalleFolio = function(r) {
     document.body.appendChild(m);
     refrescarAvanceVisual();
 };
-window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(window.usuarioActual || window.currentUser || localStorage) || '').toUpperCase(); const puedeEditarCompra = sesTxt.includes('COMPRAS') || sesTxt.includes('3001') || sesTxt.includes('ADMIN') || sesTxt.includes('12333'); window._lastTvCat = cat;
+window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(window.usuarioActual || window.currentUser || localStorage) || '').toUpperCase(); const _headerUser = (Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'))?.parentNode?.textContent || '').toUpperCase();
+    const _sesObj = window.usuarioActual || window.currentUser || window.sesionUsuario || JSON.parse(sessionStorage.getItem('PCM_SESSION') || localStorage.getItem('PCM_USUARIO_ACTUAL') || 'null') || {};
+    const _matchNom = _headerUser.match(/#(\d+)/);
+    const _nomActiva = String(_sesObj.nomina || (_matchNom ? _matchNom[1] : '')).trim();
+    const _padronArr = (typeof getPadron === 'function' ? getPadron() : JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'));
+    const _regUser = Array.isArray(_padronArr) ? _padronArr.find(u => String(u.nomina).trim() === _nomActiva) : null;
+    const _txtRolDepto = (_headerUser + ' ' + JSON.stringify(_sesObj) + ' ' + JSON.stringify(_regUser || {})).toUpperCase();
+    const puedeEditarCompra = Boolean(_nomActiva) && _txtRolDepto.includes('COMPRAS'); window._lastTvCat = cat;
     const all = (typeof reqListaCache !== 'undefined' && reqListaCache.length) ? reqListaCache : [];
     let lista = all, titulo = 'Requisiciones';
     if (cat === 'PENDIENTES') { lista = all.filter(r => r.estatus === 'PENDIENTE_AUTORIZACION'); titulo = 'Pendientes de Autorización'; }
@@ -12193,6 +12207,7 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
 
 
 
