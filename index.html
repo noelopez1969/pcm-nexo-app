@@ -12357,12 +12357,13 @@ setInterval(() => {
 <script>
 (function() {
   function getUserActual() {
-    const h = (Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes('Salir'))?.parentNode?.textContent || '').toUpperCase();
+    const ses = window.usuarioActual || window.currentUser || window.sesionUsuario || JSON.parse(sessionStorage.getItem('PCM_SESSION') || localStorage.getItem('PCM_USUARIO_ACTUAL') || 'null') || {};
+    const h = (Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').toUpperCase().includes('SALIR'))?.parentNode?.textContent || '').toUpperCase();
     const m = h.match(/#(\d+)/);
-    const nom = m ? m[1] : '';
+    const nom = String(ses.nomina || (m ? m[1] : '')).trim();
     const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
     const reg = Array.isArray(padron) ? padron.find(u => String(u.nomina).trim() === nom) : null;
-    const txt = (h + ' ' + JSON.stringify(reg || {})).toUpperCase();
+    const txt = (JSON.stringify(ses) + ' ' + h + ' ' + JSON.stringify(reg || {})).toUpperCase();
     const esAdminGeneral = nom === '12333' || txt.includes('"ADMIN"');
     const esAdminCompras = esAdminGeneral || txt.includes('ADMIN_COMPRAS') || txt.includes('ADMIN DE COMPRAS');
     const esComprador = esAdminCompras || txt.includes('COMPRAS');
@@ -12473,6 +12474,7 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
 
 
 
