@@ -1735,8 +1735,9 @@ window.tvVerDetalleFolio = function(r) {
     const card = document.createElement('div');
     card.style.cssText = 'background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;max-width:1050px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;';
 
-        const sesTxt = (JSON.stringify(window.usuarioActual || window.currentUser || localStorage) || '').toUpperCase();
-    const puedeEditarCompra = sesTxt.includes('COMPRAS') || sesTxt.includes('3001') || sesTxt.includes('ADMIN') || sesTxt.includes('12333');
+        const _sesionActiva = window.usuarioActual || window.currentUser || window.sesionUsuario || JSON.parse(sessionStorage.getItem('PCM_SESSION') || localStorage.getItem('PCM_USUARIO_ACTUAL') || 'null');
+    const _datosUser = _sesionActiva ? JSON.stringify(_sesionActiva).toUpperCase() : '';
+    const puedeEditarCompra = _datosUser.includes('"COMPRAS"') || _datosUser.includes('DEPTO":"COMPRAS') || _datosUser.includes('ROL":"COMPRAS') || _datosUser.includes('AREA":"COMPRAS');
     const items = (r.partidas || []).slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0)).map(p => {
         const n = window.pcmNormPartida(p);
         const cotizado = (p.notas_tecnicas || '').includes('[COTIZADO]');
@@ -12025,4 +12026,5 @@ let rows = data || [];
 </script>
 </body>
 </html>
+
 
