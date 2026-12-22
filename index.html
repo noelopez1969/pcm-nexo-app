@@ -12112,8 +12112,57 @@ setInterval(() => {
   }
 }, 500);
 </script>
+<script>
+(function() {
+  function cargarDivisionesExtra(sel) {
+    if (!sel) return;
+    const extras = JSON.parse(localStorage.getItem('PCM_DIVISIONES_EXTRA') || '[]');
+    extras.forEach(div => {
+      const val = div.toUpperCase();
+      if (!Array.from(sel.options).some(o => o.value.toUpperCase() === val || o.textContent.toUpperCase() === val)) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = div;
+        sel.appendChild(opt);
+      }
+    });
+  }
+
+  function inyectarBotonNuevaDivision() {
+    const selRol = document.getElementById('padronRol') || Array.from(document.querySelectorAll('select')).find(s => Array.from(s.options).some(o => (o.textContent || '').includes('Colaborador')));
+    if (!selRol) return;
+    cargarDivisionesExtra(selRol);
+
+    if (!document.getElementById('btn-nueva-division-padron')) {
+      const btnDiv = document.createElement('button');
+      btnDiv.id = 'btn-nueva-division-padron';
+      btnDiv.type = 'button';
+      btnDiv.textContent = '➕ Nueva División';
+      btnDiv.title = 'Crear una nueva división o rol para asignar a usuarios nuevos';
+      btnDiv.style.cssText = 'background:#065f46;color:#6ee7b7;border:1px solid #10b981;padding:6px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;margin-left:6px;white-space:nowrap;';
+      btnDiv.onclick = function() {
+        const nueva = prompt('Escribe el nombre de la nueva División o Rol (ej. Almacén, Mantenimiento, Proyectos):');
+        if (!nueva || !nueva.trim()) return;
+        const limpia = nueva.trim();
+        const extras = JSON.parse(localStorage.getItem('PCM_DIVISIONES_EXTRA') || '[]');
+        if (!extras.some(d => d.toUpperCase() === limpia.toUpperCase())) {
+          extras.push(limpia);
+          localStorage.setItem('PCM_DIVISIONES_EXTRA', JSON.stringify(extras));
+        }
+        cargarDivisionesExtra(selRol);
+        selRol.value = limpia.toUpperCase();
+        alert('✅ División "' + limpia + '" creada y seleccionada.');
+      };
+      selRol.parentNode.insertBefore(btnDiv, selRol.nextSibling);
+    }
+  }
+
+  setInterval(inyectarBotonNuevaDivision, 700);
+})();
+</script>
 </body>
 </html>
+
 
 
 
