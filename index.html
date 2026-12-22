@@ -12379,9 +12379,9 @@ setInterval(() => {
   }
 
   function aplicarAsignacionEnModalPartidas() {
-    const modal = Array.from(document.querySelectorAll('div')).find(d =>
-      d.offsetParent !== null && (d.textContent || '').includes('Guardar Avance Compra') && d.querySelector('table')
-    );
+    const btnG = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Guardar Avance Compra') && b.getClientRects().length > 0);
+    const modal = btnG ? (btnG.closest('[class*="fixed"], [style*="fixed"]') || btnG.parentElement?.parentElement?.parentElement) : null;
+    if (!modal || !modal.querySelector('table')) return;
     if (!modal) return;
 
     const u = getUserActual();
@@ -12474,6 +12474,7 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
 
 
 
