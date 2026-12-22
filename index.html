@@ -12416,7 +12416,7 @@ setInterval(() => {
     }
 
     const tabla = modal.querySelector('table');
-    const theadRow = tabla.querySelector('thead tr');
+    const theadRow = tabla.querySelector('thead tr') || tabla.querySelector('tr');
     if (theadRow && !theadRow.querySelector('.th-comprador-asig')) {
       const th = document.createElement('th');
       th.className = 'th-comprador-asig';
@@ -12428,7 +12428,7 @@ setInterval(() => {
     const folioMatch = (modal.textContent || '').match(/REQ-[A-Z0-9-]+/i);
     const folio = folioMatch ? folioMatch[0].toUpperCase() : 'FOLIO';
 
-    tabla.querySelectorAll('tbody tr').forEach((tr, idx) => {
+    Array.from(tabla.querySelectorAll('tr')).filter(r => r !== theadRow && r.querySelector('td')).forEach((tr, idx) => {
       const keyPartida = folio + '::' + idx;
       const asignadoActual = asigMap[keyPartida] || '';
 
@@ -12473,6 +12473,7 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
 
 
 
