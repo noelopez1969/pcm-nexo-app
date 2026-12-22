@@ -12420,7 +12420,7 @@ setInterval(() => {
 <script>
 (function() {
   const SB_U = 'https://clhvcrztaxdopyelkmfl.supabase.co';
-  const SB_K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM';
+  const SB_K = (window.SUPABASE_ANON_KEY || window.SUPABASE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
 
   async function cargarPadronReal() {
     if (!SB_U || !SB_K) return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
@@ -12496,6 +12496,7 @@ setInterval(() => {
 </script>
 </body>
 </html>
+
 
 
 
