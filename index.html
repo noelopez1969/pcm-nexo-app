@@ -12205,8 +12205,109 @@ setInterval(() => {
   setInterval(inyectarBotonesComprasEnLogin, 800);
 })();
 </script>
+<script>
+(function() {
+  function getSbCfgPadron() {
+    const url = window.SUPABASE_URL || localStorage.getItem('SUPABASE_URL') || '';
+    const key = window.SUPABASE_KEY || window.SUPABASE_ANON_KEY || localStorage.getItem('SUPABASE_KEY') || '';
+    if (url && key) return { url: url.replace(/\/$/, ''), key };
+    const html = document.documentElement.innerHTML;
+    const mUrl = html.match(/https:\/\/[a-z0-9-]+\.supabase\.co/i);
+    const mKey = html.match(/eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{20,}/);
+    return { url: mUrl ? mUrl[0] : '', key: mKey ? mKey[0] : '' };
+  }
+
+  window.pcmCargarPadronNube = async function() {
+    try {
+      const cfg = getSbCfgPadron();
+      if (!cfg.url || !cfg.key) return;
+      const res = await fetch(cfg.url + '/rest/v1/pcm_padron_usuarios?select=*&order=nomina.asc', {
+        headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+
+      const k = 'PCM_PADRON_USUARIOS_V1';
+      const localArr = JSON.parse(localStorage.getItem(k) || '[]');
+      const map = new Map();
+      if (Array.isArray(localArr)) localArr.forEach(u => map.set(String(u.nomina).trim(), u));
+      rows.forEach(r => {
+        const nom = String(r.nomina).trim();
+        map.set(nom, {
+          nomina: nom,
+          nombre: r.nombre,
+          depto: r.depto || 'Planta',
+          departamento: r.depto || 'Planta',
+          rol: (r.rol || 'COLABORADOR').toUpperCase(),
+          pin: String(r.pin || nom)
+        });
+      });
+      const merged = Array.from(map.values());
+      localStorage.setItem(k, JSON.stringify(merged));
+      if (typeof appState !== 'undefined') appState.padronUsuarios = merged;
+      if (typeof renderPadronTable === 'function') renderPadronTable();
+    } catch (e) { console.warn('Sync Padron Nube:', e); }
+  };
+
+  window.pcmGuardarPadronNube = async function(listaOpcional) {
+    try {
+      const cfg = getSbCfgPadron();
+      if (!cfg.url || !cfg.key) return;
+      const arr = listaOpcional || JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+      if (!Array.isArray(arr) || !arr.length) return;
+      const payload = arr.map(u => ({
+        nomina: String(u.nomina).trim(),
+        nombre: String(u.nombre || ('Usuario #' + u.nomina)).trim(),
+        depto: String(u.depto || u.departamento || 'Planta').trim(),
+        rol: String(u.rol || 'COLABORADOR').toUpperCase().trim(),
+        pin: String(u.pin || u.nomina).trim()
+      })).filter(x => x.nomina);
+
+      await fetch(cfg.url + '/rest/v1/pcm_padron_usuarios', {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.key,
+          'Authorization': 'Bearer ' + cfg.key,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) { console.warn('Save Padron Nube:', e); }
+  };
+
+  const origBaja = window.pcmDarBajaUsuario;
+  window.pcmDarBajaUsuario = async function(nomina) {
+    const n = String(nomina || '').trim();
+    if (typeof origBaja === 'function') await origBaja(n);
+    try {
+      const cfg = getSbCfgPadron();
+      if (cfg.url && cfg.key && n && n !== '12333') {
+        await fetch(cfg.url + '/rest/v1/pcm_padron_usuarios?nomina=eq.' + encodeURIComponent(n), {
+          method: 'DELETE',
+          headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+        });
+      }
+    } catch (e) {}
+  };
+
+  document.addEventListener('click', function(ev) {
+    const txt = (ev.target && ev.target.textContent) || '';
+    if (txt.includes('Guardar / Asignar') || txt.includes('Sincronizar Base con Nube')) {
+      setTimeout(() => window.pcmGuardarPadronNube(), 400);
+    }
+  }, true);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    window.pcmCargarPadronNube();
+    setTimeout(window.pcmCargarPadronNube, 1800);
+  });
+})();
+</script>
 </body>
 </html>
+
 
 
 
