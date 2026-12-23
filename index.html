@@ -1,4 +1,4 @@
-﻿	<!DOCTYPE html>
+	<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -1731,7 +1731,7 @@ window.pcmNormPartida = function(p) {
 window.tvVerDetalleFolio = function(r) {
     const old = document.getElementById('modal-tv-detalle-folio'); if (old) old.remove();
     const m = document.createElement('div'); m.id = 'modal-tv-detalle-folio';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.92);z-index:100080;display:flex;align-items:center;justify-content:center;padding:1rem;';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.92);z-index:100250;display:flex;align-items:center;justify-content:center;padding:1rem;';
     const card = document.createElement('div');
     card.style.cssText = 'background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;max-width:1050px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;';
 
@@ -1746,7 +1746,7 @@ window.tvVerDetalleFolio = function(r) {
     const _txtRolDepto = (_headerUser + ' ' + JSON.stringify(_sesObj) + ' ' + JSON.stringify(_regUser || {})).toUpperCase();
     const puedeEditarCompra = Boolean(_nomActiva) && (_nomActiva === '12333' || _txtRolDepto.includes('ADMIN') || _txtRolDepto.includes('COMPRAS'));
     const items = (r.partidas || []).slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0)).map(p => {
-        const n = window.pcmNormPartida(p);
+        const n = (typeof window.pcmNormPartida === 'function') ? window.pcmNormPartida(p) : { sku: p.sku || p.codigo || 'S/N', desc: p.descripcion || p.nombre || '', unid: p.unidad || 'PZA', sol: Number(p.cantidad_solicitada) || 0, rec: Number(p.cantidad_recibida) || 0, notas: p.notas_tecnicas || '' };
         const cotizado = (p.notas_tecnicas || '').includes('[COTIZADO]');
         const notasLimpias = n.notas.replace(/\[COTIZADO\]/g, '').replace(/\|\s*\|/g, '|').replace(/^\|\s*|\s*\|$/g, '').trim();
         return { ...n, id: p.id, rawNotas: p.notas_tecnicas || '', notasLimpias, cotizado };
@@ -1770,21 +1770,37 @@ window.tvVerDetalleFolio = function(r) {
     progTrack.appendChild(progFill);
     progWrap.append(progTop, progTrack);
 
-    function refrescarAvanceVisual() {
-        const total = items.length;
-        const cCount = items.filter(x => x.cotizado).length;
-        const faltan = total - cCount;
-        const pctC = total > 0 ? Math.round((cCount / total) * 100) : 0;
-        const totSol = items.reduce((a, x) => a + x.sol, 0);
-        const totRec = items.reduce((a, x) => a + x.rec, 0);
-        const pctS = totSol > 0 ? Math.min(100, Math.round((totRec / totSol) * 100)) : (r.estatus === 'COMPLETADA' ? 100 : 0);
+  const esSurtidaModal = (r.estatus === 'COMPLETADA');
+  const estUpper = String(r.estatus || '').toUpperCase(); const esIzquierdaSinCheck = (estUpper === 'PENDIENTE_AUTORIZACION' || estUpper === 'AUTORIZADA'); const mostrarPaqueteCotiz = (!esSurtidaModal && !esIzquierdaSinCheck); if (esIzquierdaSinCheck) { progFaltan.style.display = 'none'; }
 
-        h3.textContent = '📋 ' + r.folio + ' — ' + (r.proyecto_ot || r.ot || '') + ' (' + total + ' partidas | Compra/Cotiz: ' + pctC + '% [' + cCount + '/' + total + '] | Surtido: ' + pctS + '%)';
-        progFill.style.width = pctC + '%';
-        progLbl.textContent = '🛒 Avance Colocado para Compra: ' + pctC + '% (' + cCount + ' de ' + total + ' partidas colocadas)';
-        progFaltan.textContent = faltan > 0 ? '⏳ Faltan ' + faltan + ' por cotizar / colocar' : '✅ 100% Colocado para compra';
-        progFaltan.style.color = faltan > 0 ? '#fbbf24' : '#4ade80';
+  function refrescarAvanceVisual() {
+    const total = items.length;
+    const totSol = items.reduce((a, x) => a + x.sol, 0);
+    const totRec = items.reduce((a, x) => a + x.rec, 0);
+    const pctS = totSol > 0 ? Math.min(100, Math.round((totRec / totSol) * 100)) : (esSurtidaModal ? 100 : 0);
+
+    if (esSurtidaModal) {
+      const entCount = items.filter(x => x.entregado).length;
+      const pendCount = total - entCount;
+      const pctEnt = total > 0 ? Math.round((entCount / total) * 100) : 100;
+      h3.textContent = '📋 ' + r.folio + ' — ' + (r.proyecto_ot || r.ot || '') + ' (' + total + ' partidas | Entregado: ' + pctEnt + '% [' + entCount + '/' + total + '])';
+      progFill.style.background = 'linear-gradient(90deg,#059669,#10b981,#34d399)';
+      progFill.style.width = pctEnt + '%';
+      progLbl.textContent = '📦 Avance de Entrega Final: ' + pctEnt + '% (' + entCount + ' de ' + total + ' partidas entregadas)';
+      progFaltan.textContent = pendCount > 0 ? '⚠️ Pendientes de entrega: ' + pendCount + ' partida(s)' : '✅ 100% Entregado (0 pendientes)';
+      progFaltan.style.color = pendCount > 0 ? '#fbbf24' : '#4ade80';
+      return;
     }
+
+    const cCount = items.filter(x => x.cotizado).length;
+    const faltan = total - cCount;
+    const pctC = total > 0 ? Math.round((cCount / total) * 100) : 0;
+    h3.textContent = '📋 ' + r.folio + ' — ' + (r.proyecto_ot || r.ot || '') + ' (' + total + ' partidas' + (mostrarPaqueteCotiz ? ' | Compra/Cotiz: ' + pctC + '% [' + cCount + '/' + total + ']' : '') + ' | Surtido: ' + pctS + '%)';
+    progFill.style.width = pctC + '%';
+    progLbl.textContent = '🛒 Avance colocado para compra: ' + pctC + '% (' + cCount + ' de ' + total + ' partidas colocadas)';
+    progFaltan.textContent = faltan > 0 ? '⏳ Faltan ' + faltan + ' por cotizar / colocar' : '✅ 100% Colocado para compra';
+    progFaltan.style.color = faltan > 0 ? '#fbbf24' : '#4ade80';
+  }
 
     const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:8px;';
     const bCsv = document.createElement('button'); bCsv.type = 'button'; bCsv.textContent = '📥 Exportar CSV';
@@ -1839,14 +1855,29 @@ window.tvVerDetalleFolio = function(r) {
         const db = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
         bSaveCompra.disabled = true;
         bSaveCompra.textContent = '⏳ Guardando avance...';
-        const tareas = items.map(it => {
+        const uActualSave = (typeof getUserActual === 'function') ? getUserActual() : { nom: '' };
+          const asigMapSave = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
+          const folioSave = String(r.folio || r.codigo || 'FOLIO').toUpperCase();
+          const selsPartida = Array.from(document.querySelectorAll('select.sel-comprador-partida')).filter(s => s.getClientRects().length > 0);
+          const tareas = items.map((it, idx) => {
             const baseNotas = (it.rawNotas || '').replace(/\[COTIZADO\]/g, '').trim();
             const nuevasNotas = it.cotizado ? ('[COTIZADO] ' + baseNotas).trim() : baseNotas;
             it.rawNotas = nuevasNotas;
+            const selDom = selsPartida.find(s => String(s.dataset.partidaIdx) === String(idx)) || selsPartida[idx];
+            const compNom = selDom ? String(selDom.value || '').trim() : String(asigMapSave[folioSave + '::' + idx] || it.comprador_nomina || '').trim();
+            it.comprador_nomina = compNom || null;
             const origP = (r.partidas || []).find(p => String(p.id) === String(it.id));
-            if (origP) origP.notas_tecnicas = nuevasNotas;
-            return (db && it.id) ? db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: nuevasNotas }).eq('id', it.id) : Promise.resolve();
-        });
+            if (origP) {
+              origP.notas_tecnicas = nuevasNotas;
+              origP.comprador_nomina = compNom || null;
+            }
+            const payload = {
+              notas_tecnicas: nuevasNotas,
+              comprador_nomina: compNom || null,
+              modificado_por_nomina: uActualSave.nom || null
+            };
+            return (db && it.id) ? db.from('requisiciones_proyecto_partidas').update(payload).eq('id', it.id) : Promise.resolve();
+          });
         for (let i = 0; i < tareas.length; i += 10) { await Promise.all(tareas.slice(i, i + 10)); }
         bSaveCompra.disabled = false;
         bSaveCompra.textContent = '💾 Guardar Avance Compra';
@@ -1855,46 +1886,115 @@ window.tvVerDetalleFolio = function(r) {
         if (typeof renderTVCompras === 'function') renderTVCompras();
         alert('✅ Avance de compra guardado (' + items.filter(x => x.cotizado).length + ' de ' + items.length + ' partidas colocadas).');
     };
-    btns.append(bSaveCompra, bCsv, bPdf, bClose); hdr.append(h3, btns);
 
-    const body = document.createElement('div'); body.style.cssText = 'padding:1rem;overflow-y:auto;flex:1;';
-    const tbl = document.createElement('table'); tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.82rem;';
-    const hr = tbl.createTHead().insertRow(); hr.style.cssText = 'border-bottom:1px solid #475569;color:#94a3b8;text-align:left;';
-    ['#', 'Cotiz / OC', 'SKU', 'Descripción', 'Unidad', 'Solicitado', 'Surtido', 'Notas'].forEach(t => { const th = document.createElement('th'); th.style.padding = '7px'; th.textContent = t; hr.appendChild(th); });
-    const tb = tbl.createTBody();
-    items.forEach((it, idx) => {
-        const tr = tb.insertRow();
-        tr.style.borderBottom = '1px solid #1e293b';
-        if (it.cotizado) tr.style.background = 'rgba(22, 163, 74, 0.14)';
 
-        const cNum = tr.insertCell(); cNum.style.cssText = 'padding:7px;font-weight:700;color:#38bdf8;'; cNum.textContent = '#' + (idx + 1);
-        const cChk = tr.insertCell(); cChk.style.cssText = 'padding:7px;text-align:center;';
-        const chk = document.createElement('input');
-        chk.type = 'checkbox'; chk.checked = it.cotizado; chk.disabled = !puedeEditarCompra; if (!puedeEditarCompra) chk.title = 'Requiere usuario con rol COMPRAS';
-        chk.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;';
-        chk.onchange = async () => {
-            it.cotizado = chk.checked;
-            tr.style.background = it.cotizado ? 'rgba(22, 163, 74, 0.14)' : 'transparent';
-            refrescarAvanceVisual();
-            const baseNotas = (it.rawNotas || '').replace(/\[COTIZADO\]/g, '').trim();
-            const nuevasNotas = it.cotizado ? ('[COTIZADO] ' + baseNotas).trim() : baseNotas;
-            it.rawNotas = nuevasNotas;
-            const origP = (r.partidas || []).find(p => String(p.id) === String(it.id));
-            if (origP) origP.notas_tecnicas = nuevasNotas;
-            const db = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
-            if (db && it.id) {
-                await db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: nuevasNotas }).eq('id', it.id);
-            }
-        };
-        cChk.appendChild(chk);
-
-        const cSku = tr.insertCell(); cSku.style.cssText = 'padding:7px;font-family:monospace;'; cSku.textContent = it.sku;
-        const cDesc = tr.insertCell(); cDesc.style.padding = '7px'; cDesc.textContent = it.desc;
-        const cUnid = tr.insertCell(); cUnid.style.padding = '7px'; cUnid.textContent = it.unid;
-        const cSol = tr.insertCell(); cSol.style.cssText = 'padding:7px;font-weight:700;'; cSol.textContent = String(it.sol);
-        const cRec = tr.insertCell(); cRec.style.cssText = 'padding:7px;color:#4ade80;font-weight:700;'; cRec.textContent = String(it.rec);
-        const cNot = tr.insertCell(); cNot.style.cssText = 'padding:7px;color:#94a3b8;'; cNot.textContent = it.notasLimpias;
+  if (esSurtidaModal) {
+    items.forEach(it => {
+      const tienePendTag = (it.rawNotas || '').includes('[PEND_ENTREGA]');
+      it.entregado = !tienePendTag && (it.sol <= 0 || it.rec >= it.sol || !(it.rawNotas || '').includes('[PEND_ENTREGA]'));
+      if (tienePendTag) it.entregado = false;
+      it.notasLimpias = (it.notasLimpias || '').replace(/\[PEND_ENTREGA\]/g, '').replace(/\|\s*\|/g, '|').replace(/^\|\s*|\s*\|$/g, '').trim();
     });
+    bSaveCompra.textContent = '💾 Guardar Avance Entrega';
+    bSaveCompra.style.background = '#059669';
+    bSaveCompra.onclick = async () => {
+      bSaveCompra.disabled = true;
+      bSaveCompra.textContent = '⏳ Guardando...';
+      const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+      if (db) {
+        const promesas = [];
+        for (const it of items) {
+          const origP = (r.partidas || []).find(p => String(p.id) === String(it.id));
+          const prevN = origP ? (origP.notas_tecnicas || '') : (it.rawNotas || '');
+          const baseN = prevN.replace(/\[PEND_ENTREGA\]/g, '').trim();
+          const finalN = !it.entregado ? ('[PEND_ENTREGA] ' + baseN).trim() : baseN;
+          it.rawNotas = finalN;
+          if (origP) origP.notas_tecnicas = finalN;
+          if (it.id && finalN !== prevN) {
+            promesas.push(db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: finalN }).eq('id', it.id));
+          }
+        }
+        if (promesas.length) await Promise.all(promesas);
+      }
+      bSaveCompra.disabled = false;
+      bSaveCompra.textContent = '💾 Guardar Avance Entrega';
+      refrescarAvanceVisual();
+      if (typeof cargarRequisicionesProyecto === 'function') await cargarRequisicionesProyecto();
+      if (document.getElementById('modal-tv-analisis') && typeof window.tvRevisarEstatus === 'function') { document.getElementById('modal-tv-analisis').remove(); window.tvRevisarEstatus('SURTIDO'); } alert('✅ Avance de entrega actualizado correctamente.');
+    };
+    btns.append(bSaveCompra);
+  } else {
+    btns.append(bSaveCompra);
+  }
+
+
+
+  btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
+
+  const body = document.createElement('div'); body.style.cssText = 'padding:1rem;overflow-y:auto;flex:1;';
+  const tbl = document.createElement('table'); tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.82rem;';
+  function renderTablaDetalleFolio() {
+    tbl.innerHTML = '';
+    const hr = tbl.createTHead().insertRow(); hr.style.cssText = 'border-bottom:1px solid #475569;color:#94a3b8;text-align:left;';
+  const colsHdr = esSurtidaModal
+    ? ['#', 'ENTREGADO', 'SKU', 'Descripción', 'Unidad', 'Solicitado', 'Surtido', 'Notas']
+    : (mostrarPaqueteCotiz ? ['#', 'COTIZ / OC', 'SKU', 'Descripción', 'Unidad', 'Solicitado', 'Surtido', 'Notas'] : ['#', 'SKU', 'Descripción', 'Unidad', 'Solicitado', 'Surtido', 'Notas']);
+  colsHdr.forEach(t => { const th = document.createElement('th'); th.style.padding = '7px'; th.textContent = t; hr.appendChild(th); });
+  const tb = tbl.createTBody();
+  items.forEach((it, idx) => {
+    const tr = tb.insertRow();
+    tr.style.borderBottom = '1px solid #1e293b';
+    if (esSurtidaModal && it.entregado) tr.style.background = 'rgba(22, 163, 74, 0.14)';
+    else if (!esSurtidaModal && mostrarPaqueteCotiz && it.cotizado) tr.style.background = 'rgba(22, 163, 74, 0.14)';
+
+    const cNum = tr.insertCell(); cNum.style.cssText = 'padding:7px;font-weight:700;color:#38bdf8;'; cNum.textContent = '#' + (idx + 1);
+
+    if (esSurtidaModal) {
+      const cChk = tr.insertCell(); cChk.style.cssText = 'padding:7px;text-align:center;';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox'; chk.checked = Boolean(it.entregado);
+      chk.title = 'Marcado = Entregado | Desmarcado = Pendiente de entrega';
+      chk.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;';
+      chk.onchange = async () => {
+        it.entregado = chk.checked;
+        tr.style.background = it.entregado ? 'rgba(22, 163, 74, 0.14)' : 'rgba(245, 158, 11, 0.12)';
+        refrescarAvanceVisual();
+        const baseN = (it.rawNotas || '').replace(/\[PEND_ENTREGA\]/g, '').trim();
+        const finalN = !it.entregado ? ('[PEND_ENTREGA] ' + baseN).trim() : baseN;
+        it.rawNotas = finalN;
+        const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+        if (db && it.id) await db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: finalN }).eq('id', it.id);
+      };
+      cChk.appendChild(chk);
+    } else if (mostrarPaqueteCotiz) {
+      const cChk = tr.insertCell(); cChk.style.cssText = 'padding:7px;text-align:center;';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox'; chk.checked = it.cotizado; chk.disabled = !puedeEditarCompra; if (!puedeEditarCompra) chk.title = 'Requiere usuario con rol COMPRAS';
+      chk.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;';
+      chk.onchange = async () => {
+        it.cotizado = chk.checked;
+        tr.style.background = it.cotizado ? 'rgba(22, 163, 74, 0.14)' : 'transparent';
+        refrescarAvanceVisual();
+        const baseNotas = (it.rawNotas || '').replace(/\[COTIZADO\]/g, '').trim();
+        const nuevasNotas = it.cotizado ? ('[COTIZADO] ' + baseNotas).trim() : baseNotas;
+        it.rawNotas = nuevasNotas;
+        const origP = (r.partidas || []).find(p => String(p.id) === String(it.id));
+        if (origP) origP.notas_tecnicas = nuevasNotas;
+        const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+        if (db && it.id) await db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: nuevasNotas }).eq('id', it.id);
+      };
+      cChk.appendChild(chk);
+    }
+
+    const cSku = tr.insertCell(); cSku.style.cssText = 'padding:7px;font-family:monospace;'; cSku.textContent = it.sku;
+    const cDesc = tr.insertCell(); cDesc.style.padding = '7px'; cDesc.textContent = it.desc;
+    const cUnid = tr.insertCell(); cUnid.style.padding = '7px'; cUnid.textContent = it.unid;
+    const cSol = tr.insertCell(); cSol.style.cssText = 'padding:7px;font-weight:700;'; cSol.textContent = String(it.sol);
+    const cRec = tr.insertCell(); cRec.style.cssText = 'padding:7px;color:#4ade80;font-weight:700;'; cRec.textContent = String(it.rec);
+    const cNot = tr.insertCell(); cNot.style.cssText = 'padding:7px;color:#94a3b8;'; cNot.textContent = it.notasLimpias;
+  });
+  }
+  renderTablaDetalleFolio();
 
     body.appendChild(tbl);
     card.append(hdr, progWrap, body);
@@ -1973,14 +2073,29 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
         const db = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
         bSaveCompra.disabled = true;
         bSaveCompra.textContent = '⏳ Guardando avance...';
-        const tareas = items.map(it => {
+        const uActualSave = (typeof getUserActual === 'function') ? getUserActual() : { nom: '' };
+          const asigMapSave = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
+          const folioSave = String(r.folio || r.codigo || 'FOLIO').toUpperCase();
+          const selsPartida = Array.from(document.querySelectorAll('select.sel-comprador-partida')).filter(s => s.getClientRects().length > 0);
+          const tareas = items.map((it, idx) => {
             const baseNotas = (it.rawNotas || '').replace(/\[COTIZADO\]/g, '').trim();
             const nuevasNotas = it.cotizado ? ('[COTIZADO] ' + baseNotas).trim() : baseNotas;
             it.rawNotas = nuevasNotas;
+            const selDom = selsPartida.find(s => String(s.dataset.partidaIdx) === String(idx)) || selsPartida[idx];
+            const compNom = selDom ? String(selDom.value || '').trim() : String(asigMapSave[folioSave + '::' + idx] || it.comprador_nomina || '').trim();
+            it.comprador_nomina = compNom || null;
             const origP = (r.partidas || []).find(p => String(p.id) === String(it.id));
-            if (origP) origP.notas_tecnicas = nuevasNotas;
-            return (db && it.id) ? db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: nuevasNotas }).eq('id', it.id) : Promise.resolve();
-        });
+            if (origP) {
+              origP.notas_tecnicas = nuevasNotas;
+              origP.comprador_nomina = compNom || null;
+            }
+            const payload = {
+              notas_tecnicas: nuevasNotas,
+              comprador_nomina: compNom || null,
+              modificado_por_nomina: uActualSave.nom || null
+            };
+            return (db && it.id) ? db.from('requisiciones_proyecto_partidas').update(payload).eq('id', it.id) : Promise.resolve();
+          });
         for (let i = 0; i < tareas.length; i += 10) { await Promise.all(tareas.slice(i, i + 10)); }
         bSaveCompra.disabled = false;
         bSaveCompra.textContent = '💾 Guardar Avance Compra';
@@ -1989,7 +2104,7 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
         if (typeof renderTVCompras === 'function') renderTVCompras();
         alert('✅ Avance de compra guardado (' + items.filter(x => x.cotizado).length + ' de ' + items.length + ' partidas colocadas).');
     };
-    btns.append(bSaveCompra, bCsv, bPdf, bClose); hdr.append(h3, btns);
+    if (cat !== 'SURTIDO' && cat !== 'PENDIENTES') btns.append(bSaveCompra); btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
     const progWrap = document.createElement('div');
     progWrap.style.cssText = 'padding:0.75rem 1.25rem;background:#0b1120;border-bottom:1px solid #334155;';
     const progTop = document.createElement('div');
@@ -2003,7 +2118,21 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
     progFill.style.cssText = 'height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#22c55e,#eab308);transition:width 0.25s ease;box-shadow:0 0 10px rgba(34,197,94,0.6);';
     progTrack.appendChild(progFill);
     progWrap.append(progTop, progTrack);
+    if (cat === 'PENDIENTES') progWrap.style.display = 'none';
     function syncBarraCompra() {
+      if (cat === 'SURTIDO') {
+        const allP = lista.flatMap(r => r.partidas || []);
+        const totP = allP.length;
+        const entP = allP.filter(p => !(p.notas_tecnicas || '').includes('[PEND_ENTREGA]')).length;
+        const pctS = totP > 0 ? Math.round((entP / totP) * 100) : 100;
+        const parciales = lista.filter(r => (r.partidas || []).some(p => (p.notas_tecnicas || '').includes('[PEND_ENTREGA]'))).length;
+        progFill.style.background = 'linear-gradient(90deg,#059669,#10b981,#34d399)';
+        progFill.style.width = pctS + '%';
+        progLbl.textContent = '📦 Avance de Entrega / Surtido Final: ' + pctS + '% (' + entP + ' de ' + totP + ' partidas entregadas)';
+        progFaltan.textContent = parciales > 0 ? '⚠️ ' + parciales + ' folio(s) con entrega parcial' : '✅ 100% Entregado y Surtido';
+        progFaltan.style.color = parciales > 0 ? '#fbbf24' : '#4ade80';
+        return;
+      }
         const cCount = items.filter(x => x.cotizado).length;
         const faltan = items.length - cCount;
         const pctC = calcPctCompra();
@@ -2017,38 +2146,70 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
     const body = document.createElement('div'); body.style.cssText = 'padding:1rem;overflow-y:auto;flex:1;';
     const tbl = document.createElement('table'); tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.85rem;';
     const hr = tbl.createTHead().insertRow(); hr.style.cssText = 'border-bottom:1px solid #475569;color:#94a3b8;text-align:left;';
-    ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Compra / OC', '% Surtido', 'Estatus', 'Contenido'].forEach(t => { const th = document.createElement('th'); th.style.padding = '8px'; th.textContent = t; hr.appendChild(th); });
+    (cat === 'SURTIDO' ? ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Entrega / Surtido', 'Condición Entrega', 'Recepción / Parcial'] : ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Compra / OC', '% Surtido', 'Estatus', 'Contenido']).forEach(t => { const th = document.createElement('th'); th.style.padding = '8px'; th.textContent = t; hr.appendChild(th); });
     const tb = tbl.createTBody();
     lista.forEach((r, idxReq) => {
         const tr = tb.insertRow(); tr.style.borderBottom = '1px solid #1e293b';
         const cNum = tr.insertCell(); cNum.style.cssText = 'padding:8px;font-weight:700;color:#94a3b8;'; cNum.textContent = '#' + (idxReq + 1); const c0 = tr.insertCell(); c0.style.cssText = 'padding:8px;font-family:monospace;font-weight:700;color:#38bdf8;'; c0.textContent = r.folio;
         const c1 = tr.insertCell(); c1.style.padding = '8px'; c1.textContent = r.proyecto_ot || r.ot || r.proyecto || '—';
         const c2 = tr.insertCell(); c2.style.padding = '8px'; c2.textContent = r.solicitante_nombre || '';
-        const c3 = tr.insertCell(); c3.style.cssText = 'padding:8px;font-weight:700;'; c3.textContent = r.partidas.length + ' partidas';
-        const partsArr = Array.isArray(r.partidas) ? r.partidas : [];
+      const c3 = tr.insertCell(); c3.style.cssText = 'padding:8px;font-weight:700;'; c3.textContent = (r.partidas || []).length + ' partidas';
+      const partsArr = Array.isArray(r.partidas) ? r.partidas : [];
+      const totSol = partsArr.reduce((a, p) => a + (Number(p.cantidad_solicitada) || 0), 0);
+      const totRec = partsArr.reduce((a, p) => a + (Number(p.cantidad_recibida) || 0), 0);
+      const pctAv = totSol > 0 ? Math.min(100, Math.round((totRec / totSol) * 100)) : (r.estatus === 'COMPLETADA' ? 100 : 0);
+      if (cat === 'SURTIDO') {
+        const totP = partsArr.length;
+        const entP = partsArr.filter(p => !(p.notas_tecnicas || '').includes('[PEND_ENTREGA]')).length;
+        const pctEnt = totP > 0 ? Math.round((entP / totP) * 100) : 100;
+        const esParcial = totP > 0 && entP < totP;
+        const cAv = tr.insertCell(); cAv.style.cssText = 'padding:8px;font-weight:800;color:' + (esParcial ? '#fbbf24' : '#4ade80') + ';';
+        cAv.textContent = pctEnt + '% (' + entP + '/' + totP + ')';
+        const cCond = tr.insertCell(); cCond.style.cssText = 'padding:8px;font-weight:700;';
+        cCond.innerHTML = esParcial
+          ? '<span style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid #f59e0b;padding:2px 8px;border-radius:999px;font-size:0.74rem;">⚠️ ENTREGA PARCIAL</span>'
+          : '<span style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;padding:2px 8px;border-radius:999px;font-size:0.74rem;">✅ SURTIDA 100%</span>';
+        const cAcc = tr.insertCell(); cAcc.style.cssText = 'padding:8px;display:flex;gap:6px;flex-wrap:wrap;';
+        const bVer = document.createElement('button'); bVer.type = 'button'; bVer.textContent = '👁️ Ver Partidas';
+        bVer.style.cssText = 'background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+        bVer.onclick = () => {
+          if (typeof window.tvVerDetalleFolio === 'function') { window.tvVerDetalleFolio(r); return; }
+          const rowsHtml = partsArr.map((p, idx) => `<tr style="border-bottom:1px solid #334155;"><td style="padding:6px;">#${idx+1}</td><td style="padding:6px;font-family:monospace;">${p.sku||'S/N'}</td><td style="padding:6px;">${p.descripcion||''}</td><td style="padding:6px;font-weight:700;">${p.cantidad_recibida||0} / ${p.cantidad_solicitada||0} ${p.unidad||'PZA'}</td></tr>`).join('');
+          const pop = document.createElement('div'); pop.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100050;display:flex;align-items:center;justify-content:center;padding:1rem;';
+          pop.innerHTML = `<div style="background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:12px;max-width:760px;width:100%;max-height:80vh;overflow:auto;padding:1rem;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;"><strong>📋 Partidas del Folio ${r.folio}</strong><button type="button" onclick="this.closest('div').parentElement.parentElement.remove()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">✕</button></div><table style="width:100%;border-collapse:collapse;font-size:0.82rem;"><thead><tr style="border-bottom:1px solid #475569;text-align:left;color:#94a3b8;"><th style="padding:6px;">#</th><th style="padding:6px;">SKU</th><th style="padding:6px;">Descripción</th><th style="padding:6px;">Recibido / Sol.</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+          document.body.appendChild(pop);
+        };
+        const bParc = document.createElement('button'); bParc.type = 'button'; bParc.textContent = '📦 Entrega / Parcial';
+        bParc.style.cssText = 'background:#059669;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+        bParc.onclick = () => {
+          m.remove();
+          const tvOv = document.getElementById('tv-compras-overlay');
+          if (tvOv) tvOv.style.display = 'none';
+          if (typeof window.reqAbrirSurtidoParcial === 'function') window.reqAbrirSurtidoParcial(r.id);
+        };
+        cAcc.append(bVer, bParc);
+      } else {
         const cotCount = partsArr.filter(p => (p.notas_tecnicas || '').includes('[COTIZADO]')).length;
         const pctCompra = partsArr.length > 0 ? Math.round((cotCount / partsArr.length) * 100) : 0;
         const cComp = tr.insertCell();
         cComp.style.cssText = 'padding:8px;font-weight:700;color:' + (pctCompra === 100 ? '#38bdf8' : (pctCompra > 0 ? '#60a5fa' : '#94a3b8')) + ';';
         cComp.textContent = pctCompra + '% (' + cotCount + '/' + partsArr.length + ')';
-const totSol = (r.partidas || []).reduce((a, p) => a + (Number(p.cantidad_solicitada) || 0), 0);
-const totRec = (r.partidas || []).reduce((a, p) => a + (Number(p.cantidad_recibida) || 0), 0);
-const pctAv = totSol > 0 ? Math.min(100, Math.round((totRec / totSol) * 100)) : (r.estatus === 'COMPLETADA' ? 100 : 0);
-const cAv = tr.insertCell(); cAv.style.cssText = 'padding:8px;font-weight:700;color:' + (pctAv === 100 ? '#4ade80' : '#facc15') + ';'; cAv.textContent = pctAv + '%';
+        const cAv = tr.insertCell(); cAv.style.cssText = 'padding:8px;font-weight:700;color:' + (pctAv === 100 ? '#4ade80' : '#facc15') + ';'; cAv.textContent = pctAv + '%';
         const c4 = tr.insertCell(); c4.style.padding = '8px'; c4.textContent = r.estatus;
         const c5 = tr.insertCell(); c5.style.padding = '8px';
         const bVer = document.createElement('button'); bVer.type = 'button'; bVer.textContent = '👁️ Ver Partidas';
         bVer.style.cssText = 'background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:0.75rem;font-weight:700;cursor:pointer;';
-        bVer.onclick = () => window.tvVerDetalleFolio(r);
+bVer.onclick = () => window.tvVerDetalleFolio(r);
         c5.appendChild(bVer);
+      }
     });
     body.appendChild(tbl); card.append(hdr, progWrap, body); m.appendChild(card); document.body.appendChild(m); if (typeof syncBarraCompra === 'function') { try { syncBarraCompra(); } catch(e) {} }
 };
 
 setInterval(() => {
-    [['tv-kpi-pendientes', 'PENDIENTES', '#ca8a04'], ['tv-kpi-proceso', 'COMPRAS', '#2563eb'], ['tv-kpi-compras', 'COMPRAS', '#2563eb'], ['tv-kpi-oc', 'COMPRAS', '#2563eb'], ['tv-kpi-encompras', 'COMPRAS', '#2563eb'], ['tv-kpi-urgentes', 'URGENTES', '#dc2626'], ['tv-kpi-surtido', 'SURTIDO', '#16a34a']].forEach(([kid, cat, bg]) => {
+    [['tv-kpi-pendientes', 'PENDIENTES', '#ca8a04'], ['tv-kpi-proceso', 'COMPRAS', '#2563eb'], ['tv-kpi-compras', 'COMPRAS', '#2563eb'], ['tv-kpi-comprado', 'COMPRAS', '#2563eb'], ['tv-kpi-oc', 'COMPRAS', '#2563eb'], ['tv-kpi-encompras', 'COMPRAS', '#2563eb'], ['tv-kpi-urgentes', 'URGENTES', '#dc2626'], ['tv-kpi-surtido', 'SURTIDO', '#16a34a']].forEach(([kid, cat, bg]) => {
         const el = document.getElementById(kid);
-        if (el && el.parentElement && !el.parentElement.querySelector('.btn-tv-rev')) {
+        const cardBox = el ? (el.closest('[id^="tv-kpi-"]') || el.parentElement) : null; if (cardBox && !cardBox.dataset.tvCardClick) { cardBox.dataset.tvCardClick = '1'; cardBox.style.cursor = 'pointer'; cardBox.addEventListener('click', (ev) => { if (ev.target && ev.target.closest('button')) return; window.tvRevisarEstatus(cat); }); } if (el && el.parentElement && !el.parentElement.querySelector('.btn-tv-rev')) {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-tv-rev'; b.textContent = '🔍 Revisar / PDF / CSV';
             b.style.cssText = 'margin-top:8px;background:' + bg + ';color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-block;';
             b.onclick = () => window.tvRevisarEstatus(cat);
@@ -2061,7 +2222,7 @@ setInterval(() => {
             const cot = rObj.partidas.filter(p => (p.notas_tecnicas || '').includes('[COTIZADO]')).length;
             const pctC = Math.round((cot / rObj.partidas.length) * 100);
             if (!tds[4].dataset.baseSurt) tds[4].dataset.baseSurt = (tds[4].textContent || '0%').trim();
-            tds[4].textContent = 'Compra: ' + pctC + '% | Surt: ' + tds[4].dataset.baseSurt;
+            tds[4].innerHTML = '<span style="color:#38bdf8;font-weight:700;">🛒 Compra: ' + pctC + '%</span> <span style="color:#64748b;">|</span> <span style="color:#34d399;font-weight:700;">📦 Entrega: ' + tds[4].dataset.baseSurt + '</span>';
         }
     }
 });
@@ -2076,7 +2237,7 @@ document.querySelectorAll('[id^="tv-kpi-"]').forEach(el => { if (el.parentElemen
             const cot = rObj.partidas.filter(p => (p.notas_tecnicas || '').includes('[COTIZADO]')).length;
             const pctC = Math.round((cot / rObj.partidas.length) * 100);
             if (!tds[4].dataset.baseSurt) tds[4].dataset.baseSurt = (tds[4].textContent || '0%').trim();
-            tds[4].textContent = 'Compra: ' + pctC + '% | Surt: ' + tds[4].dataset.baseSurt;
+            tds[4].innerHTML = '<span style="color:#38bdf8;font-weight:700;">🛒 Compra: ' + pctC + '%</span> <span style="color:#64748b;">|</span> <span style="color:#34d399;font-weight:700;">📦 Entrega: ' + tds[4].dataset.baseSurt + '</span>';
         }
     }
 }); } }); }, 600);
@@ -2133,6 +2294,51 @@ function reqGuardarNuevaOT() {
   document.getElementById('req-proyecto').value = proy;
   document.getElementById('req-alta-ot-box').style.display = 'none';
 }
+function reqDetectarFamiliaDesdeStock(sku, desc) {
+  const s = String(sku || '').trim().toUpperCase();
+  const d = String(desc || '').trim().toUpperCase();
+  const pools = [];
+  if (Array.isArray(window._mroCatalogData)) pools.push(...window._mroCatalogData);
+  if (Array.isArray(window.mroCatalog)) pools.push(...window.mroCatalog);
+  if (Array.isArray(window.almacenAlternoData)) pools.push(...window.almacenAlternoData);
+  const hit = pools.find(it => {
+    const ic = String(it.codigo || it.sku || '').trim().toUpperCase();
+    const id = String(it.descripcion || it.nombre || '').trim().toUpperCase();
+    return (s && s !== 'S/N' && ic && ic === s) || (d && id && (id === d || id.includes(d) || d.includes(id)));
+  });
+  const raw = hit ? (hit.rama_especialidad || hit.grupo || hit.categoria || hit.familia || '') : '';
+  return raw ? reqNormFamilia(raw) : 'GENERAL';
+}
+async function reqAutoAsignarFamiliasDesdeStock() {
+  if (!reqBorradorPartidas.length) return;
+  const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+  let cloudRows = [];
+  if (db) {
+    try {
+      const { data: d1 } = await db.from('inventario_mro').select('codigo,descripcion,rama_especialidad,grupo').limit(5000);
+      if (Array.isArray(d1)) cloudRows.push(...d1);
+    } catch (e) {}
+    try {
+      const { data: d2 } = await db.from('catalogo_mro').select('codigo,descripcion,rama_especialidad,grupo').limit(5000);
+      if (Array.isArray(d2)) cloudRows.push(...d2);
+    } catch (e) {}
+  }
+  let actualizados = 0;
+  reqBorradorPartidas.forEach(p => {
+    const s = String(p.sku || '').trim().toUpperCase();
+    const d = String(p.descripcion || '').trim().toUpperCase();
+    const hit = cloudRows.find(it => {
+      const ic = String(it.codigo || '').trim().toUpperCase();
+      const id = String(it.descripcion || it.nombre || '').trim().toUpperCase();
+      return (s && s !== 'S/N' && ic === s) || (d && id && (id === d || id.includes(d)));
+    });
+    const raw = hit ? (hit.rama_especialidad || hit.grupo || '') : '';
+    const fam = raw ? reqNormFamilia(raw) : reqDetectarFamiliaDesdeStock(p.sku, p.descripcion);
+    if (fam && fam !== 'GENERAL' && p.familia !== fam) { p.familia = fam; actualizados++; }
+  });
+  reqRenderBorrador();
+  alert('✅ Cruce con Stock completado: ' + actualizados + ' partida(s) clasificadas por Familia.');
+}
 function reqAgregarPartidaBorrador() {
   const sku = document.getElementById('req-p-sku').value.trim() || 'S/N';
   const descripcion = document.getElementById('req-p-desc').value.trim();
@@ -2140,103 +2346,452 @@ function reqAgregarPartidaBorrador() {
   const unidad = document.getElementById('req-p-unid').value || 'PZA';
   const notas_tecnicas = document.getElementById('req-p-notas').value.trim();
   if (!descripcion) { alert('Escribe la descripción del material.'); return; }
-  reqBorradorPartidas.push({ sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas });
+  let famDetectada = (typeof reqDetectarFamiliaDesdeStock === 'function') ? reqDetectarFamiliaDesdeStock(sku, descripcion) : 'GENERAL';
+  reqBorradorPartidas.push({ familia: famDetectada, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas });
   document.getElementById('req-p-sku').value = ''; document.getElementById('req-p-desc').value = ''; document.getElementById('req-p-cant').value = '1'; document.getElementById('req-p-notas').value = '';
   reqRenderBorrador();
 }
 
-function reqDescargarPlantillaCSV() {
-  const tpl = "\uFEFFSKU,DESCRIPCION,MARCA,NUMERO_PARTE,CANTIDAD,UNIDAD,PRIORIDAD,OBSERVACIONES\nMRO-1042,Sensor inductivo M18 24VDC PNP,IFM,IG5594,4,PZA,URGENTE,Paro Linea 2\nMRO-2089,Valvula solenoide 5/2 24VDC,FESTO,VUVG-L14,2,PZA,ALTA,Refaccion critica\nS/N,Tornillo Allen M8x40 inox,GENERICO,DIN-912,50,PZA,NORMAL,Montaje guarda";
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([tpl], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'Plantilla_Requisicion_Materiales.csv';
-  a.click();
+const REQ_FAMILIAS_KEY = 'pcm_req_familias_compradores_v1';
+const REQ_FAMILIAS_DEFAULT = [
+  { familia: 'ELECTRICO', nomina: '', nombre: '' },
+  { familia: 'MECANICO', nomina: '', nombre: '' },
+  { familia: 'NEUMATICA', nomina: '', nombre: '' },
+  { familia: 'INSTRUMENTACION', nomina: '', nombre: '' },
+  { familia: 'FERRETERIA', nomina: '', nombre: '' },
+  { familia: 'GENERAL', nomina: '', nombre: '' }
+];
+
+function reqNormFamilia(f) {
+  return String(f || 'GENERAL').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') || 'GENERAL';
 }
-function reqDescargarPlantillaCSV() {
-  const tpl = "\uFEFFSKU,DESCRIPCION,MARCA,NUMERO_PARTE,CANTIDAD,UNIDAD,PRIORIDAD,OBSERVACIONES\nMRO-1042,Sensor inductivo M18 24VDC PNP,IFM,IG5594,4,PZA,URGENTE,Paro Linea 2\nMRO-2089,Valvula solenoide 5/2 24VDC,FESTO,VUVG-L14,2,PZA,ALTA,Refaccion critica\nS/N,Tornillo Allen M8x40 inox,GENERICO,DIN-912,50,PZA,NORMAL,Montaje guarda";
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([tpl], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'Plantilla_Requisicion_Materiales.csv';
-  a.click();
-}
-function reqImportarCSV(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-        const buf = ev.target.result;
-        let raw = new TextDecoder('utf-8').decode(buf);
-        if (raw.includes('\uFFFD')) raw = new TextDecoder('windows-1252').decode(buf);
-        raw = raw.replace(/^\uFEFF/, '');
-        const rows = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        if (!rows.length) return;
-        const sep = (rows[0].split(';').length > rows[0].split(',').length) ? ';' : ',';
-        const parseLine = (line) => {
-            const out = []; let cur = '', inQ = false;
-            for (let i = 0; i < line.length; i++) {
-                const ch = line[i];
-                if (ch === '"') { inQ = !inQ; }
-                else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; }
-                else { cur += ch; }
-            }
-            out.push(cur.trim());
-            return out.map(v => v.replace(/^"|"$/g, '').trim());
-        };
-        let added = 0;
-        rows.forEach((l, idx) => {
-            const cols = parseLine(l);
-            if (!cols.length) return;
-            const h0 = (cols[0] || '').toUpperCase();
-            const h1 = (cols[1] || '').toUpperCase();
-            if (idx === 0 && (h0 === 'SKU' || h0 === 'PARTIDA' || h0 === 'CODIGO' || h1.includes('DESCRIPC'))) return;
-            if (cols.length >= 8) {
-                const sku = cols[0] || 'S/N', descripcion = cols[1] || '', marca = cols[2] || '', numParte = cols[3] || '';
-                const cantidad_solicitada = parseFloat(cols[4]) || 1, unidad = (cols[5] || 'PZA').toUpperCase();
-                const prioridad = cols[6] || '', desempeno = cols[7] || '';
-                const notas_tecnicas = [marca ? 'Marca: ' + marca : '', numParte ? 'N/P: ' + numParte : '', prioridad ? 'Prio: ' + prioridad : '', desempeno].filter(Boolean).join(' | ');
-                if (descripcion) { reqBorradorPartidas.push({ sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
-            } else {
-                let sku = cols[0] || 'S/N', descripcion = cols[1] || '';
-                let cantidad_solicitada = parseFloat(cols[2]) || 1, unidad = (cols[3] || 'PZA').toUpperCase(), notas_tecnicas = cols[4] || '';
-                if (!descripcion && sku && cols.length === 1) { descripcion = sku; sku = 'S/N'; }
-                if (descripcion) { reqBorradorPartidas.push({ sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
-            }
-        });
-        e.target.value = '';
-        reqRenderBorrador();
-        alert(added > 0 ? 'Se cargaron ' + added + ' partidas numeradas correctamente desde el CSV.' : 'No se detectaron partidas válidas en el CSV.');
-    };
-    reader.readAsArrayBuffer(file);
-}
-function reqRenderBorrador() {
-    const box = document.getElementById('req-borrador-lista'); if (!box) return;
-    box.innerHTML = '';
-    if (!reqBorradorPartidas.length) {
-        box.textContent = 'Sin partidas agregadas aún. Añade arriba o sube un archivo CSV ( SKU,DESCRIPCION,CANTIDAD,UNIDAD,NOTAS ).';
-        return;
+
+function reqGetCatalogoFamilias() {
+  try {
+    const raw = localStorage.getItem(REQ_FAMILIAS_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) return arr;
     }
-    const header = document.createElement('div');
-    header.style.cssText = 'font-size:0.8rem;font-weight:700;color:#1e293b;margin-bottom:6px;';
-    header.innerHTML = 'Partidas listadas en esta requisición: <span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;">' + reqBorradorPartidas.length + ' partida(s)</span>';
-    box.appendChild(header);
-    reqBorradorPartidas.forEach((p, i) => {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin-bottom:4px;background:#fff;font-size:0.82rem;gap:8px;';
-        const info = document.createElement('div');
-        info.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
-        const badge = document.createElement('span');
-        badge.style.cssText = 'background:#1e3a8a;color:#fff;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;font-size:0.75rem;';
-        badge.textContent = 'Partida #' + (i + 1);
-        const txt = document.createElement('span');
-        txt.innerHTML = '<strong>[' + (p.sku || 'S/N') + ']</strong> ' + p.descripcion + ' — <strong>' + p.cantidad_solicitada + ' ' + (p.unidad || 'PZA') + '</strong>' + (p.notas_tecnicas ? ' <span style="color:#64748b;">(' + p.notas_tecnicas + ')</span>' : '');
-        info.append(badge, txt);
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.textContent = '✕';
-        btn.style.cssText = 'background:#fee2e2;color:#b91c1c;border:none;border-radius:4px;padding:3px 8px;font-weight:700;cursor:pointer;';
-        btn.onclick = () => { reqBorradorPartidas.splice(i, 1); reqRenderBorrador(); };
-        row.append(info, btn);
-        box.appendChild(row);
-    });
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(REQ_FAMILIAS_DEFAULT));
 }
+
+function reqSetCatalogoFamiliasLocal(lista) {
+  localStorage.setItem(REQ_FAMILIAS_KEY, JSON.stringify(lista));
+}
+
+async function reqSincronizarCatalogoFamiliasCloud() {
+  try {
+    const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+    if (!db) return;
+    const { data } = await db.from('pcmnexo_estado').select('data').eq('id', REQ_FAMILIAS_KEY).maybeSingle();
+    if (data && data.data) {
+      const parsed = typeof data.data === 'string' ? JSON.parse(data.data) : data.data;
+      if (Array.isArray(parsed) && parsed.length) reqSetCatalogoFamiliasLocal(parsed);
+    }
+  } catch (e) {}
+}
+
+function reqObtenerListaCompradores() {
+  const mapa = new Map();
+  const addUser = (nom, nomb) => {
+    const n = String(nom || '').trim();
+    const b = String(nomb || '').trim();
+    if (!n || !b) return;
+    if (!mapa.has(n)) mapa.set(n, { nomina: n, nombre: b });
+  };
+  try {
+    if (Array.isArray(window.COMPRADORES_CATALOGO)) window.COMPRADORES_CATALOGO.forEach(c => addUser(c.nomina, c.nombre));
+    if (typeof USUARIOS_SISTEMA !== 'undefined' && Array.isArray(USUARIOS_SISTEMA)) {
+      USUARIOS_SISTEMA.filter(u => /COMPRA|ADMIN|GEREN|ALMACEN/i.test((u.rol || '') + ' ' + (u.depto || '') + ' ' + (u.puesto || ''))).forEach(u => addUser(u.nomina, u.nombre));
+    }
+    if (Array.isArray(reqListaCache)) {
+      reqListaCache.forEach(r => {
+        if (r.comprador_nomina && r.comprador_nombre) addUser(r.comprador_nomina, r.comprador_nombre);
+        (r.partidas || []).forEach(p => { if (p.comprador_nomina && p.comprador_nombre) addUser(p.comprador_nomina, p.comprador_nombre); });
+      });
+    }
+    const ses = typeof reqGetSesion === 'function' ? reqGetSesion() : null;
+    if (ses && ses.nomina && ses.nomina !== '0000') addUser(ses.nomina, ses.nombre);
+  } catch (e) {}
+  return Array.from(mapa.values());
+}
+
+function reqBuscarCompradorPorFamilia(familia) {
+  const fam = reqNormFamilia(familia);
+  const cat = reqGetCatalogoFamilias();
+  const exact = cat.find(c => reqNormFamilia(c.familia) === fam);
+  if (exact && exact.nomina) return { nomina: exact.nomina, nombre: exact.nombre || '' };
+  const gen = cat.find(c => reqNormFamilia(c.familia) === 'GENERAL');
+  if (gen && gen.nomina) return { nomina: gen.nomina, nombre: gen.nombre || '' };
+  return { nomina: '', nombre: '' };
+}
+
+let reqCatalogoTemp = [];
+
+const REQ_FOLIO_CFG_KEY = 'pcm_req_folio_config_2027_v1';
+function reqGetFolioConfigLocal() {
+  try {
+    const raw = localStorage.getItem(REQ_FOLIO_CFG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      const s = parseInt(p.siguiente, 10);
+      return {
+        modo: p.modo === 'TIMESTAMP' ? 'TIMESTAMP' : 'CONSECUTIVO',
+        prefijo: String(p.prefijo ?? 'RPA'),
+        siguiente: Number.isFinite(s) && s >= 0 ? s : 0,
+        digitos: Math.min(10, Math.max(1, parseInt(p.digitos, 10) || 7)),
+        incluirFamilia: p.incluirFamilia !== false
+      };
+    }
+  } catch (e) {}
+  return { modo: 'CONSECUTIVO', prefijo: 'RPA', siguiente: 0, digitos: 7, incluirFamilia: true };
+}
+async function reqSyncFolioConfigCloud() {
+  const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+  let cfg = reqGetFolioConfigLocal();
+  if (db) {
+    try {
+      const { data } = await db.from('pcmnexo_estado').select('data').eq('id', REQ_FOLIO_CFG_KEY).maybeSingle();
+      if (data && data.data && typeof data.data === 'object') {
+        cfg = Object.assign(cfg, data.data);
+        localStorage.setItem(REQ_FOLIO_CFG_KEY, JSON.stringify(cfg));
+      }
+    } catch (e) {}
+  }
+  return cfg;
+}
+async function reqGuardarFolioConfigCloud(cfg) {
+  localStorage.setItem(REQ_FOLIO_CFG_KEY, JSON.stringify(cfg));
+  const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+  if (db) {
+    try {
+      await db.from('pcmnexo_estado').upsert({ id: REQ_FOLIO_CFG_KEY, data: cfg, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    } catch (e) {}
+  }
+}
+async function reqReservarFolioMaestro() {
+  const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+  let cfg = await reqSyncFolioConfigCloud();
+  if (cfg.modo !== 'CONSECUTIVO') {
+    const baseStamp = new Date().toISOString().slice(2,10).replace(/-/g,'') + '-' + Date.now().toString().slice(-5);
+    return { base: `REQ-${baseStamp}`, incluirFamilia: cfg.incluirFamilia };
+  }
+  for (let intento = 0; intento < 8; intento++) {
+    let actual = Math.max(0, parseInt(cfg.siguiente, 10) || 0);
+    let prevUpdated = null;
+    if (db) {
+      try {
+        const { data: row } = await db.from('pcmnexo_estado').select('data,updated_at').eq('id', REQ_FOLIO_CFG_KEY).maybeSingle();
+        if (row && row.data) {
+          cfg = Object.assign(cfg, row.data);
+          actual = Math.max(0, parseInt(cfg.siguiente, 10) || 0);
+          prevUpdated = row.updated_at || null;
+        }
+      } catch (e) {}
+    }
+    const candidato = `${cfg.prefijo}${String(actual).padStart(cfg.digitos, '0')}`;
+    let existeEnBd = false;
+    if (db) {
+      try {
+        const { data: dup } = await db.from('requisiciones_proyecto').select('id').ilike('folio', `${candidato}%`).limit(1);
+        if (Array.isArray(dup) && dup.length > 0) existeEnBd = true;
+      } catch (e) {}
+    }
+    const nextCfg = Object.assign({}, cfg, { siguiente: actual + 1 });
+    if (existeEnBd) { await reqGuardarFolioConfigCloud(nextCfg); cfg = nextCfg; continue; }
+    if (db && prevUpdated) {
+      const { data: upd } = await db.from('pcmnexo_estado').update({ data: nextCfg, updated_at: new Date().toISOString() }).eq('id', REQ_FOLIO_CFG_KEY).eq('updated_at', prevUpdated).select('id');
+      if (Array.isArray(upd) && upd.length > 0) { localStorage.setItem(REQ_FOLIO_CFG_KEY, JSON.stringify(nextCfg)); return { base: candidato, incluirFamilia: cfg.incluirFamilia }; }
+      await new Promise(r => setTimeout(r, 70));
+      continue;
+    }
+    await reqGuardarFolioConfigCloud(nextCfg);
+    return { base: candidato, incluirFamilia: cfg.incluirFamilia };
+  }
+  return { base: `${cfg.prefijo}${Date.now().toString().slice(-7)}`, incluirFamilia: cfg.incluirFamilia };
+}
+async function reqAbrirModalFolioConfig() {
+  const cfg = await reqSyncFolioConfigCloud();
+  const prev = document.getElementById('modal-req-folio-cfg');
+  if (prev) prev.remove();
+  const m = document.createElement('div');
+  m.id = 'modal-req-folio-cfg';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.86);z-index:100260;display:flex;align-items:center;justify-content:center;padding:1rem;';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#0f172a;color:#f8fafc;border:1px solid #38bdf8;border-radius:14px;max-width:520px;width:100%;padding:1.25rem;box-shadow:0 20px 50px rgba(0,0,0,0.7);';
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+      <h3 style="margin:0;font-size:1.05rem;color:#38bdf8;">🔢 Configurar Formato y Folio Inicial (2027)</h3>
+      <button type="button" id="btnCloseFolioCfg" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:700;">✕</button>
+    </div>
+    <p style="font-size:0.82rem;color:#cbd5e1;margin:0 0 0.85rem;">Arranque <strong>2027 desde 0 (RPA0000000)</strong>. Subfolios ligados: <code>RPA0000000.1-3-ELE</code> (o <code>RPA0000000</code> si es único). Se guarda en la nube con bloqueo multiusuario y <strong>no se resetea solo</strong>.</p>
+    <div style="display:grid;gap:0.75rem;font-size:0.85rem;">
+      <label style="display:flex;flex-direction:column;gap:4px;">
+        <span style="color:#94a3b8;font-weight:700;">Modo de Foliado:</span>
+        <select id="cfgFolioModo" style="padding:8px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;">
+          <option value="CONSECUTIVO" ${cfg.modo === 'CONSECUTIVO' ? 'selected' : ''}>Consecutivo Planta 2027 (Ej. RPA0000000)</option>
+          <option value="TIMESTAMP" ${cfg.modo === 'TIMESTAMP' ? 'selected' : ''}>Automático Fecha + Reloj (Ej. REQ-270101-44295)</option>
+        </select>
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 90px;gap:8px;">
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="color:#94a3b8;font-weight:700;">Prefijo:</span>
+          <input id="cfgFolioPrefijo" type="text" value="${cfg.prefijo}" style="padding:8px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="color:#94a3b8;font-weight:700;">Siguiente Folio #:</span>
+          <input id="cfgFolioSig" type="number" min="0" value="${cfg.siguiente}" style="padding:8px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;font-weight:800;" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px;">
+          <span style="color:#94a3b8;font-weight:700;">Dígitos:</span>
+          <input id="cfgFolioDig" type="number" min="1" max="10" value="${cfg.digitos}" style="padding:8px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;" />
+        </label>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input id="cfgFolioFam" type="checkbox" ${cfg.incluirFamilia ? 'checked' : ''} style="width:16px;height:16px;" />
+        <span>Incluir sufijo de familia cuando el folio sea único (ej. <code>RPA0000000-ELE</code>)</span>
+      </label>
+      <div id="cfgFolioPreview" style="background:#020617;border:1px dashed #38bdf8;border-radius:8px;padding:8px 12px;color:#4ade80;font-family:monospace;font-size:0.86rem;line-height:1.45;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" id="btnResetFolio0" style="background:#475569;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;">↺ Resetear a 0 (2027)</button>
+        <button type="button" id="btnSaveFolioCfg" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;">💾 Guardar Configuración</button>
+      </div>
+    </div>
+  `;
+  m.appendChild(card);
+  document.body.appendChild(m);
+  const updPrev = () => {
+    const md = document.getElementById('cfgFolioModo').value;
+    const pr = document.getElementById('cfgFolioPrefijo').value;
+    const rawS = parseInt(document.getElementById('cfgFolioSig').value, 10);
+    const sg = Number.isFinite(rawS) && rawS >= 0 ? rawS : 0;
+    const dg = Math.min(10, Math.max(1, parseInt(document.getElementById('cfgFolioDig').value, 10) || 7));
+    const incF = document.getElementById('cfgFolioFam').checked;
+    const baseEx = md === 'CONSECUTIVO' ? `${pr}${String(sg).padStart(dg, '0')}` : 'REQ-270101-44295';
+    const unicoEx = incF ? `${baseEx}-ELE` : baseEx;
+    const multiEx = `${baseEx}.1-3-ELE`;
+    document.getElementById('cfgFolioPreview').innerHTML = `Folio único: <strong>${unicoEx}</strong><br>Lista dividida (3 fam.): <strong>${multiEx}</strong>`;
+  };
+  ['cfgFolioModo','cfgFolioPrefijo','cfgFolioSig','cfgFolioDig','cfgFolioFam'].forEach(id => {
+    document.getElementById(id).oninput = updPrev;
+    document.getElementById(id).onchange = updPrev;
+  });
+  updPrev();
+  document.getElementById('btnCloseFolioCfg').onclick = () => m.remove();
+  document.getElementById('btnResetFolio0').onclick = () => { document.getElementById('cfgFolioPrefijo').value = 'RPA'; document.getElementById('cfgFolioSig').value = 0; document.getElementById('cfgFolioDig').value = 7; updPrev(); };
+  document.getElementById('btnSaveFolioCfg').onclick = async () => {
+    const rawS = parseInt(document.getElementById('cfgFolioSig').value, 10);
+    const nuevoCfg = {
+      modo: document.getElementById('cfgFolioModo').value,
+      prefijo: document.getElementById('cfgFolioPrefijo').value,
+      siguiente: Number.isFinite(rawS) && rawS >= 0 ? rawS : 0,
+      digitos: Math.min(10, Math.max(1, parseInt(document.getElementById('cfgFolioDig').value, 10) || 7)),
+      incluirFamilia: document.getElementById('cfgFolioFam').checked
+    };
+    await reqGuardarFolioConfigCloud(nuevoCfg);
+    m.remove();
+    alert('✅ Configuración 2027 guardada. Próximo folio base: ' + (nuevoCfg.modo === 'CONSECUTIVO' ? `${nuevoCfg.prefijo}${String(nuevoCfg.siguiente).padStart(nuevoCfg.digitos, '0')}` : 'Automático Fecha+Reloj'));
+  };
+}
+async function reqAbrirModalFamilias() {
+  await reqSincronizarCatalogoFamiliasCloud();
+  reqCatalogoTemp = reqGetCatalogoFamilias();
+  const comps = reqObtenerListaCompradores();
+  const selNew = document.getElementById('req-fam-nueva-comp');
+  if (selNew) {
+    selNew.innerHTML = '<option value="">-- Sin comprador asignado --</option>' +
+      comps.map(c => `<option value="${c.nomina}|${c.nombre}">${c.nombre} (#${c.nomina})</option>`).join('');
+  }
+  reqRenderEditorFamilias();
+  const modal = document.getElementById('req-modal-familias');
+  if (modal) modal.style.display = 'flex';
+}
+
+function reqCerrarModalFamilias() {
+  const modal = document.getElementById('req-modal-familias');
+  if (modal) modal.style.display = 'none';
+}
+
+function reqRenderEditorFamilias() {
+  const box = document.getElementById('req-fam-lista-editor');
+  if (!box) return;
+  const comps = reqObtenerListaCompradores();
+  box.innerHTML = '';
+  reqCatalogoTemp.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid; grid-template-columns:1fr 1.4fr auto; gap:0.5rem; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:0.45rem 0.65rem;';
+    const famInput = document.createElement('input');
+    famInput.className = 'req-input';
+    famInput.value = item.familia;
+    famInput.style.fontWeight = '700';
+    famInput.onchange = e => { reqCatalogoTemp[idx].familia = reqNormFamilia(e.target.value); };
+
+    const sel = document.createElement('select');
+    sel.className = 'req-input';
+    sel.innerHTML = '<option value="">-- Sin asignar --</option>' +
+      comps.map(c => `<option value="${c.nomina}|${c.nombre}" ${String(c.nomina) === String(item.nomina) ? 'selected' : ''}>${c.nombre} (#${c.nomina})</option>`).join('');
+    if (item.nomina && !comps.some(c => String(c.nomina) === String(item.nomina))) {
+      sel.innerHTML += `<option value="${item.nomina}|${item.nombre}" selected>${item.nombre || item.nomina} (#${item.nomina})</option>`;
+    }
+    sel.onchange = e => {
+      const [nom, nomb] = (e.target.value || '').split('|');
+      reqCatalogoTemp[idx].nomina = nom || '';
+      reqCatalogoTemp[idx].nombre = nomb || '';
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.textContent = '🗑️';
+    delBtn.style.cssText = 'background:#fee2e2; color:#b91c1c; border:none; border-radius:6px; padding:6px 9px; cursor:pointer; font-weight:700;';
+    delBtn.onclick = () => { reqCatalogoTemp.splice(idx, 1); reqRenderEditorFamilias(); };
+
+    row.append(famInput, sel, delBtn);
+    box.appendChild(row);
+  });
+}
+
+function reqAgregarFamiliaCatalogo() {
+  const inp = document.getElementById('req-fam-nueva-nombre');
+  const sel = document.getElementById('req-fam-nueva-comp');
+  const fam = reqNormFamilia(inp?.value || '');
+  if (!fam) { alert('Escribe el nombre de la familia (ej. HIDRAULICA).'); return; }
+  if (reqCatalogoTemp.some(c => reqNormFamilia(c.familia) === fam)) { alert('Esa familia ya existe en el catálogo.'); return; }
+  const [nom, nomb] = (sel?.value || '').split('|');
+  reqCatalogoTemp.push({ familia: fam, nomina: nom || '', nombre: nomb || '' });
+  if (inp) inp.value = '';
+  reqRenderEditorFamilias();
+}
+
+async function reqGuardarCatalogoFamilias() {
+  const limpio = reqCatalogoTemp
+    .map(c => ({ familia: reqNormFamilia(c.familia), nomina: String(c.nomina || '').trim(), nombre: String(c.nombre || '').trim() }))
+    .filter(c => c.familia);
+  reqSetCatalogoFamiliasLocal(limpio);
+  try {
+    const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+    if (db) {
+      await db.from('pcmnexo_estado').upsert({ id: REQ_FAMILIAS_KEY, data: limpio, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    }
+  } catch (e) {}
+  reqCerrarModalFamilias();
+  reqRenderBorrador();
+  alert('✅ Matriz Familia → Comprador guardada correctamente.');
+}
+function reqDescargarPlantillaCSV() {
+  const tpl = "\uFEFFFAMILIA,SKU,DESCRIPCION,MARCA,NUMERO_PARTE,CANTIDAD,UNIDAD,PRIORIDAD,OBSERVACIONES\nELECTRICO,MRO-1042,Sensor inductivo M18 24VDC PNP,IFM,IG5594,4,PZA,URGENTE,Paro Linea 2\nNEUMATICA,MRO-2089,Valvula solenoide 5/2 24VDC,FESTO,VUVG-L14,2,PZA,ALTA,Refaccion critica\nFERRETERIA,S/N,Tornillo Allen M8x40 inox,GENERICO,DIN-912,50,PZA,NORMAL,Montaje guarda";
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tpl], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'Plantilla_Requisicion_Materiales.csv';
+  a.click();
+}
+
+function reqImportarCSV(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    await reqSincronizarCatalogoFamiliasCloud();
+    const buf = ev.target.result;
+    let raw = new TextDecoder('utf-8').decode(buf);
+    if (raw.includes('\uFFFD')) raw = new TextDecoder('windows-1252').decode(buf);
+    raw = raw.replace(/^\uFEFF/, '');
+    const rows = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!rows.length) return;
+    const sep = (rows[0].split(';').length > rows[0].split(',').length) ? ';' : ',';
+    const parseLine = (line) => {
+      const out = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; }
+        else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; }
+        else { cur += ch; }
+      }
+      out.push(cur.trim());
+      return out.map(v => v.replace(/^"|"$/g, '').trim());
+    };
+    let added = 0, hasFamiliaCol = false;
+    rows.forEach((l, idx) => {
+      const cols = parseLine(l);
+      if (!cols.length) return;
+      const h0 = (cols[0] || '').toUpperCase(), h1 = (cols[1] || '').toUpperCase(), h2 = (cols[2] || '').toUpperCase();
+      if (idx === 0 && (h0 === 'FAMILIA' || h0 === 'SKU' || h0 === 'PARTIDA' || h0 === 'CODIGO' || h1.includes('DESCRIPC') || h2.includes('DESCRIPC'))) {
+        if (h0 === 'FAMILIA') hasFamiliaCol = true;
+        return;
+      }
+      if (hasFamiliaCol || cols.length >= 9) {
+        const familia = reqNormFamilia(cols[0] || 'GENERAL');
+        const sku = cols[1] || 'S/N', descripcion = cols[2] || '', marca = cols[3] || '', numParte = cols[4] || '';
+        const cantidad_solicitada = parseFloat(cols[5]) || 1, unidad = (cols[6] || 'PZA').toUpperCase();
+        const prioridad = cols[7] || '', desempeno = cols[8] || '';
+        const notas_tecnicas = [familia ? 'Fam: ' + familia : '', marca ? 'Marca: ' + marca : '', numParte ? 'N/P: ' + numParte : '', prioridad ? 'Prio: ' + prioridad : '', desempeno].filter(Boolean).join(' | ');
+        if (descripcion) { reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
+      } else if (cols.length >= 8) {
+        const familia = 'GENERAL', sku = cols[0] || 'S/N', descripcion = cols[1] || '', marca = cols[2] || '', numParte = cols[3] || '';
+        const cantidad_solicitada = parseFloat(cols[4]) || 1, unidad = (cols[5] || 'PZA').toUpperCase();
+        const prioridad = cols[6] || '', desempeno = cols[7] || '';
+        const notas_tecnicas = [marca ? 'Marca: ' + marca : '', numParte ? 'N/P: ' + numParte : '', prioridad ? 'Prio: ' + prioridad : '', desempeno].filter(Boolean).join(' | ');
+        if (descripcion) { reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
+      } else {
+        const familia = 'GENERAL';
+        let sku = cols[0] || 'S/N', descripcion = cols[1] || '';
+        let cantidad_solicitada = parseFloat(cols[2]) || 1, unidad = (cols[3] || 'PZA').toUpperCase(), notas_tecnicas = cols[4] || '';
+        if (!descripcion && sku && cols.length === 1) { descripcion = sku; sku = 'S/N'; }
+        if (descripcion) { reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
+      }
+    });
+    e.target.value = '';
+    reqRenderBorrador();
+    const fams = [...new Set(reqBorradorPartidas.map(p => reqNormFamilia(p.familia)))];
+    alert(added > 0 ? `Se cargaron ${added} partidas en ${fams.length} familia(s): ${fams.join(', ')}.` : 'No se detectaron partidas válidas en el CSV.');
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function reqRenderBorrador() {
+  const box = document.getElementById('req-borrador-lista'); if (!box) return;
+  box.innerHTML = '';
+  if (!reqBorradorPartidas.length) {
+    box.textContent = 'Sin partidas agregadas aún. Añade arriba o sube un archivo CSV ( FAMILIA,SKU,DESCRIPCION,MARCA,NUMERO_PARTE,CANTIDAD,UNIDAD,PRIORIDAD,OBSERVACIONES ).';
+    return;
+  }
+  const cat = reqGetCatalogoFamilias();
+  const famOptions = [...new Set([...cat.map(c => reqNormFamilia(c.familia)), ...reqBorradorPartidas.map(p => reqNormFamilia(p.familia)), 'GENERAL'])];
+  const grupos = {};
+  reqBorradorPartidas.forEach(p => { const f = reqNormFamilia(p.familia); grupos[f] = (grupos[f] || 0) + 1; });
+  const header = document.createElement('div');
+  header.style.cssText = 'font-size:0.8rem;font-weight:700;color:#1e293b;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
+  const resumenFams = Object.entries(grupos).map(([f, cnt]) => {
+    const comp = reqBuscarCompradorPorFamilia(f);
+    return `<span style="background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;padding:2px 8px;border-radius:999px;font-size:0.74rem;">${f} (${cnt}) → ${comp.nombre || 'Sin comprador'}</span>`;
+  }).join('');
+  header.innerHTML = `<span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">Partidas listadas: <span style="background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;">${reqBorradorPartidas.length}</span> ${resumenFams} <button type="button" id="btnAutoFamStock" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:3px 9px;font-size:0.74rem;font-weight:700;cursor:pointer;">🏷️ Detectar Familias desde Stock</button></span>`; setTimeout(() => { const bAuto = document.getElementById("btnAutoFamStock"); if (bAuto) bAuto.onclick = async () => { bAuto.disabled = true; bAuto.textContent = "⏳ Cruzando con Stock..."; await reqAutoAsignarFamiliasDesdeStock(); bAuto.disabled = false; bAuto.textContent = "🏷️ Detectar Familias desde Stock"; }; }, 0);
+  box.appendChild(header);
+  reqBorradorPartidas.forEach((p, i) => {
+    p.familia = reqNormFamilia(p.familia);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin-bottom:4px;background:#fff;font-size:0.82rem;gap:8px;';
+    const info = document.createElement('div');
+    info.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+    const badge = document.createElement('span');
+    badge.style.cssText = 'background:#1e3a8a;color:#fff;font-weight:700;font-family:monospace;padding:2px 7px;border-radius:4px;font-size:0.75rem;';
+    badge.textContent = '#' + (i + 1);
+    const famSel = document.createElement('select');
+    famSel.style.cssText = 'background:#f3e8ff;color:#6b21a8;border:1px solid #c084fc;border-radius:5px;font-weight:700;font-size:0.74rem;padding:2px 5px;cursor:pointer;';
+    famSel.innerHTML = famOptions.map(f => `<option value="${f}" ${f === p.familia ? 'selected' : ''}>${f}</option>`).join('');
+    famSel.onchange = e => { reqBorradorPartidas[i].familia = reqNormFamilia(e.target.value); reqRenderBorrador(); };
+    const txt = document.createElement('span');
+    txt.innerHTML = '<strong>[' + (p.sku || 'S/N') + ']</strong> ' + p.descripcion + ' — <strong>' + p.cantidad_solicitada + ' ' + (p.unidad || 'PZA') + '</strong>' + (p.notas_tecnicas ? ' <span style="color:#64748b;">(' + p.notas_tecnicas + ')</span>' : '');
+    info.append(badge, famSel, txt);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = '✕';
+    btn.style.cssText = 'background:#fee2e2;color:#b91c1c;border:none;border-radius:4px;padding:3px 8px;font-weight:700;cursor:pointer;';
+    btn.onclick = () => { reqBorradorPartidas.splice(i, 1); reqRenderBorrador(); };
+    row.append(info, btn);
+    box.appendChild(row);
+  });
+}
+
 function reqLimpiarBorrador() { reqBorradorPartidas = []; reqRenderBorrador(); }
 async function guardarRequisicionCompleta() {
   try {
@@ -2248,29 +2803,108 @@ async function guardarRequisicionCompleta() {
     if (!ot || !proyecto || !fecha_requerida) { alert('Falta seleccionar: OT (' + ot + '), Proyecto (' + proyecto + ') o Fecha Requerida.'); return; }
     if (!reqBorradorPartidas.length && (document.getElementById('req-p-desc')?.value || '').trim()) reqAgregarPartidaBorrador();
     if (!reqBorradorPartidas.length) { alert('Agrega al menos una partida de material.'); return; }
+
+    await reqSincronizarCatalogoFamiliasCloud();
     const u = reqGetSesion();
-    const folio = 'REQ-' + new Date().toISOString().slice(2,10).replace(/-/g,'') + '-' + Date.now().toString().slice(-5);
-    const { data: reqData, error: reqErr } = await db.from('requisiciones_proyecto').insert([{
-      folio, proyecto, ot, fecha_requerida,
-      estatus: 'PENDIENTE_AUTORIZACION',
-      solicitante_nomina: u.nomina,
-      solicitante_nombre: u.nombre
-    }]).select().single();
-    if (reqErr) { alert('Supabase rechazó el encabezado: ' + reqErr.message + ' (' + (reqErr.details||'') + ')'); return; }
-    const rows = reqBorradorPartidas.map(p => ({
-      requisicion_id: reqData.id,
-      sku: p.sku || 'S/N',
-      descripcion: p.descripcion,
-      unidad: p.unidad || 'PZA',
-      cantidad_solicitada: Number(p.cantidad_solicitada) || 1,
-      cantidad_recibida: 0,
-      notas_tecnicas: String(p.notas_tecnicas || '').trim() || ''
-    }));
-    const { error: partErr } = await db.from('requisiciones_proyecto_partidas').insert(rows);
-    if (partErr) { alert('Supabase rechazó las partidas: ' + partErr.message + ' (' + (partErr.details||'') + ')'); return; }
-    reqLimpiarBorrador();
-    await cargarRequisicionesProyecto();
-    alert('✅ Requisición ' + folio + ' generada correctamente.');
+    const modo = document.getElementById('req-modo-folio')?.value || 'POR_FAMILIA';
+    const baseStamp = new Date().toISOString().slice(2,10).replace(/-/g,'') + '-' + Date.now().toString().slice(-5);
+
+    if (modo === 'POR_FAMILIA') {
+      const porFamilia = new Map();
+      reqBorradorPartidas.forEach(p => {
+        const f = reqNormFamilia(p.familia);
+        if (!porFamilia.has(f)) porFamilia.set(f, []);
+        porFamilia.get(f).push(p);
+      });
+
+    const foliosCreados = []; const maestroObj = await reqReservarFolioMaestro(); const totalSubfolios = porFamilia.size;
+      let idxFam = 0;
+      for (const [familia, items] of porFamilia.entries()) {
+        idxFam++;
+      const codFam = familia.slice(0, 3).replace(/[^A-Z0-9]/g, 'X');
+      const folio = totalSubfolios > 1 ? `${maestroObj.base}.${idxFam}-${totalSubfolios}-${codFam}` : (maestroObj.incluirFamilia ? `${maestroObj.base}-${codFam}` : maestroObj.base);
+        const comp = reqBuscarCompradorPorFamilia(familia);
+        const headerPayload = {
+          folio,
+          proyecto: `${proyecto} [${familia}]`,
+          ot,
+          fecha_requerida,
+          estatus: 'PENDIENTE_AUTORIZACION',
+          solicitante_nomina: u.nomina,
+          solicitante_nombre: u.nombre
+        };
+        if (comp.nomina) {
+          headerPayload.comprador_nomina = comp.nomina;
+          headerPayload.comprador_nombre = comp.nombre;
+        }
+        const { data: reqData, error: reqErr } = await db.from('requisiciones_proyecto').insert([headerPayload]).select().single();
+        if (reqErr) { alert(`Supabase rechazó el folio de familia ${familia}: ${reqErr.message}`); return; }
+
+        const rows = items.map(p => {
+          const notaBase = String(p.notas_tecnicas || '').trim();
+          const notaFinal = notaBase.includes('Fam:') ? notaBase : [`Fam: ${familia}`, notaBase].filter(Boolean).join(' | ');
+          const rowObj = {
+            requisicion_id: reqData.id,
+            familia: familia,
+            sku: p.sku || 'S/N',
+            descripcion: p.descripcion,
+            unidad: p.unidad || 'PZA',
+            cantidad_solicitada: Number(p.cantidad_solicitada) || 1,
+            cantidad_recibida: 0,
+            notas_tecnicas: notaFinal
+          };
+          if (comp.nomina) {
+            rowObj.comprador_nomina = comp.nomina;
+            rowObj.comprador_nombre = comp.nombre;
+          }
+          return rowObj;
+        });
+
+        const { error: partErr } = await db.from('requisiciones_proyecto_partidas').insert(rows);
+        if (partErr) { alert(`Supabase rechazó las partidas de ${familia}: ${partErr.message}`); return; }
+        foliosCreados.push(`• ${folio} (${familia}: ${items.length} part. → ${comp.nombre || 'Sin comprador'})`);
+      }
+
+      reqLimpiarBorrador();
+      await cargarRequisicionesProyecto();
+      alert(`✅ Se generaron ${foliosCreados.length} folio(s) por familia:\n\n${foliosCreados.join('\n')}`);
+    } else {
+      const _mUnico = await reqReservarFolioMaestro(); const folio = _mUnico.base;
+      const { data: reqData, error: reqErr } = await db.from('requisiciones_proyecto').insert([{
+        folio, proyecto, ot, fecha_requerida,
+        estatus: 'PENDIENTE_AUTORIZACION',
+        solicitante_nomina: u.nomina,
+        solicitante_nombre: u.nombre
+      }]).select().single();
+      if (reqErr) { alert('Supabase rechazó el encabezado: ' + reqErr.message + ' (' + (reqErr.details||'') + ')'); return; }
+
+      const rows = reqBorradorPartidas.map(p => {
+        const fam = reqNormFamilia(p.familia);
+        const comp = reqBuscarCompradorPorFamilia(fam);
+        const notaBase = String(p.notas_tecnicas || '').trim();
+        const notaFinal = notaBase.includes('Fam:') ? notaBase : [`Fam: ${fam}`, notaBase].filter(Boolean).join(' | ');
+        const rowObj = {
+          requisicion_id: reqData.id,
+          familia: fam,
+          sku: p.sku || 'S/N',
+          descripcion: p.descripcion,
+          unidad: p.unidad || 'PZA',
+          cantidad_solicitada: Number(p.cantidad_solicitada) || 1,
+          cantidad_recibida: 0,
+          notas_tecnicas: notaFinal
+        };
+        if (comp.nomina) {
+          rowObj.comprador_nomina = comp.nomina;
+          rowObj.comprador_nombre = comp.nombre;
+        }
+        return rowObj;
+      });
+      const { error: partErr } = await db.from('requisiciones_proyecto_partidas').insert(rows);
+      if (partErr) { alert('Supabase rechazó las partidas: ' + partErr.message + ' (' + (partErr.details||'') + ')'); return; }
+      reqLimpiarBorrador();
+      await cargarRequisicionesProyecto();
+      alert('✅ Requisición consolidada ' + folio + ' generada correctamente.');
+    }
   } catch (e) {
     alert('Error inesperado al guardar: ' + (e.message || e));
     console.error(e);
@@ -2792,14 +3426,29 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         const db = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
         bSaveCompra.disabled = true;
         bSaveCompra.textContent = '⏳ Guardando avance...';
-        const tareas = items.map(it => {
+        const uActualSave = (typeof getUserActual === 'function') ? getUserActual() : { nom: '' };
+          const asigMapSave = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
+          const folioSave = String(r.folio || r.codigo || 'FOLIO').toUpperCase();
+          const selsPartida = Array.from(document.querySelectorAll('select.sel-comprador-partida')).filter(s => s.getClientRects().length > 0);
+          const tareas = items.map((it, idx) => {
             const baseNotas = (it.rawNotas || '').replace(/\[COTIZADO\]/g, '').trim();
             const nuevasNotas = it.cotizado ? ('[COTIZADO] ' + baseNotas).trim() : baseNotas;
             it.rawNotas = nuevasNotas;
+            const selDom = selsPartida.find(s => String(s.dataset.partidaIdx) === String(idx)) || selsPartida[idx];
+            const compNom = selDom ? String(selDom.value || '').trim() : String(asigMapSave[folioSave + '::' + idx] || it.comprador_nomina || '').trim();
+            it.comprador_nomina = compNom || null;
             const origP = (r.partidas || []).find(p => String(p.id) === String(it.id));
-            if (origP) origP.notas_tecnicas = nuevasNotas;
-            return (db && it.id) ? db.from('requisiciones_proyecto_partidas').update({ notas_tecnicas: nuevasNotas }).eq('id', it.id) : Promise.resolve();
-        });
+            if (origP) {
+              origP.notas_tecnicas = nuevasNotas;
+              origP.comprador_nomina = compNom || null;
+            }
+            const payload = {
+              notas_tecnicas: nuevasNotas,
+              comprador_nomina: compNom || null,
+              modificado_por_nomina: uActualSave.nom || null
+            };
+            return (db && it.id) ? db.from('requisiciones_proyecto_partidas').update(payload).eq('id', it.id) : Promise.resolve();
+          });
         for (let i = 0; i < tareas.length; i += 10) { await Promise.all(tareas.slice(i, i + 10)); }
         bSaveCompra.disabled = false;
         bSaveCompra.textContent = '💾 Guardar Avance Compra';
@@ -2808,7 +3457,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         if (typeof renderTVCompras === 'function') renderTVCompras();
         alert('✅ Avance de compra guardado (' + items.filter(x => x.cotizado).length + ' de ' + items.length + ' partidas colocadas).');
     };
-    btns.append(bSaveCompra, bCsv, bPdf, bClose); hdr.append(h3, btns);
+    if (cat !== 'SURTIDO' && cat !== 'PENDIENTES') btns.append(bSaveCompra); btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
     const progWrap = document.createElement('div');
     progWrap.style.cssText = 'padding:0.75rem 1.25rem;background:#0b1120;border-bottom:1px solid #334155;';
     const progTop = document.createElement('div');
@@ -2822,7 +3471,21 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
     progFill.style.cssText = 'height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#22c55e,#eab308);transition:width 0.25s ease;box-shadow:0 0 10px rgba(34,197,94,0.6);';
     progTrack.appendChild(progFill);
     progWrap.append(progTop, progTrack);
+    if (cat === 'PENDIENTES') progWrap.style.display = 'none';
     function syncBarraCompra() {
+      if (cat === 'SURTIDO') {
+        const allP = lista.flatMap(r => r.partidas || []);
+        const totP = allP.length;
+        const entP = allP.filter(p => !(p.notas_tecnicas || '').includes('[PEND_ENTREGA]')).length;
+        const pctS = totP > 0 ? Math.round((entP / totP) * 100) : 100;
+        const parciales = lista.filter(r => (r.partidas || []).some(p => (p.notas_tecnicas || '').includes('[PEND_ENTREGA]'))).length;
+        progFill.style.background = 'linear-gradient(90deg,#059669,#10b981,#34d399)';
+        progFill.style.width = pctS + '%';
+        progLbl.textContent = '📦 Avance de Entrega / Surtido Final: ' + pctS + '% (' + entP + ' de ' + totP + ' partidas entregadas)';
+        progFaltan.textContent = parciales > 0 ? '⚠️ ' + parciales + ' folio(s) con entrega parcial' : '✅ 100% Entregado y Surtido';
+        progFaltan.style.color = parciales > 0 ? '#fbbf24' : '#4ade80';
+        return;
+      }
         const cCount = items.filter(x => x.cotizado).length;
         const faltan = items.length - cCount;
         const pctC = calcPctCompra();
@@ -2836,23 +3499,53 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         const body = document.createElement('div'); body.style.cssText = 'padding:1rem;overflow-y:auto;flex:1;';
         const tbl = document.createElement('table'); tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.85rem;';
         const hr = tbl.createTHead().insertRow(); hr.style.cssText = 'border-bottom:1px solid #475569;color:#94a3b8;text-align:left;';
-        ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Compra / OC', '% Surtido', 'Estatus', 'Contenido'].forEach(t => { const th = document.createElement('th'); th.style.padding = '8px'; th.textContent = t; hr.appendChild(th); });
+        (cat === 'SURTIDO' ? ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Entrega / Surtido', 'Condición Entrega', 'Recepción / Parcial'] : ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Compra / OC', '% Surtido', 'Estatus', 'Contenido']).forEach(t => { const th = document.createElement('th'); th.style.padding = '8px'; th.textContent = t; hr.appendChild(th); });
         const tb = tbl.createTBody();
-        lista.forEach((r, idxReq) => {
-            const tr = tb.insertRow(); tr.style.borderBottom = '1px solid #1e293b';
-            const cNum = tr.insertCell(); cNum.style.cssText = 'padding:8px;font-weight:700;color:#94a3b8;'; cNum.textContent = '#' + (idxReq + 1); const c0 = tr.insertCell(); c0.style.cssText = 'padding:8px;font-family:monospace;font-weight:700;color:#38bdf8;'; c0.textContent = r.folio;
-            const c1 = tr.insertCell(); c1.style.padding = '8px'; c1.textContent = r.proyecto_ot || '';
-            const c2 = tr.insertCell(); c2.style.padding = '8px'; c2.textContent = r.solicitante_nombre || '';
-            const c3 = tr.insertCell(); c3.style.cssText = 'padding:8px;font-weight:700;'; c3.textContent = (r.partidas || []).length + ' partidas';
-            const c4 = tr.insertCell(); c4.style.padding = '8px'; c4.textContent = r.estatus;
-        });
+    lista.forEach((r, idxReq) => {
+      const tr = tbl.insertRow(); tr.style.borderBottom = '1px solid #1e293b';
+      tr.dataset.folio = r.folio || '';
+      const cNum = tr.insertCell(); cNum.style.cssText = 'padding:8px;font-weight:700;color:#94a3b8;'; cNum.textContent = '#' + (idxReq + 1);
+      const c0 = tr.insertCell(); c0.style.cssText = 'padding:8px;font-family:monospace;font-weight:700;color:#38bdf8;'; c0.textContent = r.folio;
+      const c1 = tr.insertCell(); c1.style.padding = '8px'; c1.textContent = r.proyecto_ot || r.proyecto || '';
+      const c2 = tr.insertCell(); c2.style.padding = '8px'; c2.textContent = r.solicitante_nombre || '';
+      const c3 = tr.insertCell(); c3.style.cssText = 'padding:8px;font-weight:700;'; c3.textContent = (r.partidas || []).length + ' partidas';
+      if (cat === 'SURTIDO') {
+        const ps = r.partidas || [];
+        const tSol = ps.reduce((a, b) => a + (Number(b.cantidad_solicitada) || 0), 0);
+        const tRec = ps.reduce((a, b) => a + (Number(b.cantidad_recibida) || 0), 0);
+        const pctS = tSol > 0 ? Math.min(100, Math.round((tRec / tSol) * 100)) : 100;
+        const esParcial = tSol > 0 && tRec < tSol;
+        const cPct = tr.insertCell(); cPct.style.cssText = 'padding:8px;font-weight:800;color:' + (esParcial ? '#fbbf24' : '#34d399') + ';';
+        cPct.innerHTML = pctS + '% <span style="font-size:0.74rem;color:#94a3b8;">(' + tRec + '/' + tSol + ')</span>';
+        const cCond = tr.insertCell(); cCond.style.cssText = 'padding:8px;font-weight:700;';
+        cCond.innerHTML = esParcial
+          ? '<span style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid #f59e0b;padding:2px 8px;border-radius:999px;font-size:0.74rem;">⚠️ ENTREGA PARCIAL</span>'
+          : '<span style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;padding:2px 8px;border-radius:999px;font-size:0.74rem;">✅ SURTIDA 100%</span>';
+        const cAcc = tr.insertCell(); cAcc.style.cssText = 'padding:8px;';
+        const bParc = document.createElement('button');
+        bParc.type = 'button';
+        bParc.textContent = '📦 Entrega / Parcial';
+        bParc.style.cssText = 'background:#059669;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;';
+        bParc.onclick = () => {
+          m.remove();
+          const tvOv = document.getElementById('tv-compras-overlay');
+          if (tvOv) tvOv.style.display = 'none';
+          if (typeof abrirModalRecepcion === 'function') { abrirModalRecepcion(r.id); return; }
+          const inpBusq = document.getElementById('req-filtro-texto');
+          if (inpBusq) { inpBusq.value = r.folio; if (typeof renderTablaRequisiciones === 'function') renderTablaRequisiciones(); }
+        };
+        cAcc.appendChild(bParc);
+      } else {
+        const c4 = tr.insertCell(); c4.style.padding = '8px'; c4.textContent = r.estatus;
+      }
+    });
         body.appendChild(tbl); card.append(hdr, progWrap, body); m.appendChild(card); document.body.appendChild(m); if (typeof syncBarraCompra === 'function') { try { syncBarraCompra(); } catch(e) {} }
     };
 
     setInterval(() => {
-        [['tv-kpi-pendientes', 'PENDIENTES', '#ca8a04'], ['tv-kpi-proceso', 'COMPRAS', '#2563eb'], ['tv-kpi-compras', 'COMPRAS', '#2563eb'], ['tv-kpi-oc', 'COMPRAS', '#2563eb'], ['tv-kpi-encompras', 'COMPRAS', '#2563eb'], ['tv-kpi-urgentes', 'URGENTES', '#dc2626'], ['tv-kpi-surtido', 'SURTIDO', '#16a34a']].forEach(([kid, cat, bg]) => {
+        [['tv-kpi-pendientes', 'PENDIENTES', '#ca8a04'], ['tv-kpi-proceso', 'COMPRAS', '#2563eb'], ['tv-kpi-compras', 'COMPRAS', '#2563eb'], ['tv-kpi-comprado', 'COMPRAS', '#2563eb'], ['tv-kpi-oc', 'COMPRAS', '#2563eb'], ['tv-kpi-encompras', 'COMPRAS', '#2563eb'], ['tv-kpi-urgentes', 'URGENTES', '#dc2626'], ['tv-kpi-surtido', 'SURTIDO', '#16a34a']].forEach(([kid, cat, bg]) => {
             const el = document.getElementById(kid);
-            if (el && el.parentElement && !el.parentElement.querySelector('.btn-tv-rev')) {
+            const cardBox = el ? (el.closest('[id^="tv-kpi-"]') || el.parentElement) : null; if (cardBox && !cardBox.dataset.tvCardClick) { cardBox.dataset.tvCardClick = '1'; cardBox.style.cursor = 'pointer'; cardBox.addEventListener('click', (ev) => { if (ev.target && ev.target.closest('button')) return; window.tvRevisarEstatus(cat); }); } if (el && el.parentElement && !el.parentElement.querySelector('.btn-tv-rev')) {
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'btn-tv-rev'; b.textContent = '🔍 Revisar / PDF / CSV';
                 b.style.cssText = 'margin-top:8px;background:' + bg + ';color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;display:inline-block;';
@@ -2866,7 +3559,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
             const cot = rObj.partidas.filter(p => (p.notas_tecnicas || '').includes('[COTIZADO]')).length;
             const pctC = Math.round((cot / rObj.partidas.length) * 100);
             if (!tds[4].dataset.baseSurt) tds[4].dataset.baseSurt = (tds[4].textContent || '0%').trim();
-            tds[4].textContent = 'Compra: ' + pctC + '% | Surt: ' + tds[4].dataset.baseSurt;
+            tds[4].innerHTML = '<span style="color:#38bdf8;font-weight:700;">🛒 Compra: ' + pctC + '%</span> <span style="color:#64748b;">|</span> <span style="color:#34d399;font-weight:700;">📦 Entrega: ' + tds[4].dataset.baseSurt + '</span>';
         }
     }
 });
@@ -2881,7 +3574,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
             const cot = rObj.partidas.filter(p => (p.notas_tecnicas || '').includes('[COTIZADO]')).length;
             const pctC = Math.round((cot / rObj.partidas.length) * 100);
             if (!tds[4].dataset.baseSurt) tds[4].dataset.baseSurt = (tds[4].textContent || '0%').trim();
-            tds[4].textContent = 'Compra: ' + pctC + '% | Surt: ' + tds[4].dataset.baseSurt;
+            tds[4].innerHTML = '<span style="color:#38bdf8;font-weight:700;">🛒 Compra: ' + pctC + '%</span> <span style="color:#64748b;">|</span> <span style="color:#34d399;font-weight:700;">📦 Entrega: ' + tds[4].dataset.baseSurt + '</span>';
         }
     }
 }); } }); }, 600);
@@ -2903,7 +3596,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
   .splash-topbar.visible { opacity: 1; }
   .splash-ver { background: rgba(2,132,199,0.18); color: #38BDF8; border: 1px solid #0284C7; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; }
   .splash-skip { background: rgba(255,255,255,0.08); color: #CBD5E1; border: 1px solid rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 18px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
-  .splash-stage { position: relative; width: 320px; height: 250px; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
+  .splash-stage img { border: 0; outline: none; background: transparent; } .splash-stage { position: relative; width: 320px; height: 250px; display: flex; align-items: center; justify-content: center; margin: 6px 0; }
   .splash-radar { position: absolute; width: 280px; height: 280px; opacity: 0; transform: scale(0.75); transition: all 0.5s cubic-bezier(0.22,1,0.36,1); pointer-events: none; }
   .splash-radar.visible { opacity: 1; transform: scale(1); }
   .splash-floor { position: absolute; bottom: -26px; width: 280px; height: 80px; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }
@@ -2953,12 +3646,12 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
     </div>
 
     <div class="splash-stage">
-      <img id="splashRadarImg" class="splash-radar" alt="" />
-      <img id="splashFloorImg" class="splash-floor" alt="" />
+      <img id="splashRadarImg" class="splash-radar" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
+      <img id="splashFloorImg" class="splash-floor" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
 
       <div class="splash-jumbo-wrap" id="splashJumboWrap">
-        <img id="splashJumboImg" style="width:100%; height:100%; object-fit:contain;" alt="" />
-        <img id="splashStampImg" class="splash-stamp" style="object-fit:contain;" alt="": />
+        <img id="splashJumboImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="width:100%; height:100%; object-fit:contain; border:0; outline:none;" alt="" />
+        <img id="splashStampImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="splash-stamp" style="object-fit:contain; border:0; outline:none;" alt="" />
       </div>
 
       <div class="splash-badge" id="splashBadge1" style="top:4px; left:-4px; color:#F0F9FF;">
@@ -4097,8 +4790,32 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
     </div>
     <div class="req-top-btns" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
       <button type="button" class="req-btn" onclick="cargarRequisicionesProyecto()" style="background:#e2e8f0; color:#0f172a;">🔄 Actualizar</button>
+      <button type="button" class="req-btn" onclick="reqAbrirModalFamilias()" style="background:#7c3aed; color:#fff;">⚙️ Familias / Compradores</button> <button type="button" class="req-btn" onclick="reqAbrirModalFolioConfig()" style="background:#0369a1;color:#fff;margin-left:6px;">🔢 Folio Inicial</button>
       <button type="button" class="req-btn" onclick="descargarReporteSurtidoCSV()" style="background:#059669; color:#fff;">📊 Descargar % Surtido (CSV)</button>
       <button type="button" class="req-btn" onclick="abrirTvCompras()" style="background:#0f172a; color:#38bdf8; border:2px solid #38bdf8;">📺 PANTALLA TV 50"</button>
+    </div>
+  </div>
+
+  <!-- Modal Catalogo Familia -> Comprador -->
+  <div id="req-modal-familias" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+    <div style="background:#fff; border-radius:14px; max-width:680px; width:100%; max-height:88vh; overflow:auto; padding:1.25rem; box-shadow:0 20px 45px rgba(0,0,0,0.3);">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem; margin-bottom:1rem;">
+        <div>
+          <h3 style="margin:0; font-size:1.1rem; color:#0f172a;">⚙️ Catálogo: Familia de Material → Comprador</h3>
+          <div style="font-size:0.78rem; color:#64748b;">Asigna qué comprador atiende automáticamente cada familia importada desde CSV o captura manual.</div>
+        </div>
+        <button type="button" onclick="reqCerrarModalFamilias()" style="background:#f1f5f9; border:none; border-radius:8px; padding:6px 10px; font-weight:800; cursor:pointer;">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1.3fr auto; gap:0.5rem; margin-bottom:0.9rem; background:#f8fafc; padding:0.75rem; border-radius:8px; border:1px solid #cbd5e1;">
+        <input id="req-fam-nueva-nombre" class="req-input" type="text" placeholder="Ej. HIDRAULICA" style="text-transform:uppercase;">
+        <select id="req-fam-nueva-comp" class="req-input"></select>
+        <button type="button" class="req-btn" onclick="reqAgregarFamiliaCatalogo()" style="background:#7c3aed; color:#fff;">➕ Agregar</button>
+      </div>
+      <div id="req-fam-lista-editor" style="display:flex; flex-direction:column; gap:0.45rem; margin-bottom:1rem;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem; border-top:1px solid #e2e8f0; padding-top:0.75rem;">
+        <button type="button" class="req-btn" onclick="reqCerrarModalFamilias()" style="background:#e2e8f0; color:#334155;">Cancelar</button>
+        <button type="button" class="req-btn" onclick="reqGuardarCatalogoFamilias()" style="background:#059669; color:#fff;">💾 Guardar Matriz de Compradores</button>
+      </div>
     </div>
   </div>
 
@@ -4108,10 +4825,11 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
       <h3 style="margin:0; font-size:1.05rem; color:#1e293b;">➕ Nueva Requisición por OT / Proyecto</h3>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
         <button type="button" class="req-btn" onclick="reqToggleAltaOT()" style="background:#f1f5f9; color:#0369a1; border:1px solid #bae6fd; font-size:0.82rem; padding:0.45rem 0.75rem;">➕ Alta Rápida OT / Proyecto</button>
-        <label class="req-btn" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:0.82rem; padding:0.45rem 0.75rem; margin:0;">
+        <label class="req-btn" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:0.82rem; padding:0.45rem 0.75rem; margin:0; cursor:pointer;">
           📥 Cargar CSV Material
-          <input type="file" id="req-csv-input" accept=".csv,.txt" onchange="reqImportarCSV(event)" style="display:none;"></label><button type="button" class="req-btn" onclick="reqDescargarPlantillaCSV()" style="background:#f8fafc;color:#475569;border:1px solid #cbd5e1;font-size:0.82rem;padding:0.45rem 0.75rem;">📄 Plantilla CSV</button><span style="display:none;">
+          <input type="file" id="req-csv-input" accept=".csv,.txt" onchange="reqImportarCSV(event)" style="display:none;">
         </label>
+        <button type="button" class="req-btn" onclick="reqDescargarPlantillaCSV()" style="background:#f8fafc;color:#475569;border:1px solid #cbd5e1;font-size:0.82rem;padding:0.45rem 0.75rem;">📄 Plantilla CSV</button>
       </div>
     </div>
 
@@ -4154,9 +4872,18 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
       <div id="req-borrador-lista" style="margin-top:0.75rem; font-size:0.88rem; color:#475569;">Sin partidas agregadas aún. Añade arriba o sube un archivo CSV (<code>SKU,DESCRIPCION,CANTIDAD,UNIDAD,NOTAS</code>).</div>
     </div>
 
-    <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
-      <button type="button" class="req-btn" onclick="reqLimpiarBorrador()" style="background:#e2e8f0; color:#334155;">Limpiar</button>
-      <button type="button" class="req-btn" onclick="guardarRequisicionCompleta()" style="background:#0284c7; color:#fff; padding:0.75rem 1.4rem; font-size:1rem;">💾 Generar Folio de Requisición</button>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.7rem 0.9rem;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+        <span style="font-size:0.82rem; font-weight:800; color:#1e293b;">🗂️ Modo de generación:</span>
+        <select id="req-modo-folio" class="req-input" style="width:auto; font-size:0.84rem; font-weight:700; background:#fff; border-color:#93c5fd; color:#1e3a8a;">
+          <option value="POR_FAMILIA">Dividir en 1 Folio por cada Familia (Auto-asigna Comprador)</option>
+          <option value="CONSOLIDADO">Un único Folio consolidado (Asigna Comprador por partida)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:0.65rem;">
+        <button type="button" class="req-btn" onclick="reqLimpiarBorrador()" style="background:#e2e8f0; color:#334155;">Limpiar</button>
+        <button type="button" class="req-btn" onclick="guardarRequisicionCompleta()" style="background:#0284c7; color:#fff; padding:0.7rem 1.3rem; font-size:0.96rem;">💾 Generar Requisición(es)</button>
+      </div>
     </div>
   </div>
 
@@ -4573,7 +5300,7 @@ VLV-NDL-SS-12,Válvula de Aguja 1/2 NPT 6000 PSI,4,PZA,Instrumentación,Gaveta I
       </div>
 
       <div style="margin-bottom:14px;">
-        <label class="data-label" for="stockGenCsvTextArea" style="margin-bottom:4px; display:block;">Contenido CSV (Columnas: codigo, descripcion, grupo, ubicacion, stock, costo, unidad):</label>
+        <label class="data-label" for="stockGenCsvTextArea" style="margin-bottom:4px; display:block;">Contenido CSV (Columnas: codigo, descripcion, familia, ubicacion, stock, costo, unidad):</label>
         <textarea id="stockGenCsvTextArea" class="input mono-val" rows="6" style="font-size:0.8rem; width:100%; resize:vertical;" placeholder="codigo,descripcion,grupo,ubicacion,stock,costo,unidad
 ALM-MEC-6205,Rodamiento SKF 6205-2RSH C3,Rodamientos SKF,Estante M-01 / G04,30,380,PZA
 ALM-RET-3552,Retén Viton 35x52x8 Doble Labio,Retenes Viton,Estante M-02 / G12,20,145,PZA
@@ -6625,6 +7352,9 @@ function renderComedorHistory() {
       const mode = document.querySelector('input[name="stockGenUpdateMode"]:checked')?.value || 'SUMAR';
 
       let startIndex = 0;
+    let idxColFam = 2;
+    const _hdrFamIdx = rows[0].map(c => String(c || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')).findIndex(h => h === 'familia' || h === 'grupo' || h === 'rama_especialidad' || h === 'categoria');
+    if (_hdrFamIdx >= 0) { idxColFam = _hdrFamIdx; startIndex = 1; }
       const first = rows[0].map(c => c.toLowerCase());
       if (first.includes('codigo') || first.includes('id') || first.includes('descripcion') || first.includes('nombre') || first.includes('stock')) {
         startIndex = 1;
@@ -6641,7 +7371,7 @@ function renderComedorHistory() {
 
         const codigo = (r[0] || '').trim();
         const desc = (r[1] || 'Material sin descripción').trim();
-        const grupo = (r[2] || 'Materiales Generales').trim();
+        const rawFamVal = (r[idxColFam] || '').trim(); const grupo = rawFamVal ? (typeof reqNormFamilia === 'function' ? reqNormFamilia(rawFamVal) : rawFamVal.toUpperCase()) : 'GENERAL';
         const ubicacion = (r[3] || 'Estante General').trim();
         const stock = parseFloat(r[4]) || 0;
         const costo = parseFloat(r[5]) || 0;
@@ -6772,7 +7502,22 @@ function renderComedorHistory() {
   let _mroSearchTimer = null;
 let _mroTotalNube = 28737;
 
+function syncAlmacenFamiliasSelect() {
+  const sel = document.getElementById('mroRamaFilter');
+  if (!sel || typeof reqGetCatalogoFamilias !== 'function') return;
+  const fams = reqGetCatalogoFamilias().map(x => reqNormFamilia(x.familia)).filter(Boolean);
+  const actuales = new Set(Array.from(sel.options).map(o => String(o.value || '').toUpperCase()));
+  fams.forEach(fam => {
+    if (!actuales.has(fam)) {
+      const opt = document.createElement('option');
+      opt.value = fam;
+      opt.textContent = '🏷️ Familia: ' + fam;
+      sel.appendChild(opt);
+    }
+  });
+}
 function renderMroCatalog() {
+  syncAlmacenFamiliasSelect();
   clearTimeout(_mroSearchTimer);
   _mroSearchTimer = setTimeout(_ejecutarBusquedaMroNube, 280);
 }
@@ -12301,25 +13046,49 @@ setInterval(() => {
 
   async function renderBotonesCompras() {
     const lista = await cargarPadronReal();
-    const el3001 = Array.from(document.querySelectorAll('*')).find(el =>
-      el.children.length === 0 && (el.textContent || '').includes('#3001') && el.tagName === 'BUTTON'
+    const btn3001 = Array.from(document.querySelectorAll('button')).find(b =>
+      (b.textContent || '').includes('#3001')
     );
-    const btn3001 = el3001 ? (el3001.closest('button') || el3001.parentElement) : null;
     if (!btn3001 || !btn3001.parentElement) return;
+    const contenedor = btn3001.parentElement;
 
-    lista.filter(u => String(u.nomina) !== '3001' && JSON.stringify(u).toUpperCase().includes('COMPRAS')).forEach(c => {
-      const nom = String(c.nomina).trim();
-      if (!nom || document.getElementById('qbtn-sb-' + nom)) return;
+    const unicos = new Map();
+    lista.forEach(u => {
+      const nom = String(u.nomina || '').trim();
+      if (!nom || nom === '3001') return;
+      if (!JSON.stringify(u).toUpperCase().includes('COMPRAS')) return;
+      if (!unicos.has(nom)) unicos.set(nom, u);
+    });
+
+    const nominasValidas = new Set(unicos.keys());
+    contenedor.querySelectorAll('button[id^="qbtn-sb-"]').forEach(b => {
+      const n = b.id.replace('qbtn-sb-', '');
+      if (!nominasValidas.has(n)) b.remove();
+    });
+
+    unicos.forEach((c, nom) => {
+      const yaExisteEnDom = Array.from(contenedor.querySelectorAll('button')).some(b => {
+        const txt = (b.textContent || '').replace(/\s+/g, ' ');
+        return new RegExp('#' + nom + '\\b').test(txt);
+      });
+      if (yaExisteEnDom) return;
+
       const clon = btn3001.cloneNode(true);
       clon.id = 'qbtn-sb-' + nom;
+      const pin = String(c.pin || nom).trim();
       clon.innerHTML = '🛒 #' + nom + ' ' + (c.nombre || 'Compras');
+      clon.setAttribute('onclick', `quickFillLogin('${nom}','${pin}')`);
       clon.onclick = function(e) {
         e.preventDefault(); e.stopPropagation();
-        const inps = document.querySelectorAll('input');
-        if (inps[0]) { inps[0].value = nom; inps[0].dispatchEvent(new Event('input', { bubbles: true })); }
-        if (inps[1]) { inps[1].value = String(c.pin || nom); inps[1].dispatchEvent(new Event('input', { bubbles: true })); }
+        if (typeof quickFillLogin === 'function') {
+          quickFillLogin(nom, pin);
+        } else {
+          const inps = document.querySelectorAll('input');
+          if (inps[0]) { inps[0].value = nom; inps[0].dispatchEvent(new Event('input', { bubbles: true })); }
+          if (inps[1]) { inps[1].value = pin; inps[1].dispatchEvent(new Event('input', { bubbles: true })); }
+        }
       };
-      btn3001.parentElement.appendChild(clon);
+      contenedor.appendChild(clon);
     });
   }
 
@@ -12381,7 +13150,7 @@ setInterval(() => {
 
   function pintarAsignacionEnPartidas() {
     const btnGuardar = Array.from(document.querySelectorAll('button')).find(b =>
-      (b.textContent || '').includes('Guardar Avance Compra') && b.getClientRects().length > 0
+      (b.textContent || '').includes('Guardar Avance Compra') && !document.querySelector('#modal-tv-analisis h3')?.textContent.includes('Surtidas') && b.getClientRects().length > 0
     );
     if (!btnGuardar) return;
 
@@ -12391,7 +13160,7 @@ setInterval(() => {
     const asigMap = JSON.parse(localStorage.getItem('PCM_ASIGNACION_PARTIDAS_V1') || '{}');
 
     // 1. Barra masiva arriba junto a "Guardar Avance Compra"
-    if (u.esAdminCompras && !document.getElementById('barra-asignacion-masiva')) {
+    if ((u.esAdminGeneral || u.esAdminCompras) && !document.getElementById('barra-asignacion-masiva')) {
       const wrap = document.createElement('div');
       wrap.id = 'barra-asignacion-masiva';
       wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #38bdf8;padding:4px 8px;border-radius:8px;margin-right:8px;';
@@ -12416,6 +13185,19 @@ setInterval(() => {
     }
 
     const folioMatch = (contenedor.textContent || '').match(/REQ-[A-Z0-9-]+/i);
+    const folioSync = folioMatch ? folioMatch[0].toUpperCase() : '';
+    if (folioSync && typeof reqListaCache !== 'undefined' && Array.isArray(reqListaCache)) {
+      const reqObj = reqListaCache.find(x => String(x.folio || x.codigo || '').toUpperCase() === folioSync);
+      if (reqObj && Array.isArray(reqObj.partidas)) {
+        let huboCambioSync = false;
+        reqObj.partidas.forEach((p, i) => {
+          const cDb = String(p.comprador_nomina || '').trim();
+          const k = folioSync + '::' + i;
+          if (cDb && asigMap[k] !== cDb) { asigMap[k] = cDb; huboCambioSync = true; }
+        });
+        if (huboCambioSync) localStorage.setItem('PCM_ASIGNACION_PARTIDAS_V1', JSON.stringify(asigMap));
+      }
+    }
     const folio = folioMatch ? folioMatch[0].toUpperCase() : 'FOLIO';
 
     // 2. Recorrer cada fila visible de partida (buscando los checkboxes visibles dentro del modal)
@@ -12432,9 +13214,10 @@ setInterval(() => {
         box.className = 'celda-comprador-asig';
         box.style.cssText = 'padding:4px 8px;display:inline-flex;align-items:center;margin-left:auto;';
 
-        if (u.esAdminCompras) {
-          const sel = document.createElement('select');
-          sel.className = 'sel-comprador-partida';
+        if (u.esAdminGeneral || u.esAdminCompras) {
+      const sel = document.createElement('select');
+      sel.className = 'sel-comprador-partida';
+      sel.dataset.partidaIdx = String(idx);
           sel.style.cssText = 'background:#0f172a;color:#38bdf8;border:1px solid #0284c7;border-radius:5px;padding:3px 6px;font-size:0.73rem;font-weight:600;max-width:165px;';
           sel.innerHTML = '<option value="">👤 Sin asignar</option>' +
             compradores.map(c => `<option value="${c.nomina}" ${String(c.nomina) === String(asignadoActual) ? 'selected' : ''}>🛒 #${c.nomina} ${c.nombre}</option>`).join('');
@@ -12453,7 +13236,7 @@ setInterval(() => {
         fila.appendChild(box);
       }
 
-      if (!u.esAdminCompras) {
+      if (!(u.esAdminGeneral || u.esAdminCompras)) {
         const esMia = u.esComprador && String(asignadoActual) === String(u.nom);
         chk.disabled = !esMia;
         chk.style.cursor = esMia ? 'pointer' : 'not-allowed';
@@ -12465,24 +13248,135 @@ setInterval(() => {
   setInterval(pintarAsignacionEnPartidas, 500);
 })();
 </script>
+<script>
+(function(){
+  function montarSelectorTonoComedorVisible() {
+    if (document.getElementById('pcmBoxTonoUsuarioVisible')) return;
+    const refBtn = Array.from(document.querySelectorAll('button')).find(b =>
+      (b.textContent || '').includes('Ver Flyer Oficial RRHH')
+    );
+    if (!refBtn || !refBtn.parentElement) return;
+
+    const tonoActual = localStorage.getItem('pcm_tono_comedor') || 'campana';
+    const nombreCustom = localStorage.getItem('pcm_tono_comedor_nombre') || 'Audio personalizado';
+    const tieneCustom = !!localStorage.getItem('pcm_tono_comedor_data');
+
+    const box = document.createElement('div');
+    box.id = 'pcmBoxTonoUsuarioVisible';
+    box.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#0f172a;border:1px solid #38bdf8;border-radius:8px;padding:4px 8px;margin-left:4px;';
+    box.innerHTML = `
+      <span style="font-size:0.78rem;font-weight:700;color:#38bdf8;">🔔 Tono aviso:</span>
+      <select id="selTonoBarComedor" style="background:#1e293b;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:0.78rem;font-weight:600;">
+        <option value="campana" ${tonoActual === 'campana' ? 'selected' : ''}>🔔 Campana Cocina</option>
+        <option value="timbre" ${tonoActual === 'timbre' ? 'selected' : ''}>🛎️ Timbre Clásico</option>
+        <option value="alerta" ${tonoActual === 'alerta' ? 'selected' : ''}>📣 Alerta Triple</option>
+        <option value="chime" ${tonoActual === 'chime' ? 'selected' : ''}>🎵 Chime Suave</option>
+        ${tieneCustom ? `<option value="custom" ${tonoActual === 'custom' ? 'selected' : ''}>🎧 ${nombreCustom}</option>` : ''}
+      </select>
+      <button type="button" id="btnProbarTonoBar" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:0.78rem;font-weight:700;cursor:pointer;">🔊 Probar</button>
+      <label style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:4px 8px;font-size:0.78rem;font-weight:700;cursor:pointer;">
+        📁 Subir MP3
+        <input type="file" id="inpTonoBarCustom" accept="audio/*" style="display:none;">
+      </label>
+    `;
+    refBtn.parentElement.appendChild(box);
+
+    const sel = document.getElementById('selTonoBarComedor');
+    const btn = document.getElementById('btnProbarTonoBar');
+    const inp = document.getElementById('inpTonoBarCustom');
+
+    const tocar = () => {
+      const val = sel ? sel.value : (localStorage.getItem('pcm_tono_comedor') || 'campana');
+      if (typeof window.reproducirCampanaTurno === 'function') window.reproducirCampanaTurno(val);
+      else if (typeof reproducirSonidoUsuarioListo === 'function') reproducirSonidoUsuarioListo();
+    };
+
+    if (sel) sel.onchange = () => { localStorage.setItem('pcm_tono_comedor', sel.value); tocar(); };
+    if (btn) btn.onclick = tocar;
+    if (inp) inp.onchange = () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      if (f.size > 2.5 * 1024 * 1024) { alert('Máximo 2.5 MB.'); return; }
+      const r = new FileReader();
+      r.onload = () => {
+        localStorage.setItem('pcm_tono_comedor_data', r.result);
+        localStorage.setItem('pcm_tono_comedor_nombre', f.name.slice(0, 25));
+        localStorage.setItem('pcm_tono_comedor', 'custom');
+        box.remove();
+        montarSelectorTonoComedorVisible();
+        tocar();
+      };
+      r.readAsDataURL(f);
+    };
+  }
+  setInterval(montarSelectorTonoComedorVisible, 1200);
+})();
+</script>
+<script>
+window.pcmTocarTonoComedor = function(tonoForzado) {
+  const tono = tonoForzado || localStorage.getItem('pcm_tono_comedor') || 'campana';
+  const customData = localStorage.getItem('pcm_tono_comedor_data');
+  if (tono === 'custom' && customData) {
+    try {
+      if (window._pcmAudioCustom) {
+        window._pcmAudioCustom.pause();
+        window._pcmAudioCustom.currentTime = 0;
+      }
+      const audio = new Audio(customData);
+      audio.volume = 1.0;
+      window._pcmAudioCustom = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(err => console.warn('Autoplay bloqueado o formato no soportado:', err));
+      }
+      return true;
+    } catch (e) {
+      console.error('Error reproduciendo MP3 personalizado:', e);
+    }
+  }
+  if (typeof window._pcmCampanaOrig === 'function') {
+    window._pcmCampanaOrig(tono);
+    return true;
+  }
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    const ctx = new AudioCtx();
+    const mapas = {
+      campana: [880, 1108.73, 1318.51],
+      timbre:  [659.25, 523.25],
+      alerta:  [987.77, 987.77, 1318.51],
+      chime:   [587.33, 783.99, 1046.50]
+    };
+    const notas = mapas[tono] || mapas.campana;
+    notas.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + idx * 0.14 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.38);
+    });
+  } catch (e) {}
+  return true;
+};
+
+if (typeof window.reproducirCampanaTurno === 'function' && !window._pcmCampanaOrig) {
+  window._pcmCampanaOrig = window.reproducirCampanaTurno;
+}
+window.reproducirCampanaTurno = function(cl) {
+  return window.pcmTocarTonoComedor(cl);
+};
+window.reproducirSonidoUsuarioListo = function() {
+  return window.pcmTocarTonoComedor(localStorage.getItem('pcm_tono_comedor') || 'campana');
+};
+</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
