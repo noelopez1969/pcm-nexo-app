@@ -1,6 +1,8 @@
 	<!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="anuncios.js"></script>
+  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="dashboard">
@@ -1550,6 +1552,92 @@
 }
   </style>
 <style>header select,header select+button,.top-bar select,.top-bar select+button{display:none!important;}#pcmTonoComedorSolo,#pcmTonoComedorSolo select,#pcmTonoComedorSolo button{display:inline-flex!important;}</style>
+<style id="pcm-saas-req-theme">
+  #view-requisiciones_proyecto {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+    padding: 1.5rem !important;
+  }
+  #view-requisiciones_proyecto .req-input {
+    height: 40px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    padding: 0 0.75rem !important;
+    font-size: 0.86rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  #view-requisiciones_proyecto .req-input:focus {
+    outline: none !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+  }
+  #view-requisiciones_proyecto .req-btn {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.52rem 0.95rem !important;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+  }
+  #view-requisiciones_proyecto .req-btn:hover {
+    filter: brightness(0.97);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  #view-requisiciones_proyecto table {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  }
+  #view-requisiciones_proyecto thead th {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 0.74rem !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 0.75rem 0.65rem !important;
+  }
+  #view-requisiciones_proyecto tbody tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+    transition: background 0.12s ease !important;
+  }
+  #view-requisiciones_proyecto tbody tr:hover {
+    background: #f8fafc !important;
+  }
+  .pcm-adv-menu summary::-webkit-details-marker { display: none; }
+</style>
+<style id="pcm-saas-login-theme">
+  .portada-login-card {
+    border-radius: 16px !important;
+    box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    padding: 1.5rem !important;
+  }
+  .portada-login-card .input {
+    height: 44px !important;
+    border-radius: 10px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  .portada-login-card .input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+  }
+  #btnContinuarAcceso {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+    transition: transform 0.12s ease, box-shadow 0.15s ease !important;
+  }
+  #btnContinuarAcceso:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45) !important;
+  }
+  .pcm-demo-accordion summary::-webkit-details-marker { display: none; }
+</style>
 </head>
 <body>
 <script>
@@ -1744,7 +1832,7 @@ window.tvVerDetalleFolio = function(r) {
     const _padronArr = (typeof getPadron === 'function' ? getPadron() : JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'));
     const _regUser = Array.isArray(_padronArr) ? _padronArr.find(u => String(u.nomina).trim() === _nomActiva) : null;
     const _txtRolDepto = (_headerUser + ' ' + JSON.stringify(_sesObj) + ' ' + JSON.stringify(_regUser || {})).toUpperCase();
-    const puedeEditarCompra = Boolean(_nomActiva) && (_nomActiva === '12333' || _txtRolDepto.includes('ADMIN') || _txtRolDepto.includes('COMPRAS'));
+    const _nLim = (_nomActiva || '').replace(/\D/g, ''); const _regU2 = _padronArr.find(u => String(u.nomina || '').replace(/\D/g, '') === _nLim); const _rolFull = (_txtRolDepto + ' ' + JSON.stringify(_regU2 || {})).toUpperCase(); const puedeEditarCompra = Boolean(_nLim) && (_nLim === '12333' || _rolFull.includes('ADMIN') || _rolFull.includes('COMPRAS') || _rolFull.includes('COMPRADOR'));
     const items = (r.partidas || []).slice().sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0)).map(p => {
         const n = (typeof window.pcmNormPartida === 'function') ? window.pcmNormPartida(p) : { sku: p.sku || p.codigo || 'S/N', desc: p.descripcion || p.nombre || '', unid: p.unidad || 'PZA', sol: Number(p.cantidad_solicitada) || 0, rec: Number(p.cantidad_recibida) || 0, notas: p.notas_tecnicas || '' };
         const cotizado = (p.notas_tecnicas || '').includes('[COTIZADO]');
@@ -1779,7 +1867,18 @@ window.tvVerDetalleFolio = function(r) {
     const totRec = items.reduce((a, x) => a + x.rec, 0);
     const pctS = totSol > 0 ? Math.min(100, Math.round((totRec / totSol) * 100)) : (esSurtidaModal ? 100 : 0);
 
-    if (esSurtidaModal) {
+    const uEntObj = (typeof reqGetUsuarioActual === 'function') ? reqGetUsuarioActual() : { nom: '', nombre: '' };
+const nomActualEnt = String(uEntObj.nom || '').replace(/\D/g, '');
+const nombActualEnt = String(uEntObj.nombre || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const solRawStr = String(r.solicitante_nomina || r.usuario_nomina || r.solicitante || r.creado_por || '').trim();
+const matchNomSol = solRawStr.match(/#?(\d{3,8})/);
+const nomSolicitante = matchNomSol ? matchNomSol[1] : String(r.solicitante_nomina || '').replace(/\D/g, '');
+const solNormStr = solRawStr.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const _nAct = (nomActualEnt || '').replace(/\D/g, ''); const _nSol = (nomSolicitante || solNormStr || '').replace(/\D/g, ''); const esMismaNomina = Boolean(_nAct && (_nAct === _nSol || (nomSolicitante && nomActualEnt === nomSolicitante)));
+const esMismoNombre = Boolean(nombActualEnt && nombActualEnt.length >= 4 && solNormStr.includes(nombActualEnt));
+const esAdminMaestroEnt = (nomActualEnt === '12333');
+const puedeConfirmarEntrega = (esMismaNomina || esMismoNombre || esAdminMaestroEnt);
+if (esSurtidaModal) {
       const entCount = items.filter(x => x.entregado).length;
       const pendCount = total - entCount;
       const pctEnt = total > 0 ? Math.round((entCount / total) * 100) : 100;
@@ -1888,7 +1987,18 @@ window.tvVerDetalleFolio = function(r) {
     };
 
 
-  if (esSurtidaModal) {
+  const uEntObj = (typeof reqGetUsuarioActual === 'function') ? reqGetUsuarioActual() : { nom: '', nombre: '' };
+const nomActualEnt = String(uEntObj.nom || '').replace(/\D/g, '');
+const nombActualEnt = String(uEntObj.nombre || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const solRawStr = String(r.solicitante_nomina || r.usuario_nomina || r.solicitante || r.creado_por || '').trim();
+const matchNomSol = solRawStr.match(/#?(\d{3,8})/);
+const nomSolicitante = matchNomSol ? matchNomSol[1] : String(r.solicitante_nomina || '').replace(/\D/g, '');
+const solNormStr = solRawStr.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const _nAct = (nomActualEnt || '').replace(/\D/g, ''); const _nSol = (nomSolicitante || solNormStr || '').replace(/\D/g, ''); const esMismaNomina = Boolean(_nAct && (_nAct === _nSol || (nomSolicitante && nomActualEnt === nomSolicitante)));
+const esMismoNombre = Boolean(nombActualEnt && nombActualEnt.length >= 4 && solNormStr.includes(nombActualEnt));
+const esAdminMaestroEnt = (nomActualEnt === '12333');
+const puedeConfirmarEntrega = (esMismaNomina || esMismoNombre || esAdminMaestroEnt);
+if (esSurtidaModal) {
     items.forEach(it => {
       const tienePendTag = (it.rawNotas || '').includes('[PEND_ENTREGA]');
       it.entregado = !tienePendTag && (it.sol <= 0 || it.rec >= it.sol || !(it.rawNotas || '').includes('[PEND_ENTREGA]'));
@@ -1922,14 +2032,40 @@ window.tvVerDetalleFolio = function(r) {
       if (typeof cargarRequisicionesProyecto === 'function') await cargarRequisicionesProyecto();
       if (document.getElementById('modal-tv-analisis') && typeof window.tvRevisarEstatus === 'function') { document.getElementById('modal-tv-analisis').remove(); window.tvRevisarEstatus('SURTIDO'); } alert('✅ Avance de entrega actualizado correctamente.');
     };
-    btns.append(bSaveCompra);
+    if (puedeConfirmarEntrega) {
+    
+  } else if (esSurtidaModal) {
+    const lockTag = document.createElement('span');
+    lockTag.style.cssText = 'background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fca5a5;padding:5px 10px;border-radius:8px;font-size:0.78rem;font-weight:700;';
+        lockTag.textContent = '🔒 Confirmación exclusiva: ' + reqFormatCreadorId(r);
+    const btnNotifModal = document.createElement('button');
+    btnNotifModal.type = 'button';
+    btnNotifModal.textContent = '🔔 Notificar al Creador';
+    btnNotifModal.style.cssText = 'background:#d97706;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;';
+    btnNotifModal.onclick = () => reqNotificarCreadorEntrega(r);
+    btns.append(btnNotifModal);
+    btns.append(lockTag);
+  }
   } else {
-    btns.append(bSaveCompra);
+    if (puedeConfirmarEntrega) {
+    
+  } else if (esSurtidaModal) {
+    const lockTag = document.createElement('span');
+    lockTag.style.cssText = 'background:rgba(239,68,68,0.16);border:1px solid #ef4444;color:#fca5a5;padding:5px 10px;border-radius:8px;font-size:0.78rem;font-weight:700;';
+        lockTag.textContent = '🔒 Confirmación exclusiva: ' + reqFormatCreadorId(r);
+    const btnNotifModal = document.createElement('button');
+    btnNotifModal.type = 'button';
+    btnNotifModal.textContent = '🔔 Notificar al Creador';
+    btnNotifModal.style.cssText = 'background:#d97706;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;';
+    btnNotifModal.onclick = () => reqNotificarCreadorEntrega(r);
+    btns.append(btnNotifModal);
+    btns.append(lockTag);
+  }
   }
 
 
 
-  btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
+    btns.append(bCsv, bPdf); if (!esSurtidaModal && mostrarPaqueteCotiz && puedeEditarCompra) { const bSaveCot = document.createElement('button'); bSaveCot.type = 'button'; bSaveCot.textContent = '💾 Guardar Avance Compra'; bSaveCot.style.cssText = 'background:#f59e0b;color:#fff;border:none;padding:0.45rem 0.9rem;border-radius:6px;font-weight:700;cursor:pointer;'; bSaveCot.onclick = async () => { bSaveCot.disabled = true; bSaveCot.textContent = '⏳ Guardando...'; if (typeof cargarRequisicionesProyecto === 'function') await cargarRequisicionesProyecto(); if (typeof renderTVCompras === 'function') renderTVCompras(); bSaveCot.style.background = '#16a34a'; bSaveCot.textContent = '✅ Guardado'; setTimeout(() => m.remove(), 500); }; btns.append(bSaveCot); } btns.append(bClose); hdr.append(h3, btns);
 
   const body = document.createElement('div'); body.style.cssText = 'padding:1rem;overflow-y:auto;flex:1;';
   const tbl = document.createElement('table'); tbl.style.cssText = 'width:100%;border-collapse:collapse;font-size:0.82rem;';
@@ -1949,12 +2085,27 @@ window.tvVerDetalleFolio = function(r) {
 
     const cNum = tr.insertCell(); cNum.style.cssText = 'padding:7px;font-weight:700;color:#38bdf8;'; cNum.textContent = '#' + (idx + 1);
 
-    if (esSurtidaModal) {
+    const uEntObj = (typeof reqGetUsuarioActual === 'function') ? reqGetUsuarioActual() : { nom: '', nombre: '' };
+const nomActualEnt = String(uEntObj.nom || '').replace(/\D/g, '');
+const nombActualEnt = String(uEntObj.nombre || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const solRawStr = String(r.solicitante_nomina || r.usuario_nomina || r.solicitante || r.creado_por || '').trim();
+const matchNomSol = solRawStr.match(/#?(\d{3,8})/);
+const nomSolicitante = matchNomSol ? matchNomSol[1] : String(r.solicitante_nomina || '').replace(/\D/g, '');
+const solNormStr = solRawStr.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const _nAct = (nomActualEnt || '').replace(/\D/g, ''); const _nSol = (nomSolicitante || solNormStr || '').replace(/\D/g, ''); const esMismaNomina = Boolean(_nAct && (_nAct === _nSol || (nomSolicitante && nomActualEnt === nomSolicitante)));
+const esMismoNombre = Boolean(nombActualEnt && nombActualEnt.length >= 4 && solNormStr.includes(nombActualEnt));
+const esAdminMaestroEnt = (nomActualEnt === '12333');
+const puedeConfirmarEntrega = (esMismaNomina || esMismoNombre || esAdminMaestroEnt);
+if (esSurtidaModal) {
       const cChk = tr.insertCell(); cChk.style.cssText = 'padding:7px;text-align:center;';
       const chk = document.createElement('input');
       chk.type = 'checkbox'; chk.checked = Boolean(it.entregado);
       chk.title = 'Marcado = Entregado | Desmarcado = Pendiente de entrega';
-      chk.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;';
+      chk.disabled = !puedeConfirmarEntrega;
+      chk.style.cssText = puedeConfirmarEntrega
+        ? 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;'
+        : 'width:18px;height:18px;cursor:not-allowed;opacity:0.55;accent-color:#16a34a;';
+      if (!puedeConfirmarEntrega) chk.title = 'Solo el usuario que generó la requisición (' + (solRawStr || 'N/D') + ') puede marcar la entrega';
       chk.onchange = async () => {
         it.entregado = chk.checked;
         tr.style.background = it.entregado ? 'rgba(22, 163, 74, 0.14)' : 'rgba(245, 158, 11, 0.12)';
@@ -1970,7 +2121,11 @@ window.tvVerDetalleFolio = function(r) {
       const cChk = tr.insertCell(); cChk.style.cssText = 'padding:7px;text-align:center;';
       const chk = document.createElement('input');
       chk.type = 'checkbox'; chk.checked = it.cotizado; chk.disabled = !puedeEditarCompra; if (!puedeEditarCompra) chk.title = 'Requiere usuario con rol COMPRAS';
-      chk.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;';
+      chk.disabled = !puedeConfirmarEntrega;
+      chk.style.cssText = puedeConfirmarEntrega
+        ? 'width:18px;height:18px;cursor:pointer;accent-color:#16a34a;'
+        : 'width:18px;height:18px;cursor:not-allowed;opacity:0.55;accent-color:#16a34a;';
+      if (!puedeConfirmarEntrega) chk.title = 'Solo el usuario que generó la requisición (' + (solRawStr || 'N/D') + ') puede marcar la entrega';
       chk.onchange = async () => {
         it.cotizado = chk.checked;
         tr.style.background = it.cotizado ? 'rgba(22, 163, 74, 0.14)' : 'transparent';
@@ -2009,7 +2164,7 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
     const _padronArr = (typeof getPadron === 'function' ? getPadron() : JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'));
     const _regUser = Array.isArray(_padronArr) ? _padronArr.find(u => String(u.nomina).trim() === _nomActiva) : null;
     const _txtRolDepto = (_headerUser + ' ' + JSON.stringify(_sesObj) + ' ' + JSON.stringify(_regUser || {})).toUpperCase();
-    const puedeEditarCompra = Boolean(_nomActiva) && (_nomActiva === '12333' || _txtRolDepto.includes('ADMIN') || _txtRolDepto.includes('COMPRAS')); window._lastTvCat = cat;
+    const _nLim = (_nomActiva || '').replace(/\D/g, ''); const _regU2 = _padronArr.find(u => String(u.nomina || '').replace(/\D/g, '') === _nLim); const _rolFull = (_txtRolDepto + ' ' + JSON.stringify(_regU2 || {})).toUpperCase(); const puedeEditarCompra = Boolean(_nLim) && (_nLim === '12333' || _rolFull.includes('ADMIN') || _rolFull.includes('COMPRAS') || _rolFull.includes('COMPRADOR')); window._lastTvCat = cat;
     const all = (typeof reqListaCache !== 'undefined' && reqListaCache.length) ? reqListaCache : [];
     let lista = all, titulo = 'Requisiciones';
     if (cat === 'PENDIENTES') { lista = all.filter(r => r.estatus === 'PENDIENTE_AUTORIZACION'); titulo = 'Pendientes de Autorización'; }
@@ -2038,19 +2193,19 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
 
     const bPdf = document.createElement('button'); bPdf.type = 'button'; bPdf.textContent = '🖨️ Exportar PDF';
     bPdf.style.cssText = 'background:#2563eb;color:#fff;border:none;padding:0.45rem 0.85rem;border-radius:6px;font-weight:700;cursor:pointer;';
-    bPdf.onclick = () => {
-        const w = window.open('', '_blank'); w.document.title = titulo;
-        const st = w.document.createElement('style'); st.textContent = 'body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:12px;}th{background:#f1f5f9;}';
-        w.document.head.appendChild(st);
-        const h2 = w.document.createElement('h2'); h2.textContent = 'PCMNEXO — ' + titulo + ' (' + lista.length + ' folios)';
-        w.document.body.appendChild(h2);
-        const t = w.document.createElement('table'); const hr = t.createTHead().insertRow();
-        ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Compra / OC', '% Surtido', 'Estatus', 'Contenido'].forEach(x => { const th = w.document.createElement('th'); th.textContent = x; hr.appendChild(th); });
-        const tb = t.createTBody();
-        lista.forEach((r, idxReq) => { const tr = tb.insertRow(); [r.folio, r.proyecto_ot || '', r.solicitante_nombre || '', r.partidas.length + ' partidas', r.estatus].forEach(v => { tr.insertCell().textContent = v; }); });
-        w.document.body.appendChild(t);
-        setTimeout(() => { w.focus(); w.print(); }, 250);
-    };
+    bPdf.onclick = () => { if (typeof lista !== "undefined" && Array.isArray(lista)) { window.pcmImprimirSolicitudPDF(lista, typeof titulo !== "undefined" ? titulo : "", bPdf.closest('div[style*="fixed"]') ? bPdf.closest('div[style*="fixed"]').querySelector('table') : null); } else if (typeof r !== "undefined" && r) { window.pcmImprimirSolicitudPDF([r], r.folio || "", bPdf.closest('div[style*="fixed"]') ? bPdf.closest('div[style*="fixed"]').querySelector('table') : null); } };
+
+
+
+
+
+
+
+
+
+
+
+
 
     const bClose = document.createElement('button'); bClose.type = 'button'; bClose.textContent = '✕';
     bClose.style.cssText = 'background:#ef4444;color:#fff;border:none;padding:0.45rem 0.8rem;border-radius:6px;font-weight:700;cursor:pointer;';
@@ -2104,7 +2259,7 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
         if (typeof renderTVCompras === 'function') renderTVCompras();
         alert('✅ Avance de compra guardado (' + items.filter(x => x.cotizado).length + ' de ' + items.length + ' partidas colocadas).');
     };
-    if (cat !== 'SURTIDO' && cat !== 'PENDIENTES') btns.append(bSaveCompra); btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
+    btns.innerHTML = ''; btns.append(bCsv, bPdf, bClose); hdr.innerHTML = ''; hdr.append(h3, btns);
     const progWrap = document.createElement('div');
     progWrap.style.cssText = 'padding:0.75rem 1.25rem;background:#0b1120;border-bottom:1px solid #334155;';
     const progTop = document.createElement('div');
@@ -2118,14 +2273,14 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
     progFill.style.cssText = 'height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#22c55e,#eab308);transition:width 0.25s ease;box-shadow:0 0 10px rgba(34,197,94,0.6);';
     progTrack.appendChild(progFill);
     progWrap.append(progTop, progTrack);
-    if (cat === 'PENDIENTES') progWrap.style.display = 'none';
+    progWrap.style.display = 'block';
     function syncBarraCompra() {
       if (cat === 'SURTIDO') {
         const allP = lista.flatMap(r => r.partidas || []);
         const totP = allP.length;
         const entP = allP.filter(p => !(p.notas_tecnicas || '').includes('[PEND_ENTREGA]')).length;
-        const pctS = totP > 0 ? Math.round((entP / totP) * 100) : 100;
-        const parciales = lista.filter(r => (r.partidas || []).some(p => (p.notas_tecnicas || '').includes('[PEND_ENTREGA]'))).length;
+        const pctS = totP > 0 ? Math.round((entP / totP) * 100) : 0;
+        const parciales = pctS >= 100 ? 0 : lista.filter(r => (r.partidas || []).some(p => (p.notas_tecnicas || '').includes('[PEND_ENTREGA]'))).length;
         progFill.style.background = 'linear-gradient(90deg,#059669,#10b981,#34d399)';
         progFill.style.width = pctS + '%';
         progLbl.textContent = '📦 Avance de Entrega / Surtido Final: ' + pctS + '% (' + entP + ' de ' + totP + ' partidas entregadas)';
@@ -2133,13 +2288,13 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
         progFaltan.style.color = parciales > 0 ? '#fbbf24' : '#4ade80';
         return;
       }
-        const cCount = items.filter(x => x.cotizado).length;
-        const faltan = items.length - cCount;
-        const pctC = calcPctCompra();
+        const allP = lista.flatMap(r => r.partidas || []);
+        const cCount = cat === 'PENDIENTES' ? 0 : allP.filter(p => String(p.notas_tecnicas || '').includes('[COTIZADO]') || cat === 'URGENTES').length;
+        const faltan = allP.length - cCount;
+        const pctC = allP.length > 0 ? Math.round((cCount / allP.length) * 100) : 0;
         progFill.style.width = pctC + '%';
-        progLbl.textContent = '🛒 Avance Colocado para Compra: ' + pctC + '% (' + cCount + ' de ' + items.length + ' partidas colocadas)';
-        progFaltan.textContent = faltan > 0 ? '⏳ Faltan ' + faltan + ' por cotizar / colocar' : '✅ 100% Colocado para compra';
-        progFaltan.style.color = faltan > 0 ? '#fbbf24' : '#4ade80';
+        progLbl.textContent = (cat === 'PENDIENTES' ? '⏳ Pendiente de Autorización: ' : (cat === 'URGENTES' ? '✅ Autorizadas listas para Compra: ' : '📊 Avance Colocado para Compra: ')) + pctC + '% (' + cCount + ' de ' + allP.length + ' partidas)';
+        progFaltan.textContent = allP.length === 0 ? 'Sin folios en esta bandeja' : (faltan > 0 ? '⏳ Faltan ' + faltan + ' partidas' : '✅ 100% Completado en esta etapa');
     };
     
 
@@ -2166,7 +2321,7 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
         const cAv = tr.insertCell(); cAv.style.cssText = 'padding:8px;font-weight:800;color:' + (esParcial ? '#fbbf24' : '#4ade80') + ';';
         cAv.textContent = pctEnt + '% (' + entP + '/' + totP + ')';
         const cCond = tr.insertCell(); cCond.style.cssText = 'padding:8px;font-weight:700;';
-        cCond.innerHTML = esParcial
+        cCond.innerHTML = (esParcial && pctS < 100)
           ? '<span style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid #f59e0b;padding:2px 8px;border-radius:999px;font-size:0.74rem;">⚠️ ENTREGA PARCIAL</span>'
           : '<span style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;padding:2px 8px;border-radius:999px;font-size:0.74rem;">✅ SURTIDA 100%</span>';
         const cAcc = tr.insertCell(); cAcc.style.cssText = 'padding:8px;display:flex;gap:6px;flex-wrap:wrap;';
@@ -2187,7 +2342,7 @@ window.tvRevisarEstatus = async function(cat) { const sesTxt = (JSON.stringify(w
           if (tvOv) tvOv.style.display = 'none';
           if (typeof window.reqAbrirSurtidoParcial === 'function') window.reqAbrirSurtidoParcial(r.id);
         };
-        cAcc.append(bVer, bParc);
+        const _ps2 = Array.isArray(r.partidas) ? r.partidas : []; const _s2 = _ps2.reduce((a,b)=>a+(Number(b.cantidad_solicitada)||0),0); const _r2 = _ps2.reduce((a,b)=>a+(Number(b.cantidad_recibida)||0),0); if (_s2 > 0 && _r2 < _s2) { cAcc.append(bVer, bParc); } else { cAcc.append(bVer); }
       } else {
         const cotCount = partsArr.filter(p => (p.notas_tecnicas || '').includes('[COTIZADO]')).length;
         const pctCompra = partsArr.length > 0 ? Math.round((cotCount / partsArr.length) * 100) : 0;
@@ -2595,6 +2750,114 @@ async function reqAbrirModalFolioConfig() {
     alert('✅ Configuración 2027 guardada. Próximo folio base: ' + (nuevoCfg.modo === 'CONSECUTIVO' ? `${nuevoCfg.prefijo}${String(nuevoCfg.siguiente).padStart(nuevoCfg.digitos, '0')}` : 'Automático Fecha+Reloj'));
   };
 }
+async function reqAbrirHistorialProyectos() {
+  if (typeof cargarRequisicionesProyecto === 'function') await cargarRequisicionesProyecto();
+  const todas = Array.isArray(window.reqListaCache) ? window.reqListaCache : (typeof reqListaCache !== 'undefined' ? reqListaCache : []);
+  const terminadas = todas.filter(r => {
+    if (r.estatus !== 'COMPLETADA') return false;
+    const ps = Array.isArray(r.partidas) ? r.partidas : [];
+    const tSol = ps.reduce((a, b) => a + (Number(b.cantidad_solicitada) || 0), 0);
+    const tRec = ps.reduce((a, b) => a + (Number(b.cantidad_recibida) || 0), 0);
+    const sinPendTag = !ps.some(p => String(p.notas_tecnicas || '').includes('[PEND_ENTREGA]'));
+    return (tSol === 0 || tRec >= tSol) && sinPendTag;
+  });
+  const prev = document.getElementById('modal-req-historial-proy');
+  if (prev) prev.remove();
+  const m = document.createElement('div');
+  m.id = 'modal-req-historial-proy';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:100270;display:flex;align-items:center;justify-content:center;padding:1rem;';
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#0f172a;color:#f8fafc;border:1px solid #14b8a6;border-radius:14px;max-width:960px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.75);';
+  card.innerHTML = `
+    <div style="padding:1rem 1.25rem;background:#1e293b;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;gap:10px;flex-wrap:wrap;">
+      <div>
+        <h3 style="margin:0;font-size:1.08rem;color:#2dd4bf;">📁 Historial de Requisiciones Cerradas (100% Entregadas)</h3>
+        <div style="font-size:0.78rem;color:#94a3b8;margin-top:2px;">Carpetas agrupadas por <strong>Proyecto / OT</strong> y subcarpetas ligadas por <strong>Folio Maestro</strong> (${terminadas.length} folios cerrados)</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="inpHistBusq" type="text" placeholder="🔍 Filtrar proyecto, folio, nómina o creador..." style="padding:6px 10px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #475569;font-size:0.82rem;min-width:240px;" />
+        <button type="button" id="btnCloseHistProy" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700;">✕</button>
+      </div>
+    </div>
+    <div id="histProyBody" style="padding:1rem 1.25rem;overflow-y:auto;display:grid;gap:0.85rem;"></div>
+  `;
+  m.appendChild(card);
+  document.body.appendChild(m);
+  document.getElementById('btnCloseHistProy').onclick = () => m.remove();
+
+  const renderCarpetas = () => {
+    const q = String(document.getElementById('inpHistBusq').value || '').trim().toLowerCase();
+    const body = document.getElementById('histProyBody');
+    body.innerHTML = '';
+    const filtradas = terminadas.filter(r => {
+      if (!q) return true;
+      const blob = [r.proyecto, r.ot, r.folio, r.solicitante_nomina, r.solicitante_nombre].join(' ').toLowerCase();
+      return blob.includes(q);
+    });
+    if (!filtradas.length) {
+      body.innerHTML = '<div style="text-align:center;padding:2rem;color:#94a3b8;">No hay requisiciones terminadas al 100% con ese filtro.</div>';
+      return;
+    }
+    const porProyecto = new Map();
+    filtradas.forEach(r => {
+      const keyProy = String(r.proyecto || r.ot || 'SIN PROYECTO ASIGNADO').trim();
+      if (!porProyecto.has(keyProy)) porProyecto.set(keyProy, []);
+      porProyecto.get(keyProy).push(r);
+    });
+    for (const [nombreProy, listaProy] of porProyecto.entries()) {
+      const detProy = document.createElement('details');
+      detProy.open = true;
+      detProy.style.cssText = 'background:#1e293b;border:1px solid #334155;border-radius:10px;overflow:hidden;';
+      const sumProy = document.createElement('summary');
+      sumProy.style.cssText = 'padding:0.75rem 1rem;cursor:pointer;font-weight:800;color:#f8fafc;background:#172033;display:flex;justify-content:space-between;align-items:center;list-style:none;';
+      sumProy.innerHTML = `<span>📁 ${nombreProy}</span><span style="background:#0f766e;color:#ccfbf1;padding:2px 10px;border-radius:999px;font-size:0.76rem;">${listaProy.length} folio(s) cerrados</span>`;
+      detProy.appendChild(sumProy);
+
+      const subWrap = document.createElement('div');
+      subWrap.style.cssText = 'padding:0.75rem 1rem;display:grid;gap:0.6rem;';
+      const porMaestro = new Map();
+      listaProy.forEach(r => {
+        const fStr = String(r.folio || 'S/F');
+        const mBase = fStr.split('.')[0].split('-')[0] || fStr;
+        if (!porMaestro.has(mBase)) porMaestro.set(mBase, []);
+        porMaestro.get(mBase).push(r);
+      });
+      for (const [folioMaestro, subLista] of porMaestro.entries()) {
+        const subBox = document.createElement('div');
+        subBox.style.cssText = 'background:#0f172a;border:1px solid #334155;border-left:4px solid #38bdf8;border-radius:8px;padding:0.6rem 0.8rem;';
+        const hdrSub = document.createElement('div');
+        hdrSub.style.cssText = 'font-size:0.8rem;font-weight:800;color:#38bdf8;margin-bottom:0.45rem;display:flex;justify-content:space-between;';
+        hdrSub.innerHTML = `<span>📂 Carpeta Folio Maestro: ${folioMaestro}</span><span style="color:#94a3b8;">${subLista.length} documento(s)</span>`;
+        subBox.appendChild(hdrSub);
+        subLista.forEach(r => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0.5rem;border-top:1px solid #1e293b;gap:8px;flex-wrap:wrap;font-size:0.8rem;';
+          const creadorTxt = (typeof reqFormatCreadorId === 'function') ? reqFormatCreadorId(r) : (r.solicitante_nombre || '—');
+          const nPart = Array.isArray(r.partidas) ? r.partidas.length : 0;
+          row.innerHTML = `
+            <div>
+              <strong style="color:#e2e8f0;font-family:monospace;">📄 ${r.folio}</strong>
+              <span style="margin-left:8px;background:#1e1b4b;color:#c7d2fe;border:1px solid #4338ca;border-radius:6px;padding:1px 7px;font-size:0.74rem;">${creadorTxt}</span>
+              <span style="margin-left:8px;color:#94a3b8;">(${nPart} partidas · ✅ 100% Entregada)</span>
+            </div>
+          `;
+          const bVer = document.createElement('button');
+          bVer.type = 'button';
+          bVer.textContent = '👁️ Ver Partidas';
+          bVer.style.cssText = 'background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;';
+          bVer.onclick = () => { if (typeof window.tvVerDetalleFolio === 'function') window.tvVerDetalleFolio(r); };
+          row.appendChild(bVer);
+          subBox.appendChild(row);
+        });
+        subWrap.appendChild(subBox);
+      }
+      detProy.appendChild(subWrap);
+      body.appendChild(detProy);
+    }
+  };
+  document.getElementById('inpHistBusq').oninput = renderCarpetas;
+  renderCarpetas();
+}
 async function reqAbrirModalFamilias() {
   await reqSincronizarCatalogoFamiliasCloud();
   reqCatalogoTemp = reqGetCatalogoFamilias();
@@ -2689,62 +2952,117 @@ function reqDescargarPlantillaCSV() {
 
 function reqImportarCSV(e) {
   const file = e.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async ev => {
-    await reqSincronizarCatalogoFamiliasCloud();
-    const buf = ev.target.result;
-    let raw = new TextDecoder('utf-8').decode(buf);
-    if (raw.includes('\uFFFD')) raw = new TextDecoder('windows-1252').decode(buf);
-    raw = raw.replace(/^\uFEFF/, '');
-    const rows = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (!rows.length) return;
-    const sep = (rows[0].split(';').length > rows[0].split(',').length) ? ';' : ',';
-    const parseLine = (line) => {
-      const out = []; let cur = '', inQ = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') { inQ = !inQ; }
-        else if (ch === sep && !inQ) { out.push(cur.trim()); cur = ''; }
-        else { cur += ch; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const buf = ev.target.result;
+      let txt = '';
+      try {
+        txt = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch (e) {
+        txt = new TextDecoder('windows-1252').decode(buf);
       }
-      out.push(cur.trim());
-      return out.map(v => v.replace(/^"|"$/g, '').trim());
+      const sampleLines = txt.split(/\r?\n/).filter(l => l.trim()).slice(0, 6).join('\n');
+      const cntTab = (sampleLines.match(/\t/g) || []).length;
+      const cntSemi = (sampleLines.match(/;/g) || []).length;
+      const cntComma = (sampleLines.match(/,/g) || []).length;
+      const sep = (cntTab > cntSemi && cntTab > cntComma) ? '\t' : (cntComma >= cntSemi ? ',' : ';');
+
+      const cleanTxt = txt.replace(/\uFFFD/g, ' 1/2 ').replace(/\u00AB/g, ' 1/2 ').replace(/\u00AC/g, ' 1/4 ').replace(/\u00BD/g, ' 1/2 ').replace(/\u00BC/g, ' 1/4 ').replace(/\u00BE/g, ' 3/4 ');
+      const parsedRows = [];
+      cleanTxt.split(/\r?\n/).forEach(rawLine => {
+        if (!rawLine || !rawLine.trim()) return;
+        const curRow = [];
+        let curCell = '', inQ = false;
+        for (let i = 0; i < rawLine.length; i++) {
+          const ch = rawLine[i], nxt = rawLine[i + 1];
+          if (ch === '"') {
+            if (inQ && nxt === '"') { curCell += '"'; i++; }
+            else { inQ = !inQ; }
+          } else if (ch === sep && !inQ) {
+            curRow.push(curCell.trim()); curCell = '';
+          } else {
+            curCell += ch;
+          }
+        }
+        curRow.push(curCell.trim());
+        if (curRow.some(c => c !== '')) parsedRows.push(curRow);
+      });
+      if (!parsedRows.length) return;
+
+      let added = 0, hasFamiliaCol = false, colCantIdx = -1, colUnidIdx = -1, colDescIdx = -1, colSkuIdx = -1, colFamIdx = -1;
+      const catFams = new Set((typeof reqGetCatalogoFamilias === 'function' ? reqGetCatalogoFamilias() : []).map(c => reqNormFamilia(c.familia)));
+      const safeCant = (val) => {
+        const s = String(val || '').trim();
+        if (!/^\d+(\.\d+)?$/.test(s)) return null;
+        const n = parseFloat(s);
+        return (n > 0 && n <= 999999) ? n : null;
+      };
+      const extraerFamDeTexto = (txtVal, famFallback) => {
+        const m = String(txtVal || '').match(/^\s*\[([^\]]+)\]/);
+        if (m && m[1]) return reqNormFamilia(m[1]);
+        return reqNormFamilia(famFallback || 'GENERAL');
+      };
+
+      parsedRows.forEach((cols, idx) => {
+        if (!cols.length) return;
+        const upCols = cols.map(c => String(c || '').trim().toUpperCase());
+        if (idx === 0 && upCols.some(h => h.includes('DESCRIPC') || h === 'SKU' || h === 'CODIGO' || h.includes('FAMIL') || h.includes('CANT'))) {
+          colFamIdx = upCols.findIndex(h => h.includes('FAMIL') || h.includes('CATEG') || h === 'AREA' || h === 'DEPTO');
+          colSkuIdx = upCols.findIndex(h => h === 'SKU' || h === 'CODIGO' || h === 'CLAVE' || h === 'MATERIAL');
+          colDescIdx = upCols.findIndex(h => h.includes('DESCRIPC') || h === 'CONCEPTO' || h === 'ARTICULO');
+          colCantIdx = upCols.findIndex(h => h.includes('CANT'));
+          colUnidIdx = upCols.findIndex(h => h.includes('UNID') || h === 'UM' || h === 'UOM');
+          if (colFamIdx >= 0) hasFamiliaCol = true;
+          return;
+        }
+        let familia = 'GENERAL', sku = 'S/N', descripcion = '', cantidad_solicitada = 1, unidad = 'PZA', extraNotas = [];
+        if (colDescIdx >= 0) {
+          descripcion = cols[colDescIdx] || '';
+          sku = (colSkuIdx >= 0 && cols[colSkuIdx]) ? cols[colSkuIdx] : 'S/N';
+          const famRaw = (colFamIdx >= 0 && cols[colFamIdx]) ? cols[colFamIdx] : '';
+          familia = extraerFamDeTexto(descripcion, famRaw);
+          const cVal = (colCantIdx >= 0) ? safeCant(cols[colCantIdx]) : null;
+          cantidad_solicitada = cVal || 1;
+          unidad = (colUnidIdx >= 0 && cols[colUnidIdx]) ? String(cols[colUnidIdx]).toUpperCase() : 'PZA';
+          cols.forEach((v, ci) => {
+            if (v && ci !== colFamIdx && ci !== colSkuIdx && ci !== colDescIdx && ci !== colCantIdx && ci !== colUnidIdx) extraNotas.push(v);
+          });
+        } else {
+          const usaCol0Fam = hasFamiliaCol || cols.length >= 9 || (cols.length >= 3 && catFams.has(reqNormFamilia(cols[0])));
+          if (usaCol0Fam && cols.length >= 3) {
+            sku = cols[1] || 'S/N';
+            descripcion = cols[2] || '';
+            familia = extraerFamDeTexto(descripcion, cols[0]);
+            const c5 = safeCant(cols[5]), c3 = safeCant(cols[3]), c4 = safeCant(cols[4]);
+            cantidad_solicitada = c5 || c3 || c4 || 1;
+            unidad = (cols[6] || (safeCant(cols[3]) ? cols[4] : '') || 'PZA').toUpperCase();
+            if (cols[3] && !safeCant(cols[3])) extraNotas.push('Marca: ' + cols[3]);
+            if (cols[4] && !safeCant(cols[4]) && cols[4].toUpperCase() !== unidad) extraNotas.push('N/P: ' + cols[4]);
+          } else {
+            sku = cols[0] || 'S/N';
+            descripcion = cols[1] || '';
+            if (!descripcion && sku && cols.length === 1) { descripcion = sku; sku = 'S/N'; }
+            familia = extraerFamDeTexto(descripcion, 'GENERAL');
+            const c2 = safeCant(cols[2]), c4 = safeCant(cols[4]), c3 = safeCant(cols[3]);
+            cantidad_solicitada = c2 || c4 || c3 || 1;
+            unidad = (cols[3] && !safeCant(cols[3]) ? cols[3] : (cols[5] || 'PZA')).toUpperCase();
+            if (cols[2] && !safeCant(cols[2])) extraNotas.push('Marca: ' + cols[2]);
+            if (cols[3] && !safeCant(cols[3]) && cols[3].toUpperCase() !== unidad) extraNotas.push('N/P: ' + cols[3]);
+          }
+        }
+        const notas_tecnicas = ['Fam: ' + familia, ...extraNotas].filter(Boolean).join(' | ');
+        if (descripcion) {
+          reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas });
+          added++;
+        }
+      });
+      e.target.value = '';
+      reqRenderBorrador();
+      const boxPrev = document.getElementById('req-borrador-lista');
+      if (boxPrev) boxPrev.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const fams = [...new Set(reqBorradorPartidas.map(p => reqNormFamilia(p.familia)))];
+      alert(added > 0 ? `✅ Se cargaron ${added} partidas separadas en ${fams.length} familia(s): ${fams.join(', ')}.` : '⚠️ No se detectaron partidas válidas en el CSV.');
     };
-    let added = 0, hasFamiliaCol = false;
-    rows.forEach((l, idx) => {
-      const cols = parseLine(l);
-      if (!cols.length) return;
-      const h0 = (cols[0] || '').toUpperCase(), h1 = (cols[1] || '').toUpperCase(), h2 = (cols[2] || '').toUpperCase();
-      if (idx === 0 && (h0 === 'FAMILIA' || h0 === 'SKU' || h0 === 'PARTIDA' || h0 === 'CODIGO' || h1.includes('DESCRIPC') || h2.includes('DESCRIPC'))) {
-        if (h0 === 'FAMILIA') hasFamiliaCol = true;
-        return;
-      }
-      if (hasFamiliaCol || cols.length >= 9) {
-        const familia = reqNormFamilia(cols[0] || 'GENERAL');
-        const sku = cols[1] || 'S/N', descripcion = cols[2] || '', marca = cols[3] || '', numParte = cols[4] || '';
-        const cantidad_solicitada = parseFloat(cols[5]) || 1, unidad = (cols[6] || 'PZA').toUpperCase();
-        const prioridad = cols[7] || '', desempeno = cols[8] || '';
-        const notas_tecnicas = [familia ? 'Fam: ' + familia : '', marca ? 'Marca: ' + marca : '', numParte ? 'N/P: ' + numParte : '', prioridad ? 'Prio: ' + prioridad : '', desempeno].filter(Boolean).join(' | ');
-        if (descripcion) { reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
-      } else if (cols.length >= 8) {
-        const familia = 'GENERAL', sku = cols[0] || 'S/N', descripcion = cols[1] || '', marca = cols[2] || '', numParte = cols[3] || '';
-        const cantidad_solicitada = parseFloat(cols[4]) || 1, unidad = (cols[5] || 'PZA').toUpperCase();
-        const prioridad = cols[6] || '', desempeno = cols[7] || '';
-        const notas_tecnicas = [marca ? 'Marca: ' + marca : '', numParte ? 'N/P: ' + numParte : '', prioridad ? 'Prio: ' + prioridad : '', desempeno].filter(Boolean).join(' | ');
-        if (descripcion) { reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
-      } else {
-        const familia = 'GENERAL';
-        let sku = cols[0] || 'S/N', descripcion = cols[1] || '';
-        let cantidad_solicitada = parseFloat(cols[2]) || 1, unidad = (cols[3] || 'PZA').toUpperCase(), notas_tecnicas = cols[4] || '';
-        if (!descripcion && sku && cols.length === 1) { descripcion = sku; sku = 'S/N'; }
-        if (descripcion) { reqBorradorPartidas.push({ familia, sku, descripcion, unidad, cantidad_solicitada, notas_tecnicas }); added++; }
-      }
-    });
-    e.target.value = '';
-    reqRenderBorrador();
-    const fams = [...new Set(reqBorradorPartidas.map(p => reqNormFamilia(p.familia)))];
-    alert(added > 0 ? `Se cargaron ${added} partidas en ${fams.length} familia(s): ${fams.join(', ')}.` : 'No se detectaron partidas válidas en el CSV.');
-  };
   reader.readAsArrayBuffer(file);
 }
 
@@ -2822,7 +3140,7 @@ async function guardarRequisicionCompleta() {
       for (const [familia, items] of porFamilia.entries()) {
         idxFam++;
       const codFam = familia.slice(0, 3).replace(/[^A-Z0-9]/g, 'X');
-      const folio = totalSubfolios > 1 ? `${maestroObj.base}.${idxFam}-${totalSubfolios}-${codFam}` : (maestroObj.incluirFamilia ? `${maestroObj.base}-${codFam}` : maestroObj.base);
+      const folio = totalSubfolios > 1 ? (maestroObj.base + '.' + idxFam + '-' + totalSubfolios + '-' + codFam) : (maestroObj.incluirFamilia ? (maestroObj.base + '-' + codFam) : maestroObj.base);
         const comp = reqBuscarCompradorPorFamilia(familia);
         const headerPayload = {
           folio,
@@ -2860,7 +3178,12 @@ async function guardarRequisicionCompleta() {
           return rowObj;
         });
 
-        const { error: partErr } = await db.from('requisiciones_proyecto_partidas').insert(rows);
+      let { error: partErr } = await db.from('requisiciones_proyecto_partidas').insert(rows);
+      if (partErr) {
+        const rowsBase = rows.map(rb => ({ requisicion_id: rb.requisicion_id, sku: rb.sku, descripcion: rb.descripcion, unidad: rb.unidad, cantidad_solicitada: rb.cantidad_solicitada, cantidad_recibida: rb.cantidad_recibida, notas_tecnicas: rb.notas_tecnicas }));
+        const retryRes = await db.from('requisiciones_proyecto_partidas').insert(rowsBase);
+        partErr = retryRes.error;
+      }
         if (partErr) { alert(`Supabase rechazó las partidas de ${familia}: ${partErr.message}`); return; }
         foliosCreados.push(`• ${folio} (${familia}: ${items.length} part. → ${comp.nombre || 'Sin comprador'})`);
       }
@@ -2914,7 +3237,17 @@ async function cargarRequisicionesProyecto() {
   if (typeof pcmsb === 'undefined') return;
   const { data: reqs, error } = await pcmsb.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).limit(150);
   if (error) { console.error(error); return; }
-  let parts = []; for (let _f = 0; ; _f += 1000) { const { data: _ch } = await pcmsb.from('requisiciones_proyecto_partidas').select('*').order('id', { ascending: true }).range(_f, _f + 999); if (!_ch || !_ch.length) break; parts.push(..._ch); if (_ch.length < 1000) break; }
+  const parts = [];
+  const _reqIds = (reqs || []).map(r => r.id).filter(Boolean);
+  for (let _i = 0; _i < _reqIds.length; _i += 30) {
+    const _sliceIds = _reqIds.slice(_i, _i + 30);
+    for (let _off = 0; _off < 20000; _off += 1000) {
+      const { data: _ch } = await pcmsb.from('requisiciones_proyecto_partidas').select('*').in('requisicion_id', _sliceIds).range(_off, _off + 999);
+      if (!_ch || !_ch.length) break;
+      parts.push(..._ch);
+      if (_ch.length < 1000) break;
+    }
+  }
   const mapP = {};
   (parts || []).forEach(p => { (mapP[p.requisicion_id] = mapP[p.requisicion_id] || []).push(p); });
   reqListaCache = (reqs || []).map(r => {
@@ -2928,6 +3261,11 @@ async function cargarRequisicionesProyecto() {
 }
 
 async function reqAutorizar(id) {
+  const _rObj = (typeof reqListaCache !== 'undefined' && Array.isArray(reqListaCache)) ? reqListaCache.find(x => String(x.id) === String(id)) : null;
+  if (_rObj && typeof reqPuedeAutorizarRequisicion === 'function') {
+    const _chk = reqPuedeAutorizarRequisicion(_rObj);
+    if (!_chk.ok) { alert('⛔ Autorización denegada: ' + _chk.motivo); return; }
+  }
   const pin = prompt('Ingresa tu PIN de autorización (4 dígitos):'); if (!pin || pin.trim().length < 4) return;
   const u = reqGetSesion();
   const { error } = await pcmsb.from('requisiciones_proyecto').update({ estatus: 'AUTORIZADA', autorizador_nomina: u.nomina, autorizador_nombre: u.nombre, fecha_autorizacion: new Date().toISOString() }).eq('id', id);
@@ -2935,6 +3273,11 @@ async function reqAutorizar(id) {
   await cargarRequisicionesProyecto();
 }
 async function reqEnviarCompras(id) {
+  const _rObjS = (typeof reqListaCache !== 'undefined' && Array.isArray(reqListaCache)) ? reqListaCache.find(x => String(x.id) === String(id)) : null;
+  if (_rObjS && typeof reqPuedeEnviarCompras === 'function') {
+    const _chkS = reqPuedeEnviarCompras(_rObjS);
+    if (!_chkS.ok) { alert('⛔ Acción denegada: ' + _chkS.motivo); return; }
+  }
   const oc = prompt('Número de OC o Etapa inicial (ej. COTIZANDO):', 'COTIZANDO'); if (oc === null) return;
   const u = reqGetSesion();
   const { error } = await pcmsb.from('requisiciones_proyecto').update({ estatus: 'EN_PROCESO_COMPRAS', fecha_envio_compras: new Date().toISOString(), comprador_nomina: u.nomina, comprador_nombre: u.nombre, etapa_compras: oc || 'COTIZANDO' }).eq('id', id);
@@ -2973,29 +3316,159 @@ function descargarReporteSurtidoCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'Porcentaje_Surtido_Requisiciones_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
 }
+function reqFormatCreadorId(r) {
+  const nom = String((r && (r.solicitante_nomina || r.usuario_nomina)) || '').replace(/\D/g, '');
+  const nomb = String((r && (r.solicitante_nombre || r.solicitante || r.creado_por)) || 'Sin asignar').trim();
+  return nom ? `🆔 #${nom} · ${nomb}` : `🆔 ${nomb}`;
+}
+async function reqNotificarCreadorEntrega(r) {
+  const idCreador = reqFormatCreadorId(r);
+  const nom = String((r && (r.solicitante_nomina || r.usuario_nomina)) || '').replace(/\D/g, '');
+  const folioStr = String((r && r.folio) || 'S/F');
+  const proyStr = String((r && (r.ot || r.proyecto)) || '');
+  const msg = `🔔 PCMNEXO — Folio ${folioStr}${proyStr ? ' (' + proyStr + ')' : ''} | Creador: ${idCreador}. Favor de ingresar a Requisiciones / Pantalla TV y marcar tus checkboxes de ENTREGADO.`;
+  const db = window.pcmsb || (typeof pcmsb !== 'undefined' ? pcmsb : null);
+  if (db && nom) {
+    try {
+      const keyNotif = 'pcm_notif_entrega_nom_' + nom;
+      const { data: prev } = await db.from('pcmnexo_estado').select('data').eq('id', keyNotif).maybeSingle();
+      const lista = (prev && prev.data && Array.isArray(prev.data.avisos)) ? prev.data.avisos : [];
+      const filtrada = lista.filter(a => a.folio !== folioStr);
+      filtrada.unshift({ folio: folioStr, proyecto: proyStr, creador: idCreador, fecha: new Date().toISOString(), mensaje: msg });
+      await db.from('pcmnexo_estado').upsert({ id: keyNotif, data: { avisos: filtrada.slice(0, 20) }, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    } catch (e) {}
+  }
+  try { if (navigator.clipboard) await navigator.clipboard.writeText(msg); } catch (e) {}
+  alert('✅ Notificación registrada para ' + idCreador + ' (Folio ' + folioStr + ').\n\n📋 Mensaje copiado al portapapeles listo para pegar en WhatsApp:\n' + msg);
+}
+function reqGetPerfilCompletoUsuario() {
+  const baseU = (typeof reqGetUsuarioActual === 'function') ? reqGetUsuarioActual() : { nom: '', nombre: '', rol: '' };
+  const ses = (typeof appState !== 'undefined' && appState && appState.session) ? appState.session : {};
+  let lsSes = {};
+  try {
+    const rawLs = localStorage.getItem('pcm_session') || localStorage.getItem('pcm_user') || sessionStorage.getItem('pcm_session') || '';
+    if (rawLs) lsSes = JSON.parse(rawLs);
+  } catch (e) {}
+  const hdrTxt = String((document.querySelector('#userBadge, .user-badge, #headerUserName, #topUserInfo') || {}).textContent || '');
+  const mHdrNom = hdrTxt.match(/#?(\d{3,8})/);
+  const nom = String(baseU.nom || baseU.nomina || ses.nomina || ses.nom || lsSes.nomina || lsSes.nom || (mHdrNom ? mHdrNom[1] : '') || '').replace(/\D/g, '');
+  let padU = null;
+  try {
+    const pad = (typeof getPadron === 'function' && Array.isArray(getPadron())) ? getPadron() : [];
+    padU = pad.find(u => String(u.nomina || '').replace(/\D/g, '') === nom) || null;
+  } catch (e) {}
+  const nombre = String(baseU.nombre || ses.nombre || lsSes.nombre || (padU && padU.nombre) || '').trim();
+  const rol = String(baseU.rol || ses.rol || lsSes.rol || (padU && padU.rol) || (nom === '12333' ? 'ADMIN' : ((nom === '4001' || nom === '4002') ? 'GERENTE' : ((nom === '3001' || nom === '3002') ? 'COMPRAS' : '')))).trim().toUpperCase();
+  const puesto = String((padU && (padU.puesto || padU.cargo || padU.rolLabel)) || ses.puesto || ses.rolLabel || lsSes.puesto || (nom === '4001' ? 'GERENTE DE PROYECTOS' : '')).trim().toUpperCase();
+  const depto = String((padU && (padU.depto || padU.departamento || padU.area)) || ses.depto || ses.departamento || ses.rolLabel || lsSes.depto || (nom === '4001' ? 'OPERACIONES' : (nom === '4002' ? 'MANTENIMIENTO' : (nom === '1026' ? 'MANTENIMIENTO' : (nom === '1025' ? 'PROYECTOS ELECTRICOS' : ''))))).trim().toUpperCase();
+  return { nom, nombre, rol, puesto, depto };
+}
+function reqGetDeptoCreador(r) {
+  const direct = String((r && (r.departamento || r.depto || r.area || r.solicitante_depto)) || '').trim().toUpperCase();
+  if (direct) return direct;
+  const nomSol = String((r && (r.solicitante_nomina || r.usuario_nomina)) || '').replace(/\D/g, '');
+  if (nomSol) {
+    try {
+      const pad = (typeof getPadron === 'function' && Array.isArray(getPadron())) ? getPadron() : [];
+      const uSol = pad.find(u => String(u.nomina || '').replace(/\D/g, '') === nomSol);
+      if (uSol) return String(uSol.depto || uSol.departamento || uSol.area || uSol.rolLabel || '').trim().toUpperCase();
+    } catch (e) {}
+  }
+  return '';
+}
+function reqPuedeAutorizarRequisicion(r) {
+  const u = reqGetPerfilCompletoUsuario();
+  if (u.nom === '12333') return { ok: true, motivo: 'Admin Maestro' };
+  const nomSol = String((r && (r.solicitante_nomina || r.usuario_nomina)) || '').replace(/\D/g, '');
+  const nombSol = String((r && (r.solicitante_nombre || r.solicitante)) || '').trim().toUpperCase();
+  const esMismoCreador = Boolean((u.nom && nomSol && u.nom === nomSol) || (u.nombre && nombSol && u.nombre.toUpperCase() === nombSol));
+  if (esMismoCreador) {
+    return { ok: false, motivo: 'El generador de la requisición no puede auto-autorizarla.' };
+  }
+  const perfilTxt = `${u.rol} ${u.puesto} ${u.depto}`.toUpperCase();
+  const esGerente = perfilTxt.includes('GERENTE') || perfilTxt.includes('GERENCIA') || perfilTxt.includes('JEFE') || perfilTxt.includes('DIRECTOR') || u.rol === 'ADMIN';
+  if (!esGerente) {
+    return { ok: false, motivo: 'Solo el Gerente del departamento o Admin #12333 pueden autorizar.' };
+  }
+  const deptoReq = reqGetDeptoCreador(r);
+  if (deptoReq && u.depto && !u.depto.includes(deptoReq) && !deptoReq.includes(u.depto) && !perfilTxt.includes('PLANTA') && !perfilTxt.includes('GENERAL')) {
+    return { ok: false, motivo: `Requiere autorización del Gerente de ${deptoReq}.` };
+  }
+  return { ok: true, motivo: 'Gerente autorizado' };
+}
+function reqPuedeEnviarCompras(r) {
+  const u = reqGetPerfilCompletoUsuario();
+  if (u.nom === '12333') return { ok: true, motivo: 'Admin Maestro' };
+  const nomSol = String((r && (r.solicitante_nomina || r.usuario_nomina)) || '').replace(/\D/g, '');
+  const nombSol = String((r && (r.solicitante_nombre || r.solicitante)) || '').trim().toUpperCase();
+  const esGenerador = Boolean((u.nom && nomSol && u.nom === nomSol) || (u.nombre && nombSol && u.nombre.toUpperCase() === nombSol));
+  if (esGenerador) return { ok: true, motivo: 'Generador de la requisición' };
+  const esGerente = u.rol.includes('GERENTE') || u.puesto.includes('GERENTE') || u.puesto.includes('GERENCIA') || u.rol === 'ADMIN';
+  const deptoReq = reqGetDeptoCreador(r);
+  if (esGerente && (!deptoReq || !u.depto || u.depto.includes(deptoReq) || deptoReq.includes(u.depto))) {
+    return { ok: true, motivo: 'Gerente del departamento' };
+  }
+  return { ok: false, motivo: 'Solo el generador de la requisición, el Gerente del departamento o Admin #12333 pueden enviar a Compras.' };
+}
 function renderTablaRequisiciones() {
   const tbody = document.getElementById('tbody-requisiciones-proyecto'); if (!tbody) return;
   tbody.innerHTML = '';
   const txt = (document.getElementById('req-filtro-texto')?.value || '').toLowerCase();
   const est = document.getElementById('req-filtro-estatus')?.value || 'TODOS';
   const list = reqListaCache.filter(r => {
-    const blob = [r.folio, r.ot, r.proyecto, r.solicitante_nombre, ...r.partidas.map(p=>p.descripcion)].join(' ').toLowerCase();
+    const blob = [r.folio, r.ot, r.proyecto, r.solicitante_nomina, '#' + (r.solicitante_nomina || ''), reqFormatCreadorId(r), r.solicitante_nombre, ...r.partidas.map(p=>p.descripcion)].join(' ').toLowerCase();
     return (!txt || blob.includes(txt)) && (est === 'TODOS' || (est === 'ACTIVAS' && r.estatus !== 'COMPLETADA') || r.estatus === est);
   });
   if (!list.length) { const tr = tbody.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.style.cssText = 'padding:1.5rem;text-align:center;color:#64748b;'; td.textContent = 'No hay requisiciones con ese filtro.'; return; }
   list.forEach(r => {
-    const tr = tbody.insertRow(); tr.style.borderBottom = '1px solid #e2e8f0';
+    if (tbody.parentElement) tbody.parentElement.style.borderCollapse = 'collapse'; const tr = tbody.insertRow();
     tr.insertCell().textContent = r.folio + ' | Req: ' + (r.fecha_requerida||'-');
     tr.insertCell().textContent = (r.ot||'-') + ' — ' + (r.proyecto||'-');
-    tr.insertCell().textContent = (r.solicitante_nombre||'-') + ' (#' + (r.solicitante_nomina||'') + ')';
+        const cSol = tr.insertCell(); cSol.innerHTML = '<span style="display:inline-block;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;border-radius:6px;padding:2px 7px;font-weight:700;font-size:0.78rem;">' + reqFormatCreadorId(r) + '</span>';
 const cellP = tr.insertCell(); const totalP = Array.isArray(r.partidas) ? r.partidas.length : 0; cellP.innerHTML = '<strong style="color:#0f172a;font-size:0.9rem;">' + totalP + (totalP === 1 ? ' partida' : ' partidas') + '</strong>';
     const c5 = tr.insertCell(); c5.style.fontWeight = '900'; c5.style.color = r.pct_surtido >= 100 ? '#16a34a' : r.pct_surtido > 0 ? '#d97706' : '#64748b'; c5.textContent = r.pct_surtido + '%';
     tr.insertCell().textContent = r.estatus + (r.numero_oc ? ' (OC: ' + r.numero_oc + ')' : '');
     const c7 = tr.insertCell(); c7.style.cssText = 'padding:0.65rem;display:flex;gap:0.35rem;flex-wrap:wrap;';
-    if (r.estatus === 'PENDIENTE_AUTORIZACION') { const b = document.createElement('button'); b.type='button'; b.textContent='🔐 Autorizar'; b.style.cssText='background:#7c3aed;color:#fff;border:none;padding:0.35rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;'; b.onclick=()=>reqAutorizar(r.id); if (!c7.querySelector('.btn-parcial-req')) { const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn-parcial-req'; bp.textContent = '📦 Surtir Parcial'; bp.style.cssText = 'background:#f59e0b;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;'; bp.onclick = () => window.reqAbrirSurtidoParcial(r.id); c7.appendChild(bp); const bv = document.createElement('button'); bv.type = 'button'; bv.textContent = '👁️ Ver Partidas'; bv.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;'; bv.onclick = () => window.tvVerDetalleFolio(r); c7.appendChild(bv); } c7.appendChild(b); }
-    if (r.estatus === 'AUTORIZADA') { const b = document.createElement('button'); b.type='button'; b.textContent='📤 A Compras'; b.style.cssText='background:#0284c7;color:#fff;border:none;padding:0.35rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;'; b.onclick=()=>reqEnviarCompras(r.id); if (!c7.querySelector('.btn-parcial-req')) { const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn-parcial-req'; bp.textContent = '📦 Surtir Parcial'; bp.style.cssText = 'background:#f59e0b;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;'; bp.onclick = () => window.reqAbrirSurtidoParcial(r.id); c7.appendChild(bp); const bv = document.createElement('button'); bv.type = 'button'; bv.textContent = '👁️ Ver Partidas'; bv.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;'; bv.onclick = () => window.tvVerDetalleFolio(r); c7.appendChild(bv); } c7.appendChild(b); }
-    if (r.estatus !== 'COMPLETADA') { const b = document.createElement('button'); b.type='button'; b.textContent='✅ Surtir 100%'; b.style.cssText='background:#16a34a;color:#fff;border:none;padding:0.35rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;'; b.onclick=()=>reqSurtir100(r.id); if (!c7.querySelector('.btn-parcial-req')) { const bp = document.createElement('button'); bp.type = 'button'; bp.className = 'btn-parcial-req'; bp.textContent = '📦 Surtir Parcial'; bp.style.cssText = 'background:#f59e0b;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;'; bp.onclick = () => window.reqAbrirSurtidoParcial(r.id); c7.appendChild(bp); const bv = document.createElement('button'); bv.type = 'button'; bv.textContent = '👁️ Ver Partidas'; bv.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;'; bv.onclick = () => window.tvVerDetalleFolio(r); c7.appendChild(bv); } c7.appendChild(b); }
-    if (!c7.children.length) c7.textContent = '🏁';
+        if (r.estatus === 'PENDIENTE_AUTORIZACION') {
+          const _permAuth = reqPuedeAutorizarRequisicion(r);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = _permAuth.ok ? '✅ Autorizar' : '🔒 Autorizar';
+          b.style.cssText = (_permAuth.ok ? 'background:#7c3aed;' : 'background:#94a3b8;opacity:0.85;') + 'color:#fff;border:none;padding:0.35rem 0.65rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;white-space:nowrap;';
+          b.onclick = () => {
+            if (!_permAuth.ok) { alert('⛔ Autorización denegada:\n' + _permAuth.motivo); return; }
+            reqAutorizar(r.id);
+          };
+          c7.appendChild(b);
+          const bv = document.createElement('button');
+          bv.type = 'button';
+          bv.textContent = '👁️ Ver Partidas';
+          bv.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:0.35rem 0.65rem;border-radius:6px;font-weight:700;cursor:pointer;white-space:nowrap;';
+          bv.onclick = () => window.tvVerDetalleFolio(r);
+          c7.appendChild(bv);
+        }
+        if (r.estatus === 'AUTORIZADA') {
+          const _permSend = reqPuedeEnviarCompras(r);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = _permSend.ok ? '🛒 A Compras' : '🔒 A Compras';
+          b.style.cssText = (_permSend.ok ? 'background:#0284c7;' : 'background:#94a3b8;opacity:0.85;') + 'color:#fff;border:none;padding:0.35rem 0.65rem;border-radius:6px;font-weight:700;cursor:pointer;margin-right:4px;white-space:nowrap;';
+          b.onclick = () => {
+            if (!_permSend.ok) { alert('⛔ Envío a Compras denegado:\n' + _permSend.motivo); return; }
+            reqEnviarCompras(r.id);
+          };
+          c7.appendChild(b);
+          const bv = document.createElement('button');
+          bv.type = 'button';
+          bv.textContent = '👁️ Ver Partidas';
+          bv.style.cssText = 'background:#0284c7;color:#fff;border:none;padding:0.35rem 0.65rem;border-radius:6px;font-weight:700;cursor:pointer;white-space:nowrap;';
+          bv.onclick = () => window.tvVerDetalleFolio(r);
+          c7.appendChild(bv);
+        }
+        if (r.estatus === 'EN_PROCESO_COMPRAS') {
+          const bv = document.createElement('button'); bv.type='button'; bv.textContent='👁️ Ver Partidas'; bv.style.cssText='background:#0284c7;color:#fff;border:none;padding:0.3rem 0.6rem;border-radius:6px;font-weight:700;cursor:pointer;'; bv.onclick=()=>window.tvVerDetalleFolio(r); c7.appendChild(bv);
+        }
+        Array.from(tr.cells).forEach(td => { td.style.borderBottom = '1px solid #cbd5e1'; td.style.padding = '0.6rem 0.7rem'; td.style.verticalAlign = 'middle'; }); if (!c7.children.length) c7.textContent = '—';
   });
 }
 function asegurarOverlayTv() {
@@ -3031,10 +3504,10 @@ function asegurarOverlayTv() {
     const num = document.createElement('div'); num.id = c[1]; num.textContent = '000'; num.style.cssText = 'font-family:Consolas,monospace;font-size:3.8rem;line-height:1;font-weight:900;color:'+c[4]+';';
     box.append(lbl, num); grid.appendChild(box);
   });
-  const progRow = document.createElement('div'); progRow.style.cssText = 'margin-top:0.85rem;display:flex;align-items:center;gap:0.75rem;';
-  const progLbl = document.createElement('span'); progLbl.textContent = 'SURTIDO GLOBAL:'; progLbl.style.cssText = 'font-weight:900;font-size:0.9rem;';
-  const segs = document.createElement('div'); segs.id = 'tv-barra-segmentos'; segs.style.cssText = 'flex:1;display:grid;grid-template-columns:repeat(25,1fr);gap:4px;height:18px;background:#64748b;padding:4px;border-radius:6px;';
-  const pct = document.createElement('span'); pct.id = 'tv-pct-avance'; pct.textContent = '0%'; pct.style.cssText = 'font-family:Consolas,monospace;font-weight:900;font-size:1.2rem;';
+  const progRow = document.createElement('div'); progRow.title = 'Clic para ver el desglose global de todas las requisiciones'; progRow.onclick = () => { if (typeof tvVerDetalleKpi === 'function') tvVerDetalleKpi('TODAS'); }; progRow.style.cssText = 'cursor:pointer;margin-top:0.9rem;display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:2px solid #0284c7;border-radius:12px;padding:0.75rem 1.1rem;box-shadow:0 4px 18px rgba(2,132,199,0.28);';
+  const progLbl = document.createElement('span'); progLbl.textContent = '📊 AVANCE GLOBAL DE REQUISICIONES:'; progLbl.style.cssText = 'font-weight:900;font-size:0.95rem;color:#38bdf8;letter-spacing:0.5px;white-space:nowrap;';
+  const segs = document.createElement('div'); segs.id = 'tv-barra-segmentos'; segs.style.cssText = 'flex:1;display:grid;grid-template-columns:repeat(25,1fr);gap:4px;height:22px;background:#090d16;border:1px solid #334155;padding:4px;border-radius:8px;';
+  const pct = document.createElement('span'); pct.id = 'tv-pct-avance'; pct.textContent = '0%'; pct.style.cssText = 'font-family:Consolas,monospace;font-weight:900;font-size:1.25rem;color:#10b981;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.5);padding:0.2rem 0.75rem;border-radius:8px;white-space:nowrap;';
   progRow.append(progLbl, segs, pct); lcd.append(grid, progRow);
 
   const wrap = document.createElement('div'); wrap.style.cssText = 'flex:1;background:#111827;border:2px solid #334155;border-radius:12px;overflow-x:auto;';
@@ -3062,7 +3535,7 @@ function renderTvCompras() {
   const aut = reqListaCache.filter(r => r.estatus === 'AUTORIZADA').length;
   const comp = reqListaCache.filter(r => r.estatus === 'EN_PROCESO_COMPRAS').length;
   const surt = reqListaCache.filter(r => r.estatus === 'COMPLETADA').length;
-  const pct = reqListaCache.length ? Math.round(reqListaCache.reduce((a,b)=>a+b.pct_surtido,0) / reqListaCache.length) : 0;
+  const pct = reqListaCache.length ? Math.round(reqListaCache.reduce((a,b) => { const pts = Array.isArray(b.partidas) ? b.partidas : []; const tot = pts.length || 1; const cot = pts.filter(p => String(p.notas_tecnicas||'').includes('[COTIZADO]')).length; const sur = pts.filter(p => (Number(p.cantidad_solicitada)||0) > 0 && (Number(p.cantidad_recibida)||0) >= (Number(p.cantidad_solicitada)||0)).length; const avReq = (b.estatus==='COMPLETADA'||b.estatus==='SURTIDO') ? 100 : (sur > 0 ? Math.round((sur/tot)*100) : (cot > 0 ? Math.round((cot/tot)*50) : (b.estatus==='EN_PROCESO_COMPRAS' ? 50 : (b.estatus==='AUTORIZADA' ? 25 : 0)))); return a + avReq; }, 0) / reqListaCache.length) : 0;
   const pad = n => String(n).padStart(3, '0');
   if (document.getElementById('tv-kpi-pendientes')) document.getElementById('tv-kpi-pendientes').textContent = pad(pend);
   if (document.getElementById('tv-kpi-urgentes')) document.getElementById('tv-kpi-urgentes').textContent = pad(aut);
@@ -3072,7 +3545,7 @@ function renderTvCompras() {
   const barra = document.getElementById('tv-barra-segmentos');
   if (barra) {
     barra.innerHTML = ''; const act = Math.round((pct / 100) * 25);
-    for (let i = 0; i < 25; i++) { const d = document.createElement('div'); d.style.cssText = 'background:' + (i<act?'#090d16':'#94a3b8') + ';border-radius:2px;'; barra.appendChild(d); }
+    for (let i = 0; i < 25; i++) { const d = document.createElement('div'); d.style.cssText = 'background:' + (i<act?'linear-gradient(180deg,#34d399 0%,#059669 100%);box-shadow:0 0 6px rgba(16,185,129,0.6);':'#1e293b;') + 'border-radius:3px;'; barra.appendChild(d); }
   }
   const tbody = document.getElementById('tv-tbody-requisiciones'); if (!tbody) return;
   tbody.innerHTML = '';
@@ -3243,8 +3716,8 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
     setTimeout(montarUI, 2000);
 })();
 </script>
-<script>(function(){const T={campana:{n:"Campana Clasica",f:[659,523]},chime:{n:"Timbre Suave",f:[523,659,784]},marimba:{n:"Marimba Alegre",f:[587,740,880,1175]},alerta:{n:"Pulso Industrial",f:[880,880]}};window.reproducirCampanaTurno=function(k){const cl=k||localStorage.getItem("pcm_tono_comedor")||"campana";if(cl==="custom"){const u=localStorage.getItem("pcm_tono_comedor_data");if(u){new Audio(u).play();return;}}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),notes=(T[cl]||T.campana).f;notes.forEach((fq,idx)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.2,c.currentTime+idx*.15);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+idx*.15+.35);o.connect(g);g.connect(c.destination);o.start(c.currentTime+idx*.15);o.stop(c.currentTime+idx*.15+.36);});};setInterval(()=>{if(document.getElementById("pcmTonoComedorSolo"))return;const b=Array.from(document.querySelectorAll("button")).find(x=>/Ver Flyer Oficial RRHH/i.test(x.textContent||""));if(!b||!b.parentElement)return;const w=document.createElement("div");w.id="pcmTonoComedorSolo";w.style.cssText="display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:4px 8px;margin-left:6px;";const inp=document.createElement("input");inp.type="file";inp.accept="audio/*";inp.style.display="none";const sel=document.createElement("select");sel.style.cssText="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:12px;";function fill(){const g=localStorage.getItem("pcm_tono_comedor")||"campana",nm=localStorage.getItem("pcm_tono_comedor_nombre");sel.innerHTML="";Object.entries(T).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.n;if(k===g)o.selected=true;sel.appendChild(o);});if(nm&&localStorage.getItem("pcm_tono_comedor_data")){const o=document.createElement("option");o.value="custom";o.textContent="Audio: "+nm;if(g==="custom")o.selected=true;sel.appendChild(o);}const up=document.createElement("option");up.value="__up__";up.textContent="+ Subir audio (.mp3/.wav)...";sel.appendChild(up);}fill();inp.onchange=e=>{const fl=e.target.files[0];if(!fl){fill();return;}if(fl.size>2.5*1024*1024){alert("Maximo 2.5 MB");fill();return;}const r=new FileReader();r.onload=()=>{localStorage.setItem("pcm_tono_comedor_data",r.result);localStorage.setItem("pcm_tono_comedor_nombre",fl.name.slice(0,25));localStorage.setItem("pcm_tono_comedor","custom");fill();window.reproducirCampanaTurno("custom");};r.readAsDataURL(fl);};sel.onchange=()=>{if(sel.value==="__up__"){inp.value="";inp.click();return;}localStorage.setItem("pcm_tono_comedor",sel.value);window.reproducirCampanaTurno(sel.value);};const btn=document.createElement("button");btn.type="button";btn.textContent="Probar";btn.style.cssText="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;";btn.onclick=()=>window.reproducirCampanaTurno(sel.value);w.append(inp,sel,btn);b.parentElement.appendChild(w);},400);})();<\/script><script>
-(function() {
+<script>(function(){const T={campana:{n:"Campana Clasica",f:[659,523]},chime:{n:"Timbre Suave",f:[523,659,784]},marimba:{n:"Marimba Alegre",f:[587,740,880,1175]},alerta:{n:"Pulso Industrial",f:[880,880]}};window.reproducirCampanaTurno=function(k){const cl=k||localStorage.getItem("pcm_tono_comedor")||"campana";if(cl==="custom"){const u=localStorage.getItem("pcm_tono_comedor_data");if(u){new Audio(u).play();return;}}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),notes=(T[cl]||T.campana).f;notes.forEach((fq,idx)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=fq;g.gain.setValueAtTime(.2,c.currentTime+idx*.15);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+idx*.15+.35);o.connect(g);g.connect(c.destination);o.start(c.currentTime+idx*.15);o.stop(c.currentTime+idx*.15+.36);});};setInterval(()=>{if(document.getElementById("pcmTonoComedorSolo"))return;const b=Array.from(document.querySelectorAll("button")).find(x=>/Ver Flyer Oficial RRHH/i.test(x.textContent||""));if(!b||!b.parentElement)return;const w=document.createElement("div");w.id="pcmTonoComedorSolo";w.style.cssText="display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:4px 8px;margin-left:6px;";const inp=document.createElement("input");inp.type="file";inp.accept="audio/*";inp.style.display="none";const sel=document.createElement("select");sel.style.cssText="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:6px;padding:4px 6px;font-size:12px;";function fill(){const g=localStorage.getItem("pcm_tono_comedor")||"campana",nm=localStorage.getItem("pcm_tono_comedor_nombre");sel.innerHTML="";Object.entries(T).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.n;if(k===g)o.selected=true;sel.appendChild(o);});if(nm&&localStorage.getItem("pcm_tono_comedor_data")){const o=document.createElement("option");o.value="custom";o.textContent="Audio: "+nm;if(g==="custom")o.selected=true;sel.appendChild(o);}const up=document.createElement("option");up.value="__up__";up.textContent="+ Subir audio (.mp3/.wav)...";sel.appendChild(up);}fill();inp.onchange=e=>{const fl=e.target.files[0];if(!fl){fill();return;}if(fl.size>2.5*1024*1024){alert("Maximo 2.5 MB");fill();return;}const r=new FileReader();r.onload=()=>{localStorage.setItem("pcm_tono_comedor_data",r.result);localStorage.setItem("pcm_tono_comedor_nombre",fl.name.slice(0,25));localStorage.setItem("pcm_tono_comedor","custom");fill();window.reproducirCampanaTurno("custom");};r.readAsDataURL(fl);};sel.onchange=()=>{if(sel.value==="__up__"){inp.value="";inp.click();return;}localStorage.setItem("pcm_tono_comedor",sel.value);window.reproducirCampanaTurno(sel.value);};const btn=document.createElement("button");btn.type="button";btn.textContent="Probar";btn.style.cssText="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;";btn.onclick=()=>window.reproducirCampanaTurno(sel.value);w.append(inp,sel,btn);b.parentElement.appendChild(w);},400);})();</script>
+<script>(function() {
     function getDb() {
         if (window._pcmSb) return window._pcmSb;
         const mUrl = ['https://.supabase.co'];
@@ -3389,21 +3862,21 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
 
         const bPdf = document.createElement('button'); bPdf.type = 'button'; bPdf.textContent = '🖨️ Exportar PDF';
         bPdf.style.cssText = 'background:#2563eb;color:#fff;border:none;padding:0.45rem 0.85rem;border-radius:6px;font-weight:700;cursor:pointer;';
-        bPdf.onclick = () => {
-            const w = window.open('', '_blank');
-            w.document.title = titulo;
-            const st = w.document.createElement('style'); st.textContent = 'body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;font-size:12px;}th{background:#f1f5f9;}';
-            w.document.head.appendChild(st);
-            const h2 = w.document.createElement('h2'); h2.textContent = 'PCMNEXO — ' + titulo + ' (' + lista.length + ' folios)';
-            w.document.body.appendChild(h2);
-            const t = w.document.createElement('table');
-            const hr = t.createTHead().insertRow();
-            ['#', 'Folio', 'Proyecto / OT', 'Solicitante', 'Partidas', '% Compra / OC', '% Surtido', 'Estatus', 'Contenido'].forEach(x => { const th = w.document.createElement('th'); th.textContent = x; hr.appendChild(th); });
-            const tb = t.createTBody();
-            lista.forEach((r, idxReq) => { const tr = tb.insertRow(); [r.folio, r.proyecto_ot || '', r.solicitante_nombre || '', (r.partidas || []).length + ' partidas', r.estatus].forEach(v => { tr.insertCell().textContent = v; }); });
-            w.document.body.appendChild(t);
-            setTimeout(() => { w.focus(); w.print(); }, 250);
-        };
+    bPdf.onclick = () => { if (typeof lista !== "undefined" && Array.isArray(lista)) { window.pcmImprimirSolicitudPDF(lista, typeof titulo !== "undefined" ? titulo : "", bPdf.closest('div[style*="fixed"]') ? bPdf.closest('div[style*="fixed"]').querySelector('table') : null); } else if (typeof r !== "undefined" && r) { window.pcmImprimirSolicitudPDF([r], r.folio || "", bPdf.closest('div[style*="fixed"]') ? bPdf.closest('div[style*="fixed"]').querySelector('table') : null); } };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         const bClose = document.createElement('button'); bClose.type = 'button'; bClose.textContent = '✕';
         bClose.style.cssText = 'background:#ef4444;color:#fff;border:none;padding:0.45rem 0.8rem;border-radius:6px;font-weight:700;cursor:pointer;';
@@ -3457,7 +3930,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         if (typeof renderTVCompras === 'function') renderTVCompras();
         alert('✅ Avance de compra guardado (' + items.filter(x => x.cotizado).length + ' de ' + items.length + ' partidas colocadas).');
     };
-    if (cat !== 'SURTIDO' && cat !== 'PENDIENTES') btns.append(bSaveCompra); btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
+    if (cat !== 'SURTIDO' && cat !== 'PENDIENTES')  btns.append(bCsv, bPdf, bClose); hdr.append(h3, btns);
     const progWrap = document.createElement('div');
     progWrap.style.cssText = 'padding:0.75rem 1.25rem;background:#0b1120;border-bottom:1px solid #334155;';
     const progTop = document.createElement('div');
@@ -3478,7 +3951,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         const totP = allP.length;
         const entP = allP.filter(p => !(p.notas_tecnicas || '').includes('[PEND_ENTREGA]')).length;
         const pctS = totP > 0 ? Math.round((entP / totP) * 100) : 100;
-        const parciales = lista.filter(r => (r.partidas || []).some(p => (p.notas_tecnicas || '').includes('[PEND_ENTREGA]'))).length;
+        const parciales = pctS >= 100 ? 0 : lista.filter(r => (r.partidas || []).some(p => (p.notas_tecnicas || '').includes('[PEND_ENTREGA]'))).length;
         progFill.style.background = 'linear-gradient(90deg,#059669,#10b981,#34d399)';
         progFill.style.width = pctS + '%';
         progLbl.textContent = '📦 Avance de Entrega / Surtido Final: ' + pctS + '% (' + entP + ' de ' + totP + ' partidas entregadas)';
@@ -3486,13 +3959,13 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         progFaltan.style.color = parciales > 0 ? '#fbbf24' : '#4ade80';
         return;
       }
-        const cCount = items.filter(x => x.cotizado).length;
-        const faltan = items.length - cCount;
-        const pctC = calcPctCompra();
-        progFill.style.width = pctC + '%';
-        progLbl.textContent = '🛒 Avance Colocado para Compra: ' + pctC + '% (' + cCount + ' de ' + items.length + ' partidas colocadas)';
+        const allItems = lista.flatMap(r => (r.partidas || []).map(p => ({ cotizado: String(p.notas_tecnicas || '').includes('[COTIZADO]') })));
+        const cCount = allItems.filter(x => x.cotizado).length;
+        const faltan = allItems.length - cCount;
+        const pctC = allItems.length > 0 ? Math.round((cCount / allItems.length) * 100) : 0;
+        progWrap.style.cssText = 'margin:0.85rem 1rem 0;padding:0.75rem 1rem;background:#0f172a;border:1px solid #0284c7;border-radius:10px;'; progLbl.style.color = '#f8fafc'; progFill.style.width = pctC + '%';
+        progLbl.textContent = '📊 Avance Colocado para Compra: ' + pctC + '% (' + cCount + ' de ' + allItems.length + ' partidas colocadas)';
         progFaltan.textContent = faltan > 0 ? '⏳ Faltan ' + faltan + ' por cotizar / colocar' : '✅ 100% Colocado para compra';
-        progFaltan.style.color = faltan > 0 ? '#fbbf24' : '#4ade80';
     };
     
 
@@ -3518,7 +3991,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         const cPct = tr.insertCell(); cPct.style.cssText = 'padding:8px;font-weight:800;color:' + (esParcial ? '#fbbf24' : '#34d399') + ';';
         cPct.innerHTML = pctS + '% <span style="font-size:0.74rem;color:#94a3b8;">(' + tRec + '/' + tSol + ')</span>';
         const cCond = tr.insertCell(); cCond.style.cssText = 'padding:8px;font-weight:700;';
-        cCond.innerHTML = esParcial
+        cCond.innerHTML = (esParcial && pctS < 100)
           ? '<span style="background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid #f59e0b;padding:2px 8px;border-radius:999px;font-size:0.74rem;">⚠️ ENTREGA PARCIAL</span>'
           : '<span style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #10b981;padding:2px 8px;border-radius:999px;font-size:0.74rem;">✅ SURTIDA 100%</span>';
         const cAcc = tr.insertCell(); cAcc.style.cssText = 'padding:8px;';
@@ -3534,7 +4007,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
           const inpBusq = document.getElementById('req-filtro-texto');
           if (inpBusq) { inpBusq.value = r.folio; if (typeof renderTablaRequisiciones === 'function') renderTablaRequisiciones(); }
         };
-        cAcc.appendChild(bParc);
+      if (esParcial && pctEnt < 100 && entP < totP) if (!tr.textContent.includes("SURTIDA 100%") && !tr.textContent.includes("100% (")) cAcc.appendChild(bParc);
       } else {
         const c4 = tr.insertCell(); c4.style.padding = '8px'; c4.textContent = r.estatus;
       }
@@ -3729,8 +4202,8 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
             <input type="text" id="loginNominaInput" class="input mono-val" placeholder="Ej. 1024, 2001, 5000 o 12333" style="font-weight:700; font-size:1rem;" onkeydown="if(event.key==='Enter') document.getElementById('loginPinInput').focus()">
           </div>
           <div class="field-group" style="margin-bottom:12px;">
-            <label class="data-label" for="loginPinInput" data-i18n="login_pin">PIN de Acceso (4 dígitos)</label>
-            <input type="password" id="loginPinInput" maxlength="4" inputmode="numeric" class="input mono-val" placeholder="••••" style="font-weight:700; font-size:1.15rem; letter-spacing:6px;" onkeydown="if(event.key==='Enter') ejecutarLoginPortada()">
+            <label class="data-label" for="loginPinInput" data-i18n="login_pin">PIN de Acceso (mismo N° de Nómina)</label>
+            <input type="password" id="loginPinInput" maxlength="10" inputmode="numeric" class="input mono-val" placeholder="••••" style="font-weight:700; font-size:1.15rem; letter-spacing:6px;" onkeydown="if(event.key==='Enter') ejecutarLoginPortada()">
           </div>
           <div id="loginErrorMsg" class="inline-msg err" style="margin-bottom:10px;"></div>
           <button type="button" id="btnContinuarAcceso" class="btn btn-primary" style="width:100%; justify-content:center; font-size:1rem; padding:12px;" onclick="ejecutarLoginPortada()">
@@ -3738,15 +4211,26 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
           </button>
 
           <!-- Accesos rápidos de referencia / prueba -->
-          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.15); font-size:0.75rem; color:#94a3b8;">
-            <div style="margin-bottom:4px; font-weight:700; color:#cbd5e1;" data-i18n="login_roles_hint">Perfiles de prueba inicial (PIN editable):</div>
+        <details class="pcm-demo-accordion" style="margin-top:14px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.12); font-size:0.78rem; color:#94a3b8;">
+          <summary style="cursor:pointer; font-weight:600; color:#cbd5e1; list-style:none; display:flex; align-items:center; justify-content:space-between; padding:4px 2px;" data-i18n="login_roles_hint">
+            <span>▸ Accesos rápidos de prueba (Perfiles demo)</span>
+            <span style="font-size:0.7rem; color:#64748b;">Mostrar / Ocultar</span>
+          </summary>
+          <div style="margin-top:8px;">
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <button type="button" class="btn btn-sm" style="font-size:0.7rem; padding:3px 8px;" onclick="quickFillLogin('1024','1024')">👷 #1024 Colab</button>
-              <button type="button" class="btn btn-sm" style="font-size:0.7rem; padding:3px 8px;" onclick="quickFillLogin('2001','2001')">🧑‍🍳 #2001 Cocina</button>
-              <button type="button" class="btn btn-sm" style="font-size:0.7rem; padding:3px 8px;" onclick="quickFillLogin('5000','5000')">📺 #5000 TV 50"</button>
-              <button type="button" class="btn btn-sm" style="font-size:0.7rem; padding:3px 8px;" onclick="quickFillLogin('12333','1233')">🛡️ #12333 Admin</button><button type="button" class="btn-quick-login" onclick="quickFillLogin('3001','3001')" style="background:#0f172a;color:#38bdf8;border:1px solid #0284c7;border-radius:6px;padding:4px 8px;font-size:0.75rem;cursor:pointer;">🛒 #3001 Compras</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('1024','1024')">#1024 Colab 1</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('1025','1025')">#1025 Colab 2</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('1026','1026')">#1026 Mtto</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('4001','4001')">#4001 Ger. Proy</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('4002','4002')">#4002 Ger. Mtto</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('3001','3001')">#3001 Compras 1</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('3002','3002')">#3002 Compras 2</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('2001','2001')">#2001 Cocina</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('5000','5000')">#5000 TV 50"</button>
+          <button type="button" class="quick-role-btn" onclick="quickFillLogin('12333','12333')">#12333 Admin</button>
             </div>
           </div>
+        </details>
         </div>
       </div>
     </div>
@@ -4788,11 +5272,18 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         <span id="req-sesion-badge" style="background:#dbeafe; color:#1e40af; padding:0.2rem 0.65rem; border-radius:999px; font-weight:800;">Detectando sesión...</span>
       </div>
     </div>
-    <div class="req-top-btns" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-      <button type="button" class="req-btn" onclick="cargarRequisicionesProyecto()" style="background:#e2e8f0; color:#0f172a;">🔄 Actualizar</button>
-      <button type="button" class="req-btn" onclick="reqAbrirModalFamilias()" style="background:#7c3aed; color:#fff;">⚙️ Familias / Compradores</button> <button type="button" class="req-btn" onclick="reqAbrirModalFolioConfig()" style="background:#0369a1;color:#fff;margin-left:6px;">🔢 Folio Inicial</button>
-      <button type="button" class="req-btn" onclick="descargarReporteSurtidoCSV()" style="background:#059669; color:#fff;">📊 Descargar % Surtido (CSV)</button>
-      <button type="button" class="req-btn" onclick="abrirTvCompras()" style="background:#0f172a; color:#38bdf8; border:2px solid #38bdf8;">📺 PANTALLA TV 50"</button>
+    <div class="req-top-btns" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+      <details class="pcm-adv-menu" style="position:relative;">
+        <summary class="req-btn" style="list-style:none; background:#ffffff; color:#334155; border:1px solid #cbd5e1; display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer;">⚙️ Config. Avanzada ▾</summary>
+        <div style="position:absolute; right:0; top:calc(100% + 6px); background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 12px 28px rgba(15,23,42,0.12); padding:0.55rem; display:flex; flex-direction:column; gap:0.45rem; min-width:245px; z-index:999;">
+          <button type="button" class="req-btn" onclick="reqAbrirModalFamilias()" style="background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; text-align:left; width:100%;">👥 Familias / Compradores</button>
+          <button type="button" class="req-btn" onclick="reqAbrirModalFolioConfig()" style="background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd; text-align:left; width:100%;">🔢 Folio Inicial</button>
+          <button type="button" class="req-btn" onclick="reqAbrirHistorialProyectos()" style="background:#f0fdfa; color:#0f766e; border:1px solid #99f6e4; text-align:left; width:100%;">📊 Historial por Proyecto</button>
+          <button type="button" class="req-btn" onclick="descargarReporteSurtidoCSV()" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; text-align:left; width:100%;">📥 Descargar % Surtido (CSV)</button>
+        </div>
+      </details>
+      <button type="button" class="req-btn" onclick="cargarRequisicionesProyecto()" style="background:#ffffff; color:#0f172a; border:1px solid #cbd5e1;">🔄 Actualizar</button>
+      <button type="button" class="req-btn" onclick="abrirTvCompras()" style="background:#0f172a; color:#38bdf8; border:1px solid #0284c7;">📺 PANTALLA TV 50"</button>
     </div>
   </div>
 
@@ -4869,7 +5360,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
         <div><label style="display:block; font-size:0.78rem; font-weight:700; color:#475569; margin-bottom:0.25rem;">Notas / Urgencia</label><input id="req-p-notas" class="req-input" type="text" placeholder="Ej. URGENTE / Marca..."></div>
         <div><button type="button" class="req-btn" onclick="reqAgregarPartidaBorrador()" style="width:100%; background:#334155; color:#fff;">➕ Añadir Partida</button></div>
       </div>
-      <div id="req-borrador-lista" style="margin-top:0.75rem; font-size:0.88rem; color:#475569;">Sin partidas agregadas aún. Añade arriba o sube un archivo CSV (<code>SKU,DESCRIPCION,CANTIDAD,UNIDAD,NOTAS</code>).</div>
+      <div id="req-borrador-lista" style="margin-top:0.75rem; font-size:0.88rem; color:#475569;">Sin partidas agregadas aún. Añade arriba o sube un archivo CSV (<code>FAMILIA,SKU,DESCRIPCION,MARCA,NUMERO_PARTE,CANTIDAD,UNIDAD,PRIORIDAD,NOTAS</code>).</div>
     </div>
 
     <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.7rem 0.9rem;">
@@ -8165,6 +8656,92 @@ ${partidasFormateadas}`;
       <!DOCTYPE html>
       <html lang="es">
       <head><meta charset="UTF-8"><title>Vale ${v.folio}</title><style>header select,header select+button,.top-bar select,.top-bar select+button{display:none!important;}#pcmTonoComedorSolo,#pcmTonoComedorSolo select,#pcmTonoComedorSolo button{display:inline-flex!important;}</style>
+<style id="pcm-saas-req-theme">
+  #view-requisiciones_proyecto {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
+    padding: 1.5rem !important;
+  }
+  #view-requisiciones_proyecto .req-input {
+    height: 40px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    padding: 0 0.75rem !important;
+    font-size: 0.86rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  #view-requisiciones_proyecto .req-input:focus {
+    outline: none !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14) !important;
+  }
+  #view-requisiciones_proyecto .req-btn {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: 0.52rem 0.95rem !important;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+  }
+  #view-requisiciones_proyecto .req-btn:hover {
+    filter: brightness(0.97);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  #view-requisiciones_proyecto table {
+    background: #ffffff !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  }
+  #view-requisiciones_proyecto thead th {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 0.74rem !important;
+    letter-spacing: 0.04em !important;
+    text-transform: uppercase !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 0.75rem 0.65rem !important;
+  }
+  #view-requisiciones_proyecto tbody tr {
+    border-bottom: 1px solid #f1f5f9 !important;
+    transition: background 0.12s ease !important;
+  }
+  #view-requisiciones_proyecto tbody tr:hover {
+    background: #f8fafc !important;
+  }
+  .pcm-adv-menu summary::-webkit-details-marker { display: none; }
+</style>
+<style id="pcm-saas-login-theme">
+  .portada-login-card {
+    border-radius: 16px !important;
+    box-shadow: 0 20px 45px rgba(2, 6, 23, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    padding: 1.5rem !important;
+  }
+  .portada-login-card .input {
+    height: 44px !important;
+    border-radius: 10px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  .portada-login-card .input:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+  }
+  #btnContinuarAcceso {
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35) !important;
+    transition: transform 0.12s ease, box-shadow 0.15s ease !important;
+  }
+  #btnContinuarAcceso:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.45) !important;
+  }
+  .pcm-demo-accordion summary::-webkit-details-marker { display: none; }
+</style>
 </head>
       <body style="font-family:Arial,sans-serif; padding:24px; color:#0f172a;">
         <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f172a; padding-bottom:12px; margin-bottom:16px;">
@@ -9586,7 +10163,7 @@ showToast(`Turno ${labelPrep} en preparación.`);
         portada_desc: 'Acceso unificado por Nómina y PIN • Operaciones, EHS, Almacenes y Comedor ANNA',
         login_title: 'Iniciar Sesión',
         login_nomina: 'Número de Nómina',
-        login_pin: 'PIN de Acceso (4 dígitos)',
+        login_pin: 'PIN de Acceso (mismo N° de Nómina)',
         login_btn: 'Continuar al Acceso →',
         login_roles_hint: 'Perfiles de prueba inicial (PIN editable):',
         header_sub: 'Plataforma Integral de Operaciones',
@@ -9759,28 +10336,56 @@ showToast(`Turno ${labelPrep} en preparación.`);
       if (inp) setTimeout(() => inp.focus(), 50);
     }
 
-    function quickFillLogin(nom, pin) {
-      skipPortadaAnim();
-      const nEl = document.getElementById('loginNominaInput');
-      const pEl = document.getElementById('loginPinInput');
-      if (nEl) nEl.value = nom;
-      if (pEl) pEl.value = pin;
-    }
+function quickFillLogin(nom, pin) {
+  if (typeof skipPortadaAnim === 'function') skipPortadaAnim();
+  const nEl = document.getElementById('loginNominaInput');
+  const pEl = document.getElementById('loginPinInput');
+  if (nEl) nEl.value = String(nom || '');
+  if (pEl) pEl.value = String(pin || nom || '');
+  if (typeof ejecutarLoginPortada === 'function') ejecutarLoginPortada();
+}
 
-    function ejecutarLoginPortada() {
-      const nom = (document.getElementById('loginNominaInput')?.value || '').trim();
-      const pin = (document.getElementById('loginPinInput')?.value || '').trim();
-      const errEl = document.getElementById('loginErrorMsg');
-      if (!nom || pin.length !== 4) {
-        if (errEl) { errEl.className = 'inline-msg err show'; errEl.textContent = 'Ingresa tu número de nómina y PIN de 4 dígitos.'; }
-        return;
+async function ejecutarLoginPortada() {
+  const nom = String(document.getElementById('loginNominaInput')?.value || '').trim();
+  const pin = String(document.getElementById('loginPinInput')?.value || '').trim();
+  const errEl = document.getElementById('loginErrorMsg');
+  if (!nom || !pin) {
+    if (errEl) { errEl.className = 'inline-msg err show'; errEl.textContent = 'Ingresa tu número de nómina y PIN (mismo N° de nómina).'; }
+    return;
+  }
+  const normN = (v) => String(v || '').trim().replace(/\D/g, '').replace(/^0+/, '') || String(v || '').trim();
+  let listaPadron = (typeof getPadron === 'function' && Array.isArray(getPadron())) ? getPadron() : [];
+  let user = listaPadron.find(u => normN(u.nomina) === normN(nom));
+  if (!user && typeof cargarPadronReal === 'function') {
+    try {
+      const realList = await cargarPadronReal();
+      if (Array.isArray(realList) && realList.length) {
+        listaPadron = realList;
+        user = listaPadron.find(u => normN(u.nomina) === normN(nom));
       }
-      const user = getPadron().find(u => String(u.nomina) === nom);
-      if (!user || String(user.pin) !== pin) {
-        if (errEl) { errEl.className = 'inline-msg err show'; errEl.textContent = 'Nómina o PIN incorrecto. Verifica con #12333 o Cocina.'; }
-        return;
-      }
-      if (errEl) errEl.className = 'inline-msg err';
+    } catch (e) {}
+  }
+  if (!user) {
+    const baseDemo = {
+      '1024':  { nomina: '1024',  pin: '1024',  nombre: 'Colaborador Demo',        rol: 'COLAB',   puesto: 'INGENIERO PROYECTOS',    depto: 'Operaciones' },
+      '1025':  { nomina: '1025',  pin: '1025',  nombre: 'Ing. Luis Garza',         rol: 'COLAB',   puesto: 'INGENIERO ELECTRICO',    depto: 'Proyectos Eléctricos' },
+      '1026':  { nomina: '1026',  pin: '1026',  nombre: 'Ing. Sofía Ríos',         rol: 'COLAB',   puesto: 'INGENIERO MECANICO',     depto: 'Mantenimiento' },
+      '2001':  { nomina: '2001',  pin: '2001',  nombre: 'Cocina ANNA',             rol: 'COCINA',  puesto: 'ENCARGADO COMEDOR',      depto: 'Comedor ANNA' },
+      '3001':  { nomina: '3001',  pin: '3001',  nombre: 'Comprador Pruebas 1',     rol: 'COMPRAS', puesto: 'COMPRADOR SENIOR',       depto: 'Compras y Almacén' },
+      '3002':  { nomina: '3002',  pin: '3002',  nombre: 'Comprador Pruebas 2',     rol: 'COMPRAS', puesto: 'COMPRADOR JUNIOR',       depto: 'Compras y Almacén' },
+      '4001':  { nomina: '4001',  pin: '4001',  nombre: 'Gerente de Proyectos',    rol: 'GERENTE', puesto: 'GERENTE DE PROYECTOS',   depto: 'Operaciones' },
+      '4002':  { nomina: '4002',  pin: '4002',  nombre: 'Gerente Mantenimiento',   rol: 'GERENTE', puesto: 'GERENTE MANTENIMIENTO',  depto: 'Mantenimiento' },
+      '5000':  { nomina: '5000',  pin: '5000',  nombre: 'Monitor TV 50"',          rol: 'TV',      puesto: 'PANTALLA PLANTA',        depto: 'Pantalla Planta' },
+      '12333': { nomina: '12333', pin: '12333', nombre: 'Admin Maestro',           rol: 'ADMIN',   puesto: 'ADMIN MAESTRO',          depto: 'Administración' }
+    };
+    user = baseDemo[normN(nom)] || null;
+  }
+  const pinGuardado = user ? normN(user.pin) : '';
+  const esPinValido = Boolean(user && (normN(pin) === normN(nom) || (pinGuardado && normN(pin) === pinGuardado)));
+  if (!user || !esPinValido) {
+    if (errEl) { errEl.className = 'inline-msg err show'; errEl.textContent = 'Nómina o PIN incorrecto. Verifica con #12333 o Cocina.'; }
+    return;
+  }
 
       appState.session = {
         id: user.rol,
@@ -13101,7 +13706,7 @@ setInterval(() => {
     if (!nom || !pin || ['1024', '2001', '5000', '12333', '3001'].includes(nom)) return;
 
     const lista = await cargarPadronReal();
-    const u = lista.find(x => String(x.nomina).trim() === nom && String(x.pin).trim() === pin);
+    const u = lista.find(x => String(x.nomina).trim() === nom && (String(x.pin || '').trim() === pin || pin === nom));
     if (!u) return;
 
     ev.preventDefault(); ev.stopImmediatePropagation();
@@ -13375,9 +13980,118 @@ window.reproducirSonidoUsuarioListo = function() {
   return window.pcmTocarTonoComedor(localStorage.getItem('pcm_tono_comedor') || 'campana');
 };
 </script>
+<script id="pcm-hide-parcial-100">
+(function(){
+  function limpiarBotones100() {
+    document.querySelectorAll('tr').forEach(function(tr) {
+      const txt = tr.textContent || '';
+      if (txt.includes('SURTIDA 100%') || /\b100%\s*\(/.test(txt)) {
+        tr.querySelectorAll('button').forEach(function(btn) {
+          if ((btn.textContent || '').includes('Entrega / Parcial') || (btn.textContent || '').includes('Entrega Parcial')) {
+            btn.style.display = 'none';
+          }
+        });
+      }
+    });
+  }
+  const obs = new MutationObserver(limpiarBotones100);
+  obs.observe(document.body, { childList: true, subtree: true });
+  setInterval(limpiarBotones100, 500);
+})();
+</script>
+<script>
+window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
+  const w = window.open('', '_blank');
+  if (!w) { alert('Habilita las ventanas emergentes para imprimir el PDF.'); return; }
+  const fechaImp = new Date().toLocaleString('es-MX', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  const modales = Array.from(document.querySelectorAll('div')).filter(el => {
+    const st = window.getComputedStyle(el);
+    return (st.position === 'fixed' || Number(st.zIndex) >= 1000) && st.display !== 'none' && st.visibility !== 'hidden' && el.querySelector('table');
+  });
+  const modalActivo = modales.length ? modales[modales.length - 1] : null;
+  const tablaOrigen = tablaRef || (modalActivo ? modalActivo.querySelector('table') : document.querySelector('#sec-requisiciones table, main table, table'));
+  const tituloPantalla = subtitulo || (modalActivo && modalActivo.querySelector('h2, h3') ? modalActivo.querySelector('h2, h3').textContent.trim() : 'Reporte de Requisiciones');
+  let tablaHtml = '<p style="padding:16px;text-align:center;">Sin filas visibles en esta pantalla</p>';
+  if (tablaOrigen) {
+    const clon = tablaOrigen.cloneNode(true);
+    clon.querySelectorAll('button').forEach(b => b.remove());
+    clon.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+      const sp = document.createElement('span');
+      sp.textContent = chk.checked ? '☑ SÍ' : '☐ NO';
+      sp.style.fontWeight = '700';
+      chk.replaceWith(sp);
+    });
+    const ths = Array.from(clon.querySelectorAll('th'));
+    const idxCont = ths.findIndex(th => /contenido|acciones/i.test(th.textContent));
+    if (idxCont >= 0) {
+      clon.querySelectorAll('tr').forEach(tr => { if (tr.children[idxCont]) tr.children[idxCont].remove(); });
+    }
+    clon.removeAttribute('style');
+    clon.querySelectorAll('*').forEach(el => el.removeAttribute('style'));
+    tablaHtml = clon.outerHTML;
+  }
+  const logoSvg = '<svg width="110" height="68" viewBox="0 0 220 145" xmlns="http://w3.org" style="background:#fff;display:block;"><path d="M58,64 C40,65 36,45 55,30 C82,11 142,10 175,30 C186,37 192,45 194,50 C182,40 164,33 142,32 C158,39 167,50 163,62 C158,77 125,88 86,82 C76,80 68,77 63,74 C88,78 126,74 139,60 C148,50 140,37 117,33 C92,29 66,37 61,50 C59,56 62,61 67,63 Z" fill="#D31E29"/><ellipse cx="106" cy="54" rx="18" ry="11" fill="#1A1A1A"/><text x="110" y="132" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="56" letter-spacing="-1.5" fill="#1A1A1A">PCM</text></svg>';
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>PCM — ' + tituloPantalla + '</title><style>'
+    + '@page{size:landscape;margin:10mm;}'
+    + '*{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box;}'
+    + 'body{font-family:"Segoe UI",Arial,sans-serif;color:#0f172a;margin:0;padding:0;font-size:12px;}'
+    + '.top-bar{display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #0f172a;padding-bottom:8px;margin-bottom:12px;}'
+    + '.title-mid{text-align:center;}.title-mid h2{margin:0;font-size:18px;font-weight:800;color:#0f172a;}.title-mid p{margin:3px 0 0;font-size:11.5px;color:#475569;}'
+    + '.logo-infor{width:60px;height:60px;background:#D31E29;color:#fff;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;letter-spacing:-0.5px;}'
+    + 'table{width:100%;border-collapse:collapse;margin-top:6px;background:#fff;color:#0f172a;}'
+    + 'th{background:#0f172a;color:#fff;font-weight:700;font-size:11.5px;padding:8px 10px;text-align:left;border:1px solid #334155;text-transform:uppercase;}'
+    + 'td{border:1px solid #cbd5e1;padding:8px 10px;font-size:12px;color:#0f172a;background:#fff;vertical-align:middle;}'
+    + 'tr:nth-child(even) td{background:#f8fafc;}'
+    + '.firmas{margin-top:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;text-align:center;}'
+    + '.firma-box{border-top:1.5px solid #0f172a;padding-top:6px;font-size:11px;font-weight:700;margin-top:28px;}'
+    + '.foot{margin-top:16px;display:flex;justify-content:space-between;font-size:10px;color:#475569;border-top:1px solid #cbd5e1;padding-top:5px;}'
+    + '</style></head><body>'
+    + '<div class="top-bar"><div>' + logoSvg + '</div><div class="title-mid"><h2>' + tituloPantalla + '</h2><p>Papeles y Conversiones de México S.A. de C.V. — Emisión: ' + fechaImp + '</p></div><div class="logo-infor">infor</div></div>'
+    + tablaHtml
+    + '<div class="firmas"><div class="firma-box">ELABORÓ / SOLICITANTE</div><div class="firma-box">AUTORIZÓ / GERENCIA</div><div class="firma-box">COMPRAS / ALMACÉN</div></div>'
+    + '<div class="foot"><span>' + fechaImp + '</span><span>Papeles y Conversiones de México S.A. de C.V.</span><span>PCMNEXO</span></div>'
+    + '</body></html>');
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 300);
+};
+</script>
+<script>
+(function() {
+  setInterval(function() {
+    const btnPadron = document.getElementById('btnPadronUsuarios');
+    const headerVisible = document.body.innerText.slice(0, 800);
+    const esAutorizado = /#12333|Admin\s*Maestro|\bRH\b|Recursos\s*Humanos/i.test(headerVisible);
+
+    let link = document.getElementById('link-comunicados-indep');
+    if (!esAutorizado) {
+      if (link) link.style.display = 'none';
+      return;
+    }
+
+    if (!link) {
+      link = document.createElement('a');
+      link.id = 'link-comunicados-indep';
+      link.href = 'comunicados.html';
+      link.target = '_blank';
+      link.innerHTML = '&#128226; Avisos';
+      link.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:1px solid #f87171;border-radius:8px;padding:6px 12px;font-size:0.82rem;font-weight:800;text-decoration:none;margin-right:6px;cursor:pointer;z-index:9999;';
+    }
+
+    // Lo coloca justo al lado derecho de "Padrón 3,000 Usuarios & PINs" en la barra superior
+    if (btnPadron && btnPadron.parentElement) {
+      if (link.parentElement !== btnPadron.parentElement) {
+        btnPadron.parentElement.insertBefore(link, btnPadron.nextSibling);
+      }
+    } else if (!link.parentElement) {
+      link.style.position = 'fixed';
+      link.style.top = '58px';
+      link.style.right = '220px';
+      document.body.appendChild(link);
+    }
+    link.style.display = 'inline-flex';
+  }, 500);
+})();
+</script>
+
 </body>
 </html>
-
-
-
-
