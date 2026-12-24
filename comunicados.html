@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCMNEXO — Publicador de Comunicados Globales</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #0f172a; padding: 24px 16px; }
+    .card { max-width: 820px; margin: 0 auto; background: #fff; border-radius: 18px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); border-top: 6px solid #dc2626; }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 900; }
+    .sub { margin: 0 0 20px; color: #64748b; font-size: 0.9rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; color: #1e293b; margin: 14px 0 5px; }
+    input[type="text"], input[type="number"], input[type="datetime-local"], textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem;
+    }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .drop { background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 12px; padding: 14px; margin-top: 14px; }
+    .btn { background: #dc2626; color: #fff; border: none; border-radius: 10px; padding: 12px 22px; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-top: 18px; }
+    .btn:hover { background: #b91c1c; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <h1>&#128226; Publicador de Avisos Globales PCM</h1>
+        <p class="sub">Exclusivo Admin (#12333) y Recursos Humanos — Pantalla independiente</p>
+      </div>
+      <a href="index.html" style="text-decoration:none;background:#e2e8f0;color:#0f172a;padding:8px 14px;border-radius:8px;font-weight:700;font-size:0.85rem;">← Volver a PCMNEXO</a>
+    </div>
+
+    <div id="gate-pin" style="background:#fef2f2;border:1px solid #fecaca;padding:16px;border-radius:12px;margin-bottom:16px;">
+      <strong style="color:#991b1b;">Verificación de Publicador Autorizado:</strong>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <input id="pub-nomina" type="text" placeholder="Ingresa tu Nómina (ej. 12333) o clave RH" style="max-width:280px;">
+        <button type="button" class="btn" style="margin:0;padding:10px 16px;" onclick="validarPublicador()">Entrar</button>
+      </div>
+    </div>
+
+    <div id="panel-form" style="display:none;">
+      <label>Título del Comunicado</label>
+      <input id="anun-titulo" type="text" placeholder="Ej. Aviso Urgente de Dirección">
+
+      <label>Texto del Mensaje (escribir a mano)</label>
+      <textarea id="anun-mensaje" rows="5" placeholder="Escribe aquí el comunicado completo..."></textarea>
+
+      <div class="drop">
+        <label style="margin-top:0;">&#128206; Subir Imagen o Video (opcional)</label>
+        <input id="anun-archivo" type="file" accept="image/*,video/*" onchange="previsualizarMedia(this)">
+        <div id="anun-preview" style="margin-top:10px;display:none;"></div>
+      </div>
+
+      <div class="grid3">
+        <div>
+          <label>&#9201; Tiempo obligatorio (segundos)</label>
+          <input id="anun-segundos" type="number" min="3" max="120" value="8">
+        </div>
+        <div>
+          <label>&#128197; Inicio de Vigencia</label>
+          <input id="anun-inicio" type="datetime-local">
+        </div>
+        <div>
+          <label>&#127937; Fin de Vigencia</label>
+          <input id="anun-fin" type="datetime-local">
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;"><button type="button" class="btn" style="margin-top:0;background:#16a34a;" onclick="publicarAviso(true)">&#9889; Publicar AHORA (Inmediato 24h)</button><button type="button" class="btn" style="margin-top:0;" onclick="publicarAviso(false)">&#128640; Publicar con Fecha Programada</button></div>
+
+      <h3 style="margin:28px 0 8px;border-top:2px solid #e2e8f0;padding-top:16px;">Avisos Programados y Vigentes</h3>
+      <div id="lista-avisos">Cargando...</div>
+    </div>
+  </div>
+
+  <script>
+    const sb = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
+
+    async function validarPublicador() {
+      const val = (document.getElementById('pub-nomina').value || '').trim().toUpperCase();
+      if (val === '12333' || val === 'RH') {
+        sessionStorage.setItem('pcm_pub_ok', val);
+        abrirPanel();
+        return;
+      }
+      const { data } = await sb.from('usuarios_sistema').select('nomina,nombre,rol,puesto,departamento').eq('nomina', val).maybeSingle();
+      const txt = JSON.stringify(data || {}).toUpperCase();
+      if (data && (txt.includes('ADMIN') || txt.includes('RECURSOS HUMANOS') || /\bRH\b/.test(txt))) {
+        sessionStorage.setItem('pcm_pub_ok', val);
+        abrirPanel();
+      } else {
+        alert('Acceso denegado: solo Admin (#12333) y Recursos Humanos.');
+      }
+    }
+
+    function abrirPanel() {
+      document.getElementById('gate-pin').style.display = 'none';
+      document.getElementById('panel-form').style.display = 'block';
+      cargarAvisos();
+    }
+
+    if (sessionStorage.getItem('pcm_pub_ok')) abrirPanel();
+
+    function previsualizarMedia(input) {
+      const prev = document.getElementById('anun-preview');
+      const file = input.files && input.files[0];
+      if (!file) { prev.style.display = 'none'; return; }
+      const url = URL.createObjectURL(file);
+      prev.style.display = 'block';
+      prev.innerHTML = file.type.startsWith('video/')
+        ? '<video src="' + url + '" controls style="max-height:220px;border-radius:10px;"></video>'
+        : '<img src="' + url + '" style="max-height:220px;border-radius:10px;">';
+    }
+
+    async function publicarAviso(inmediato) {
+      const titulo = document.getElementById('anun-titulo').value.trim();
+      const mensaje = document.getElementById('anun-mensaje').value.trim();
+      const segs = Math.max(3, parseInt(document.getElementById('anun-segundos').value || '8', 10));
+      const ini = document.getElementById('anun-inicio').value;
+      const fin = document.getElementById('anun-fin').value;
+      const file = document.getElementById('anun-archivo').files[0];
+
+      if (!titulo || !mensaje) { alert('Escribe al menos el Título y el Mensaje.'); return; }
+      if (!inmediato && (!ini || !fin)) { alert('Selecciona Inicio y Fin de Vigencia, o usa el botón verde Publicar AHORA.'); return; }
+
+      const fechaIniIso = inmediato ? new Date(Date.now() - 5000).toISOString() : new Date(ini).toISOString();
+      const fechaFinIso = inmediato ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : new Date(fin).toISOString();
+
+      let mediaUrl = null, mediaTipo = 'solo_texto';
+      if (file) {
+        const ext = file.name.split('.').pop() || 'bin';
+        const path = 'aviso_' + Date.now() + '.' + ext;
+        const { error: upErr } = await sb.storage.from('anuncios-media').upload(path, file, { upsert: true });
+        if (upErr) { alert('Error subiendo archivo: ' + upErr.message); return; }
+        mediaUrl = sb.storage.from('anuncios-media').getPublicUrl(path).data.publicUrl;
+        mediaTipo = file.type.startsWith('video/') ? 'video' : 'imagen';
+      }
+
+      const { error } = await sb.from('anuncios_globales').insert([{
+        titulo, mensaje, media_url: mediaUrl, media_tipo: mediaTipo,
+        segundos_obligatorios: segs,
+        fecha_inicio: fechaIniIso,
+        fecha_fin: fechaFinIso,
+        activo: true, creado_por: sessionStorage.getItem('pcm_pub_ok') || 'Admin/RH'
+      }]);
+
+      if (error) { alert('Error: ' + error.message); return; }
+      document.getElementById('anun-titulo').value = '';
+      document.getElementById('anun-mensaje').value = '';
+      document.getElementById('anun-archivo').value = '';
+      document.getElementById('anun-preview').style.display = 'none';
+      alert('Aviso publicado.');
+      cargarAvisos();
+    }
+
+    async function desactivar(id) {
+      await sb.from('anuncios_globales').update({ activo: false }).eq('id', id);
+      cargarAvisos();
+    }
+
+    async function cargarAvisos() {
+      const box = document.getElementById('lista-avisos');
+      const { data } = await sb.from('anuncios_globales').select('*').order('created_at', { ascending: false }).limit(20);
+      if (!data || !data.length) { box.innerHTML = 'Sin avisos registrados.'; return; }
+      box.innerHTML = data.map(a => {
+        const vig = a.activo && new Date() <= new Date(a.fecha_fin);
+        return '<div class="item"><div><strong>' + a.titulo + '</strong> (' + (vig ? 'VIGENTE' : 'INACTIVO') + ')<br><small>' + new Date(a.fecha_inicio).toLocaleString('es-MX') + ' → ' + new Date(a.fecha_fin).toLocaleString('es-MX') + ' | ' + a.segundos_obligatorios + 's</small></div>'
+          + (a.activo ? '<button type="button" onclick="desactivar(\'' + a.id + '\')" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;">Desactivar</button>' : '') + '</div>';
+      }).join('');
+    }
+  </script>
+</body>
+</html>
