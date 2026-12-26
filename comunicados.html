@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Publicador de Avisos PCM</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 20px; background: #f1f5f9; color: #0f172a; }
+    main { width: min(100%, 860px); margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 5vw, 2rem); }
+    .intro { margin: 0 0 20px; color: #475569; }
+    form, .list-card { padding: 18px; border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px #0f172a0d; }
+    form { display: grid; gap: 14px; }
+    label { display: grid; gap: 6px; font-weight: 700; }
+    input, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #94a3b8; border-radius: 8px; color: #0f172a; background: #fff; font: inherit; }
+    textarea { min-height: 140px; resize: vertical; }
+    button { min-height: 46px; padding: 10px 14px; border: 0; border-radius: 8px; background: #b91c1c; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .status { min-height: 1.5em; margin: 0; font-weight: 700; }
+    .status[data-error="true"] { color: #b91c1c; }
+    .status[data-error="false"] { color: #047857; }
+    .list-card { margin-top: 18px; }
+    .list-card h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    .announcement { padding: 12px 0; border-top: 1px solid #e2e8f0; overflow-wrap: anywhere; }
+    .announcement:first-child { border-top: 0; }
+    .announcement h3 { margin: 0 0 5px; font-size: 1rem; }
+    .announcement p { margin: 0; white-space: pre-wrap; color: #475569; }
+    .empty { color: #64748b; }
+    @media (max-width: 480px) { body { padding: 12px; } form, .list-card { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>📢 Publicador de Avisos PCM</h1>
+    <p class="intro">Publica un aviso global para usuarios con sesión activa. Los avisos vigentes se notificarán en vivo.</p>
+    <form id="pcm-publish-form">
+      <label for="pcm-announcement-title">Título
+        <input id="pcm-announcement-title" name="titulo" maxlength="140" required autocomplete="off">
+      </label>
+      <label for="pcm-announcement-message">Mensaje
+        <textarea id="pcm-announcement-message" name="mensaje" maxlength="5000" required></textarea>
+      </label>
+      <label for="pcm-announcement-media">Imagen (opcional, máximo 8 MB)
+        <input id="pcm-announcement-media" name="imagen" type="file" accept="image/*">
+      </label>
+      <button id="pcm-announcement-submit" type="submit">Publicar aviso</button>
+      <p id="pcm-announcement-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+    <section class="list-card" aria-labelledby="pcm-announcements-list-title">
+      <h2 id="pcm-announcements-list-title">Avisos recientes</h2>
+      <div id="pcm-announcements-list"><p class="empty">Cargando avisos…</p></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const SUPABASE_URL = 'https://clhvcrztaxdopyelkmfl.supabase.co';
+      const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM';
+      const sessionValue = localStorage.getItem('PCM_ACTIVE_SESSION_V1')
+        || sessionStorage.getItem('PCM_SESSION')
+        || localStorage.getItem('PCM_USUARIO_ACTUAL');
+      let session = null;
+      try { session = sessionValue ? JSON.parse(sessionValue) : null; } catch (error) {
+        console.error('No se pudo leer la sesión del publicador:', error);
+      }
+      const profile = session ? [session.rol, session.rolLabel, session.depto, session.departamento, session.puesto].join(' ').toUpperCase() : '';
+      const payroll = String(session?.nomina || '').replace(/\D/g, '');
+      const authorized = Boolean(session && (payroll === '12333'
+        || /(^|\W)(ADMIN|ADMINISTRADOR|ADMIN_MAESTRO)(\W|$)/.test(profile)
+        || /(^|\W)(RH|RRHH|RECURSOS\s+HUMANOS)(\W|$)/.test(profile)));
+      const db = window.parent !== window && window.parent.pcmSb
+        ? window.parent.pcmSb
+        : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const form = document.getElementById('pcm-publish-form');
+      const submit = document.getElementById('pcm-announcement-submit');
+      const status = document.getElementById('pcm-announcement-status');
+      const list = document.getElementById('pcm-announcements-list');
+      if (!authorized) {
+        status.textContent = 'Inicia sesión con una cuenta autorizada de Admin o RH para publicar.';
+        status.dataset.error = 'true';
+        submit.disabled = true;
+      }
+
+      function announcementText(row, keys, fallback) {
+        for (const key of keys) if (row[key] != null && String(row[key]).trim()) return String(row[key]);
+        return fallback;
+      }
+
+      async function loadAnnouncements() {
+        const { data, error } = await db.from('anuncios_globales').select('*').limit(50);
+        if (error) throw error;
+        const rows = (data || []).slice().sort((a, b) => {
+          const aDate = Date.parse(a.created_at || a.fecha || '') || 0;
+          const bDate = Date.parse(b.created_at || b.fecha || '') || 0;
+          return bDate - aDate;
+        });
+        list.replaceChildren();
+        if (!rows.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = 'Todavía no hay avisos publicados.';
+          list.appendChild(empty);
+          return;
+        }
+        rows.slice(0, 10).forEach(row => {
+          const article = document.createElement('article');
+          article.className = 'announcement';
+          const title = document.createElement('h3');
+          title.textContent = announcementText(row, ['titulo', 'title', 'asunto'], 'Aviso');
+          const message = document.createElement('p');
+          message.textContent = announcementText(row, ['mensaje', 'contenido', 'descripcion', 'body'], '');
+          article.append(title, message);
+          list.appendChild(article);
+        });
+      }
+
+      loadAnnouncements().catch(error => {
+        console.error('No se pudieron cargar los avisos:', error);
+        list.replaceChildren();
+        const errorMessage = document.createElement('p');
+        errorMessage.className = 'empty';
+        errorMessage.textContent = `No se pudieron cargar los avisos: ${error.message}`;
+        list.appendChild(errorMessage);
+      });
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!authorized) return;
+        const title = document.getElementById('pcm-announcement-title').value.trim();
+        const message = document.getElementById('pcm-announcement-message').value.trim();
+        const file = document.getElementById('pcm-announcement-media').files[0];
+        if (!title || !message) return;
+        if (file && file.size > 8 * 1024 * 1024) {
+          status.textContent = 'La imagen supera el límite de 8 MB.';
+          status.dataset.error = 'true';
+          return;
+        }
+
+        submit.disabled = true;
+        status.textContent = 'Publicando aviso…';
+        status.dataset.error = '';
+        try {
+          let imageUrl = null;
+          if (file) {
+            const extension = (file.name.split('.').pop() || 'img').toLowerCase().replace(/[^a-z0-9]/g, '') || 'img';
+            const objectPath = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+            const { error: uploadError } = await db.storage.from('anuncios-media').upload(objectPath, file, {
+              contentType: file.type || 'application/octet-stream',
+              upsert: false
+            });
+            if (uploadError) throw uploadError;
+            imageUrl = db.storage.from('anuncios-media').getPublicUrl(objectPath).data.publicUrl;
+          }
+
+          const announcement = { titulo: title, mensaje: message, activo: true };
+          if (imageUrl) announcement.imagen_url = imageUrl;
+          const { error: insertError } = await db.from('anuncios_globales').insert(announcement);
+          if (insertError) throw insertError;
+          form.reset();
+          status.textContent = 'Aviso publicado correctamente.';
+          status.dataset.error = 'false';
+          await loadAnnouncements();
+        } catch (error) {
+          console.error('No se pudo publicar el aviso:', error);
+          status.textContent = `No se pudo publicar el aviso: ${error.message}`;
+          status.dataset.error = 'true';
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

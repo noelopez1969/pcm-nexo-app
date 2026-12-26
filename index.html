@@ -1,8 +1,6 @@
 	<!DOCTYPE html>
 <html lang="es">
 <head>
-<script src="anuncios.js"></script>
-  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="dashboard">
@@ -13,8 +11,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      try {
+        const activeSession = localStorage.getItem('PCM_ACTIVE_SESSION_V1')
+          || sessionStorage.getItem('PCM_SESSION')
+          || localStorage.getItem('PCM_USUARIO_ACTUAL');
+        if (!activeSession || !window.supabase) return;
+        document.documentElement.classList.add('pcm-announcements-pending');
+        const config = {
+          url: 'https://clhvcrztaxdopyelkmfl.supabase.co',
+          key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM'
+        };
+        window.pcmSb = window.supabase.createClient(config.url, config.key);
+        window.__pcmAnnouncementInitialFetch = window.pcmSb
+          .from('anuncios_globales')
+          .select('*')
+          .limit(100);
+      } catch (error) {
+        document.documentElement.classList.remove('pcm-announcements-pending');
+        console.error('No se pudo preparar la consulta inicial de avisos:', error);
+      }
+    })();
+  </script>
+  <script src="/anuncios.js?v=2" defer></script>
 
   <style>
+    html.pcm-announcements-pending #pcmSplashScreen,
+    html.pcm-announcements-pending #portadaSplash {
+      display: none !important;
+    }
     :root {
       color-scheme: dark;
 
@@ -162,6 +188,62 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-sm);
+    }
+    .pcm-announcements-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border: 1px solid #f87171;
+      border-radius: 8px;
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pcm-announcements-link[hidden] { display: none !important; }
+    .pcm-announcements-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483646;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+    }
+    .pcm-announcements-modal[hidden] { display: none !important; }
+    .pcm-announcements-modal-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 52px;
+      padding: 8px 12px;
+      background: #1e293b;
+      color: #fff;
+      border-bottom: 1px solid #334155;
+    }
+    #pcm-announcements-frame-status {
+      flex: 1;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+    .pcm-announcements-close {
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pcm-announcements-modal iframe {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border: 0;
+      background: #f8fafc;
     }
     .session-chip {
       display: inline-flex;
@@ -4261,6 +4343,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
             <i data-lucide="user-check"></i>
             <span id="sessionChipLabel">Carlos Mendoza (#1024 — Técnico Especialista)</span>
           </button>
+          <button type="button" id="link-comunicados-indep" class="pcm-announcements-link" hidden>📢 Avisos</button>
           <button type="button" class="btn btn-sm btn-danger" onclick="cerrarSesionPortada()" title="Cerrar sesión y volver a la portada" style="min-height:32px; padding:4px 10px;">
             🚪 <span data-i18n="logout">Salir</span>
           </button>
@@ -12120,14 +12203,22 @@ const REFLEJO_PISO_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAA
   if (rImg && typeof RADAR_GLOW_BASE64 !== 'undefined') rImg.src = RADAR_GLOW_BASE64;
   if (fImg && typeof REFLEJO_PISO_BASE64 !== 'undefined') fImg.src = REFLEJO_PISO_BASE64;
 
-   (function animarVueloSinusoidal() {
+   window.pcmReiniciarSplashJumbo = function() {
     const el = document.getElementById('splashJumboWrap');
     if (!el) return;
+    if (window._splashJumboAnimationFrame) cancelAnimationFrame(window._splashJumboAnimationFrame);
+    el.classList.remove('skip-anim');
     el.style.animation = 'none';
+    el.style.transform = '';
+    void el.offsetWidth;
     const duracion = 2650;
     const inicio = performance.now();
     function frame(ahora) {
-      if (el.classList.contains('skip-anim')) { el.style.transform = 'none'; return; }
+      if (el.classList.contains('skip-anim')) {
+        el.style.transform = 'none';
+        window._splashJumboAnimationFrame = null;
+        return;
+      }
       const t = Math.min(1, (ahora - inicio) / duracion);
       const ease = 1 - Math.pow(1 - t, 3);
       const amort = Math.pow(1 - t, 1.65);
@@ -12136,11 +12227,15 @@ const REFLEJO_PISO_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAA
       const escala = 0.2 + 0.8 * ease + Math.sin(t * Math.PI * 6) * 0.04 * (t > 0.78 ? (1 - t) * 4 : 0);
       const rot = Math.sin(t * Math.PI * 3.5) * 18 * amort;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${escala.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
-      if (t < 1) requestAnimationFrame(frame);
-      else el.style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)';
+      if (t < 1) window._splashJumboAnimationFrame = requestAnimationFrame(frame);
+      else {
+        el.style.transform = 'translate3d(0,0,0) scale(1) rotate(0deg)';
+        window._splashJumboAnimationFrame = null;
+      }
     }
-    requestAnimationFrame(frame);
-  })();
+    window._splashJumboAnimationFrame = requestAnimationFrame(frame);
+  };
+  window.pcmReiniciarSplashJumbo();
 
   window._splashTimers = [
     setTimeout(() => {
@@ -14056,61 +14151,105 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 };
 </script>
 <script>
-(function() {
-  setInterval(function() {
-    const btnPadron = document.getElementById('btnPadronUsuarios');
-    const headerVisible = document.body.innerText.slice(0, 800);
-    const esAutorizado = /#12333|Admin\s*Maestro|\bRH\b|Recursos\s*Humanos/i.test(headerVisible);
+(() => {
+  const link = document.getElementById('link-comunicados-indep');
 
-    let link = document.getElementById('link-comunicados-indep');
-    if (!esAutorizado) {
-      if (link) link.style.display = 'none';
-      return;
-    }
-
-    if (!link) {
-      link = document.createElement('a');
-      link.id = 'link-comunicados-indep';
-      link.href = 'javascript:void(0)';
-      link.onclick = function(e) {
-        e.preventDefault();
-        let modal = document.getElementById('pcm-modal-publicador-avisos');
-        if (!modal) {
-          modal = document.createElement('div');
-          modal.id = 'pcm-modal-publicador-avisos';
-          modal.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#0f172a;display:flex;flex-direction:column;';
-          modal.innerHTML =
-            '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#1e293b;color:#fff;border-bottom:1px solid #334155;">' +
-              '<span style="font-weight:800;font-size:0.95rem;">&#128226; Publicador de Avisos PCM</span>' +
-              '<button type="button" id="btn-cerrar-modal-avisos" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer;">&#10005; Cerrar</button>' +
-            '</div>' +
-            '<iframe src="comunicados.html" style="flex:1;width:100%;border:none;background:#f8fafc;"></iframe>';
-          document.body.appendChild(modal);
-          document.getElementById('btn-cerrar-modal-avisos').onclick = function() {
-            modal.style.display = 'none';
-          };
-        } else {
-          modal.querySelector('iframe').src = 'comunicados.html';
-          modal.style.display = 'flex';
-        }
-      };
-      link.innerHTML = '&#128226; Avisos';
-      link.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;border:1px solid #f87171;border-radius:8px;padding:6px 12px;font-size:0.82rem;font-weight:800;text-decoration:none;margin-right:6px;cursor:pointer;z-index:9999;';
-    }
-
-    // Lo coloca justo al lado derecho de "Padrón 3,000 Usuarios & PINs" en la barra superior
-    if (btnPadron && btnPadron.parentElement) {
-      if (link.parentElement !== btnPadron.parentElement) {
-        btnPadron.parentElement.insertBefore(link, btnPadron.nextSibling);
+  function currentSession() {
+    const candidates = [
+      window.usuarioActual,
+      window.currentUser,
+      window.sesionUsuario,
+      localStorage.getItem('PCM_ACTIVE_SESSION_V1'),
+      sessionStorage.getItem('PCM_SESSION'),
+      localStorage.getItem('PCM_USUARIO_ACTUAL')
+    ];
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      try {
+        const session = typeof candidate === 'string' ? JSON.parse(candidate) : candidate;
+        if (session && session.nomina) return session;
+      } catch (error) {
+        console.error('No se pudo leer la sesión para habilitar Avisos:', error);
       }
-    } else if (!link.parentElement) {
-      link.style.position = 'fixed';
-      link.style.top = '58px';
-      link.style.right = '220px';
-      document.body.appendChild(link);
     }
-    link.style.display = 'inline-flex';
-  }, 500);
+    return null;
+  }
+
+  function canPublish(session) {
+    if (!session) return false;
+    const payroll = String(session.nomina || '').replace(/\D/g, '');
+    const profile = [
+      session.rol,
+      session.rolLabel,
+      session.depto,
+      session.departamento,
+      session.puesto
+    ].join(' ').toUpperCase();
+    return payroll === '12333'
+      || /(^|\W)(ADMIN|ADMINISTRADOR|ADMIN_MAESTRO)(\W|$)/.test(profile)
+      || /(^|\W)(RH|RRHH|RECURSOS\s+HUMANOS)(\W|$)/.test(profile);
+  }
+
+  function refreshButton() {
+    if (!link) return;
+    link.hidden = !canPublish(currentSession());
+  }
+
+  function openPublisher() {
+    let modal = document.getElementById('pcm-modal-publicador-avisos');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'pcm-modal-publicador-avisos';
+      modal.className = 'pcm-announcements-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'pcm-announcements-modal-title');
+
+      const heading = document.createElement('div');
+      heading.className = 'pcm-announcements-modal-header';
+      const title = document.createElement('strong');
+      title.id = 'pcm-announcements-modal-title';
+      title.textContent = '📢 Publicador de Avisos PCM';
+      const status = document.createElement('span');
+      status.id = 'pcm-announcements-frame-status';
+      status.setAttribute('role', 'status');
+      status.textContent = 'Cargando formulario…';
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'pcm-announcements-close';
+      close.textContent = '✕ Cerrar';
+      close.addEventListener('click', () => {
+        modal.hidden = true;
+        link.focus();
+      });
+      heading.append(title, status, close);
+
+      const frame = document.createElement('iframe');
+      frame.title = 'Formulario de publicación de avisos';
+      frame.src = '/comunicados.html?v=2';
+      frame.addEventListener('load', () => {
+        const frameStatus = document.getElementById('pcm-announcements-frame-status');
+        try {
+          const loadedForm = frame.contentDocument?.getElementById('pcm-publish-form');
+          frameStatus.textContent = loadedForm ? 'Formulario listo' : 'No se encontró el formulario en /comunicados.html.';
+          frameStatus.dataset.error = loadedForm ? 'false' : 'true';
+        } catch (error) {
+          frameStatus.textContent = 'No se pudo verificar la carga del formulario.';
+          frameStatus.dataset.error = 'true';
+          console.error('No se pudo verificar el formulario de avisos:', error);
+        }
+      });
+      modal.append(heading, frame);
+      document.body.appendChild(modal);
+    }
+    modal.hidden = false;
+    modal.querySelector('.pcm-announcements-close')?.focus();
+  }
+
+  link?.addEventListener('click', openPublisher);
+  window.addEventListener('storage', refreshButton);
+  refreshButton();
+  setInterval(refreshButton, 1000);
 })();
 </script>
 

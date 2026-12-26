@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modulo: [compras, permisos, admin, requisiciones]
+        modulo: [compras, permisos, admin, requisiciones, avisos]
 
     steps:
       - name: Descargar código
