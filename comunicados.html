@@ -174,10 +174,26 @@
       if (!data || !data.length) { box.innerHTML = 'Sin avisos registrados.'; return; }
       box.innerHTML = data.map(a => {
         const vig = a.activo && new Date() <= new Date(a.fecha_fin);
-        return '<div class="item"><div><strong>' + a.titulo + '</strong> (' + (vig ? 'VIGENTE' : 'INACTIVO') + ')<br><small>' + new Date(a.fecha_inicio).toLocaleString('es-MX') + ' → ' + new Date(a.fecha_fin).toLocaleString('es-MX') + ' | ' + a.segundos_obligatorios + 's</small></div>'
+        return '<div class="item" style="color:#0f172a;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><strong>' + a.titulo + '</strong> (' + (vig ? 'VIGENTE' : 'INACTIVO') + ')<br><small style="color:#475569;">' + new Date(a.fecha_inicio).toLocaleString('es-MX') + ' → ' + new Date(a.fecha_fin).toLocaleString('es-MX') + ' | ' + a.segundos_obligatorios + 's</small></div>'
           + (a.activo ? '<button type="button" onclick="desactivar(\'' + a.id + '\')" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;">Desactivar</button>' : '') + '</div>';
       }).join('');
     }
   </script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const ses = JSON.parse(localStorage.getItem('PCM_ACTIVE_SESSION_V1') || 'null');
+      const map = JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}');
+      const nom = ses ? String(ses.nomina) : '';
+      const tienePermiso = nom === '12333' || (map[nom] && Array.isArray(map[nom].privilegios) && map[nom].privilegios.includes('avisos') && map[nom].activo !== false);
+      if (tienePermiso) {
+        const authBox = document.getElementById('auth-box') || document.querySelector('[id*="auth"], [id*="verif"]')?.closest('.card, div');
+        const panel = document.getElementById('panel-avisos') || document.getElementById('editor-avisos');
+        if (panel) panel.style.display = 'block';
+        if (authBox && panel && authBox !== panel) authBox.style.display = 'none';
+      }
+    } catch (e) {}
+  });
+</script>
 </body>
 </html>
