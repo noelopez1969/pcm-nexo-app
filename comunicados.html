@@ -43,7 +43,7 @@
     <div id="gate-pin" style="display:block !important;background:#fef2f2;border:1px solid #fecaca;padding:16px;border-radius:12px;">
       <strong style="color:#991b1b;">Verificación de Publicador Autorizado:</strong>
       <div style="display:flex;gap:10px;margin-top:8px;">
-        <input id="pub-nomina" onkeydown="if(event.key==='Enter'){event.preventDefault();validarPublicador();}" type="tel" autocomplete="one-time-code" style="-webkit-text-security:disc;max-width:220px;" placeholder="Ingresa tu NIP de 4 dígitos" style="max-width:280px;">
+        <input id="pub-nomina" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();this.closest('div').querySelector('button').click();}"  type="tel" autocomplete="one-time-code" style="-webkit-text-security:disc;max-width:220px;" placeholder="Ingresa tu NIP de 4 dígitos" style="max-width:280px;">
         <button type="button" class="btn" style="margin:0;padding:10px 16px;" onclick="validarPublicador()">Entrar</button>
       </div>
     </div>
