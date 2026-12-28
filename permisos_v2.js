@@ -677,35 +677,31 @@ setInterval(() => {
   stReq.id = 'pcm-req-mobile-cards';
   stReq.textContent = `
     @media (max-width: 768px) {
-      main table,
-      section table,
-      .card table,
-      div[style*="overflow-x"] > table {
+      div[style*="overflow-x"] {
+        overflow-x: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      main table, section table, .card table, div[style*="overflow-x"] > table {
         display: block !important;
         width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
       }
-      main table thead,
-      section table thead,
-      .card table thead,
-      div[style*="overflow-x"] > table thead {
+      main table thead, section table thead, .card table thead, div[style*="overflow-x"] > table thead {
         display: none !important;
       }
-      main table tbody,
-      section table tbody,
-      .card table tbody,
-      div[style*="overflow-x"] > table tbody {
+      main table tbody, section table tbody, .card table tbody, div[style*="overflow-x"] > table tbody {
         display: flex !important;
         flex-direction: column !important;
         gap: 12px !important;
         width: 100% !important;
+        min-width: 0 !important;
       }
-      main table tbody tr,
-      section table tbody tr,
-      .card table tbody tr,
-      div[style*="overflow-x"] > table tbody tr {
+      main table tbody tr, section table tbody tr, .card table tbody tr, div[style*="overflow-x"] > table tbody tr {
         display: flex !important;
         flex-direction: column !important;
-        gap: 6px !important;
+        gap: 5px !important;
         background: #ffffff !important;
         color: #0f172a !important;
         border: 1.5px solid #cbd5e1 !important;
@@ -713,52 +709,46 @@ setInterval(() => {
         border-radius: 14px !important;
         padding: 12px !important;
         width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         box-sizing: border-box !important;
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
       }
-      main table tbody tr td,
-      section table tbody tr td,
-      .card table tbody tr td,
-      div[style*="overflow-x"] > table tbody tr td {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        justify-content: space-between !important;
+      main table tbody tr td, section table tbody tr td, .card table tbody tr td, div[style*="overflow-x"] > table tbody tr td {
+        display: block !important;
         width: 100% !important;
+        min-width: 0 !important;
         max-width: 100% !important;
         padding: 4px 0 !important;
         border-bottom: 1px dashed #e2e8f0 !important;
         font-size: 0.88rem !important;
+        text-align: left !important;
+        white-space: normal !important;
+        word-break: break-word !important;
         box-sizing: border-box !important;
       }
-      main table tbody tr td:last-child,
-      section table tbody tr td:last-child,
-      .card table tbody tr td:last-child,
-      div[style*="overflow-x"] > table tbody tr td:last-child,
-      main table tbody tr td:last-child > div,
-      section table tbody tr td:last-child > div,
-      .card table tbody tr td:last-child > div,
-      div[style*="overflow-x"] > table tbody tr td:last-child > div {
+      main table tbody tr td:last-child, section table tbody tr td:last-child, .card table tbody tr td:last-child, div[style*="overflow-x"] > table tbody tr td:last-child {
+        border-bottom: none !important;
+        padding-top: 8px !important;
+      }
+      main table tbody tr td:last-child > div, section table tbody tr td:last-child > div, .card table tbody tr td:last-child > div, div[style*="overflow-x"] > table tbody tr td:last-child > div {
         display: flex !important;
         flex-direction: column !important;
-        align-items: stretch !important;
         gap: 8px !important;
         width: 100% !important;
       }
-      main table tbody tr td button,
-      section table tbody tr td button,
-      .card table tbody tr td button,
-      div[style*="overflow-x"] > table tbody tr td button {
+      main table tbody tr td button, section table tbody tr td button, .card table tbody tr td button, div[style*="overflow-x"] > table tbody tr td button {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
-        white-space: normal !important;
-        text-align: center !important;
-        justify-content: center !important;
-        padding: 9px 6px !important;
+        padding: 10px 12px !important;
+        margin: 0 0 6px 0 !important;
         border-radius: 10px !important;
-        font-size: 0.82rem !important;
-        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        font-weight: 800 !important;
         box-sizing: border-box !important;
       }
     }
