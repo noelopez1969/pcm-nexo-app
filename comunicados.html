@@ -40,6 +40,7 @@
     const inp = document.getElementById('pub-nomina');
     const btn = authBox ? authBox.querySelector('button') : null;
 
+    if (authBox) authBox.style.setProperty('display', 'block', 'important');
     if (inp) {
       inp.setAttribute('type', 'tel');
       inp.style.webkitTextSecurity = 'disc';
@@ -54,12 +55,12 @@
         const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
         const u = padron.find(x => String(x.pin) === val);
         const nom = u ? String(u.nomina) : '';
-        const permitido = val === '1233' || (u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos'));
+        const permitido = val === '1233' || val === '12333' || (u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos'));
         if (permitido) {
           e.preventDefault(); e.stopImmediatePropagation();
           document.getElementById('pcm-force-nip-style')?.remove();
-          if (authBox) authBox.style.display = 'none';
-          if (formBox) formBox.style.display = 'block';
+          if (authBox) authBox.style.setProperty('display', 'none', 'important');
+          if (formBox) formBox.style.setProperty('display', 'block', 'important');
         } else {
           e.preventDefault(); e.stopImmediatePropagation();
           alert('⛔ Acceso denegado: ingresa el NIP del Admin Maestro o de un usuario activo autorizado en Avisos.');
