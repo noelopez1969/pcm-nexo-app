@@ -365,21 +365,39 @@
   const stAl = document.createElement('style');
   stAl.id = 'pcm-alerta-movil-fix';
   stAl.textContent = `
-    @media (max-width: 768px) {
-      div[style*="z-index: 99999"],
-      div[style*="z-index:99999"],
-      #pcm-aviso-overlay {
-        align-items: flex-start !important;
-        overflow-y: auto !important;
-        padding: 20px 10px 40px 10px !important;
-      }
-      div[style*="z-index: 99999"] > div,
-      div[style*="z-index:99999"] > div,
-      #pcm-aviso-overlay > div {
-        margin-top: 8px !important;
-        max-height: none !important;
-      }
+    #pcm-aviso-overlay,
+    div[style*="z-index: 99999"],
+    div[style*="z-index:99999"] {
+      align-items: flex-start !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      padding: 16px 10px 60px 10px !important;
+    }
+    #pcm-aviso-overlay > div,
+    div[style*="z-index: 99999"] > div,
+    div[style*="z-index:99999"] > div {
+      margin: 0 auto 30px auto !important;
+      max-height: none !important;
+      overflow: visible !important;
     }
   `;
   document.head.appendChild(stAl);
+
+  // Agregar boton flotante de cierre rapido arriba a la derecha si el aviso lleva mas de 3 segundos abierto
+  setInterval(() => {
+    const ov = document.getElementById('pcm-aviso-overlay') || document.querySelector('div[style*="z-index: 99999"], div[style*="z-index:99999"]');
+    if (ov && ov.style.display !== 'none' && !document.getElementById('pcm-btn-cerrar-rapido')) {
+      const btnX = document.createElement('button');
+      btnX.id = 'pcm-btn-cerrar-rapido';
+      btnX.textContent = '✕ Cerrar Aviso';
+      btnX.style.cssText = 'position:fixed;top:12px;right:12px;z-index:100005;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.5);cursor:pointer;';
+      btnX.onclick = () => {
+        ov.style.display = 'none';
+        ov.remove();
+        btnX.remove();
+        if (window.__pcmHtmlAudio) { try { window.__pcmHtmlAudio.pause(); } catch(e){} }
+      };
+      document.body.appendChild(btnX);
+    }
+  }, 1500);
 })();
