@@ -265,15 +265,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-  setInterval(() => {
-    const btnAv = document.getElementById('pcm-link-avisos-top') || Array.from(document.querySelectorAll('a,button')).find(el => el.textContent.trim() === 'Avisos');
-    const modPadron = document.getElementById('modalPadronUsuarios');
-    if (btnAv && modPadron) {
-      const abierto = getComputedStyle(modPadron).display !== 'none';
-      btnAv.style.setProperty('display', abierto ? 'none' : 'inline-flex', 'important');
-      btnAv.style.setProperty('z-index', '20', 'important');
-    }
-  }, 200);
+  
     initUI();
     iniciarAutoCierrePcCompartida();
 
@@ -314,13 +306,36 @@
     }, true);
   });
 })();
-setInterval(() => {
-    const modPadron = document.getElementById('modalPadronUsuarios');
-    const abierto = modPadron && getComputedStyle(modPadron).display !== 'none';
-    document.querySelectorAll('a[href*="comunicados"], #pcm-link-avisos-top, button, a').forEach(el => {
-      if (el.id === 'pcm-link-avisos-top' || (el.getAttribute('href') || '').includes('comunicados') || (el.textContent.trim().endsWith('Avisos') && el.offsetHeight < 45)) {
+
+(function() {
+  function toggleAvisosPorModal(ocultar) {
+    document.querySelectorAll('a, button').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      const href = el.getAttribute('href') || '';
+      if (el.id === 'pcm-link-avisos-top' || href.includes('comunicados') || (txt.includes('Avisos') && el.offsetHeight > 0 && el.offsetHeight < 48)) {
         el.style.setProperty('z-index', '15', 'important');
-        el.style.setProperty('display', abierto ? 'none' : 'inline-flex', 'important');
+        el.style.setProperty('visibility', ocultar ? 'hidden' : 'visible', 'important');
+        el.style.setProperty('pointer-events', ocultar ? 'none' : 'auto', 'important');
       }
     });
-  }, 150);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const origOpen = window.openModalPadron;
+    if (typeof origOpen === 'function') {
+      window.openModalPadron = function() {
+        toggleAvisosPorModal(true);
+        return origOpen.apply(this, arguments);
+      };
+    }
+    const mod = document.getElementById('modalPadronUsuarios');
+    if (mod) {
+      mod.querySelectorAll('button[onclick*="close"], .close, [data-close]').forEach(btn => {
+        btn.addEventListener('click', () => toggleAvisosPorModal(false));
+      });
+      mod.addEventListener('click', (e) => {
+        if (e.target === mod) toggleAvisosPorModal(false);
+      });
+    }
+  });
+})();
