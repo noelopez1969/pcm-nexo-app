@@ -29,6 +29,59 @@
   .intro, .announcement p, .empty { color: #94a3b8 !important; }
   .announcement { border-top-color: #1e293b !important; }
 </style>
+<style id="pcm-botones-pro">
+  #comunicados-pro-wrap button,
+  body button {
+    transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.3px !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    position: relative;
+    overflow: hidden;
+  }
+  #comunicados-pro-wrap button:hover,
+  body button:hover {
+    filter: brightness(1.08) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.3) !important;
+  }
+  #comunicados-pro-wrap button:active,
+  body button:active {
+    transform: scale(0.95) translateY(1px) !important;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25) !important;
+    filter: brightness(0.95) !important;
+  }
+  /* Boton Publicar AHORA (Verde Esmeralda) */
+  button[onclick*="publicarAviso(true)"] {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+    border: 2px solid #86efac !important;
+    padding: 13px 20px !important;
+    font-size: 0.98rem !important;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.38) !important;
+  }
+  /* Boton Publicar Programado (Rojo / Carmesi Ejecutivo) */
+  button[onclick*="publicarAviso(false)"] {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    border: 2px solid #fca5a5 !important;
+    padding: 13px 20px !important;
+    font-size: 0.98rem !important;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35) !important;
+  }
+  /* Boton Volver a PCMNEXO */
+  button[onclick*="volver"], a[href*="index"] {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #64748b !important;
+    padding: 9px 16px !important;
+    border-radius: 10px !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+</style>
 </head>
 <body>
   <div class="card">
