@@ -536,3 +536,10 @@
     });
   });
 })();
+
+// Garantizar que si pcmsb existe en scope global, window.pcmsb lo tome
+setInterval(() => {
+  if (!window.pcmsb && typeof pcmsb !== 'undefined') {
+    window.pcmsb = pcmsb;
+  }
+}, 500);
