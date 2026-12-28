@@ -294,3 +294,69 @@
 
   setInterval(revisarAnunciosEnVivo, 6000);
 })();
+
+(function() {
+  async function actualizarBannersDinamicos() {
+    try {
+      const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
+      if (!sb) return;
+      const ahora = new Date().toISOString();
+      const { data, error } = await sb
+        .from('anuncios_globales')
+        .select('*')
+        .eq('activo', true)
+        .lte('fecha_inicio', ahora)
+        .gte('fecha_fin', ahora)
+        .order('id', { ascending: false });
+      if (error || !Array.isArray(data)) return;
+
+      // A. Banner Principal de Indice PCMNEXO
+      const bIndice = data.find(a => String(a.titulo || '').startsWith('[BANNER_INDICE]'));
+      if (bIndice) {
+        const cleanTitle = String(bIndice.titulo).replace('[BANNER_INDICE]', '').trim();
+        const h2Idx = Array.from(document.querySelectorAll('h2')).find(el => /Índice PCMNEXO/i.test(el.textContent));
+        if (h2Idx) {
+          const card = h2Idx.closest('div[style*="border"], section, .card') || h2Idx.parentElement?.parentElement;
+          if (card) {
+            if (cleanTitle) h2Idx.textContent = cleanTitle;
+            const pDesc = card.querySelector('p');
+            if (pDesc && bIndice.mensaje) pDesc.textContent = bIndice.mensaje;
+            const imgIdx = card.querySelector('img');
+            if (imgIdx && bIndice.media_url) imgIdx.src = bIndice.media_url;
+          }
+        }
+      }
+
+      // B. Banner Evento / Convivencia en Pizarron y Avisos
+      const bPiz = data.find(a => String(a.titulo || '').startsWith('[BANNER_PIZARRON]'));
+      if (bPiz) {
+        const cleanTitle = String(bPiz.titulo).replace('[BANNER_PIZARRON]', '').trim();
+        const h2Ev = Array.from(document.querySelectorAll('h2')).find(el => /Gran Fiesta Navideña|Convivencia/i.test(el.textContent) || el.dataset.pcmBannerEv === '1');
+        if (h2Ev) {
+          h2Ev.dataset.pcmBannerEv = '1';
+          if (cleanTitle) h2Ev.textContent = cleanTitle;
+          const wrap = h2Ev.parentElement;
+          if (wrap) {
+            const ps = wrap.querySelectorAll('p');
+            if (ps.length && bPiz.mensaje) {
+              ps[0].innerHTML = bPiz.mensaje.replace(/\n/g, '<br>');
+              for (let i = 1; i < ps.length; i++) ps[i].style.display = 'none';
+            }
+          }
+          if (bPiz.media_url) {
+            const modalImg = Array.from(document.querySelectorAll('img')).find(im => /Fiesta Navideña/i.test(im.alt || '') || im.dataset.pcmFlyerEv === '1');
+            if (modalImg) {
+              modalImg.dataset.pcmFlyerEv = '1';
+              modalImg.src = bPiz.media_url;
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(actualizarBannersDinamicos, 1200);
+    setInterval(actualizarBannersDinamicos, 10000);
+  });
+})();

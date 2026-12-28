@@ -52,7 +52,13 @@
       <label>Título del Comunicado</label>
       <input id="anun-titulo" type="text" placeholder="Ej. Aviso Urgente de Dirección">
 
-      <label>Texto del Mensaje (escribir a mano)</label>
+      <label>Destino de la Publicación</label>
+    <select id="anun-destino" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:.95rem;background:#fff;color:#0f172a;">
+      <option value="ALERTA">🔔 Alerta Flotante con Alarma (Pantalla Completa)</option>
+      <option value="BANNER_INDICE">🏭 Banner Principal — Índice PCMNEXO (Foto + Texto)</option>
+      <option value="BANNER_PIZARRON">🎉 Banner Evento / Convivencia — Pizarrón y Avisos (Flyer + Cuenta Regresiva)</option>
+    </select>
+    <label>Texto del Mensaje (escribir a mano)</label>
       <textarea id="anun-mensaje" rows="5" placeholder="Escribe aquí el comunicado completo..."></textarea>
 
       <div class="drop">
@@ -130,7 +136,9 @@
     }
 
     async function publicarAviso(inmediato) {
-      const titulo = document.getElementById('anun-titulo').value.trim();
+      const destino = document.getElementById('anun-destino')?.value || 'ALERTA';
+      const rawTitulo = document.getElementById('anun-titulo').value.trim();
+      const titulo = (destino === 'BANNER_INDICE' ? '[BANNER_INDICE] ' : destino === 'BANNER_PIZARRON' ? '[BANNER_PIZARRON] ' : '') + rawTitulo;
       const mensaje = document.getElementById('anun-mensaje').value.trim();
       const segs = Math.max(3, parseInt(document.getElementById('anun-segundos').value || '8', 10));
       const ini = document.getElementById('anun-inicio').value;
