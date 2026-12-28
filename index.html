@@ -1178,7 +1178,7 @@
     /* ==========================================================================
        PORTADA DE INICIO ANIMADA (COREOGRAFÍA JUMBO SINUSOIDAL + LOGO PCM)
        ========================================================================== */
-    #portadaSplash {
+    #pcmLoginGate {
       position: fixed;
       inset: 0;
       z-index: 9999;
@@ -1192,7 +1192,7 @@
       overflow-y: auto;
       overflow-x: hidden;
     }
-    #portadaSplash::before {
+    #pcmLoginGate::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -1202,7 +1202,7 @@
       background-size: 40px 40px;
       pointer-events: none;
     }
-    #portadaSplash.hidden { display: none !important; }
+    #pcmLoginGate.hidden { display: none !important; }
     .portada-topbar {
       position: absolute;
       top: 16px;
@@ -1240,7 +1240,7 @@
       height: 150px;
       animation: jumboFlySinusoidal 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    #portadaSplash.skip-anim .jumbo-svg-wrap {
+    #pcmLoginGate.skip-anim .jumbo-svg-wrap {
       animation: none !important;
       transform: translate(0, 0) scale(1) !important;
       opacity: 1 !important;
@@ -1262,7 +1262,7 @@
       opacity: 0;
       animation: logoEmergeExpandBounce 1.3s cubic-bezier(0.34, 1.56, 0.64, 1) 1.75s forwards;
     }
-    #portadaSplash.skip-anim .pcm-logo-emerge {
+    #pcmLoginGate.skip-anim .pcm-logo-emerge {
       animation: none !important;
       opacity: 1 !important;
       transform: scale(1) !important;
@@ -1283,7 +1283,7 @@
       align-items: center;
       gap: 14px;
     }
-    #portadaSplash.skip-anim .portada-details-fade {
+    #pcmLoginGate.skip-anim .portada-details-fade {
       animation: none !important;
       opacity: 1 !important;
       transform: translateY(0) !important;
@@ -1356,7 +1356,7 @@
     /* Kiosco TV 50" & Control Remoto */
     body.tv-kiosk-mode .app-header,
     body.tv-kiosk-mode .page-grid,
-    body.tv-kiosk-mode #portadaSplash {
+    body.tv-kiosk-mode #pcmLoginGate {
       display: none !important;
     }
     body.tv-kiosk-mode #modalTvTurnosComedor {
@@ -1524,7 +1524,7 @@
 
 /* --- AJUSTE RESPONSIVO PARA CELULARES (SAMSUNG / MÓVIL) --- */
 @media (max-width: 640px) {
-    #portadaSplash .portada-topbar,
+    #pcmLoginGate .portada-topbar,
     .portada-topbar,
     header,
     .login-top-bar {
@@ -1542,7 +1542,7 @@
         margin-bottom: 12px !important;
     }
 
-    #portadaSplash h1,
+    #pcmLoginGate h1,
     h1 {
         font-size: 1.55rem !important;
         line-height: 1.2 !important;
@@ -4211,7 +4211,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
   </div>
 
   <!-- PORTADA DE INICIO ANIMADA UNIVERSAL (PCM NEXO 2026) -->
-  <div id="portadaSplash" aria-label="Portada de Acceso PCM NEXO">
+  <div id="pcmLoginGate" role="dialog" aria-modal="true" aria-label="Inicio de sesión PCM NEXO">
    
 
         <div>
@@ -10344,7 +10344,7 @@ showToast(`Turno ${labelPrep} en preparación.`);
 
     // --- PORTADA Y LOGIN POR NÓMINA + PIN ---
     function skipPortadaAnim() {
-      const splash = document.getElementById('portadaSplash');
+      const splash = document.getElementById('pcmLoginGate');
       if (splash) splash.classList.add('skip-anim');
       const inp = document.getElementById('loginNominaInput');
       if (inp) setTimeout(() => inp.focus(), 50);
@@ -10412,7 +10412,7 @@ async function ejecutarLoginPortada() {
       registrarAuditoria('INICIO_SESION', `Acceso al sistema (${user.nombre})`, 'Desconectado', user.rol);
       saveState();
 
-      document.getElementById('portadaSplash')?.classList.add('hidden');
+      document.getElementById('pcmLoginGate')?.classList.add('hidden');
       aplicarPermisosRol();
       renderAll();
     }
@@ -10429,7 +10429,7 @@ async function ejecutarLoginPortada() {
     localStorage.removeItem('PCM_ACTIVE_SESSION_V1');
 
     // Mostrar pantalla de Inicio de Sesión / Portada
-    const splash = document.getElementById('portadaSplash');
+    const splash = document.getElementById('pcmLoginGate');
     if (splash) {
         splash.classList.remove('hidden');
         splash.classList.add('skip-anim');
@@ -11700,12 +11700,14 @@ function showUserReadyAlert(ticketNum) {
 
       // Verificar si hay sesión recordada
       try {
-        const savedSes = localStorage.getItem('PCM_ACTIVE_SESSION_V1');
+        const savedSes = window.location.protocol === 'https:'
+          ? null
+          : localStorage.getItem('PCM_ACTIVE_SESSION_V1');
         if (savedSes) {
           const parsed = JSON.parse(savedSes);
           if (parsed && parsed.nomina) {
             appState.session = parsed;
-            document.getElementById('portadaSplash')?.classList.add('hidden');
+            document.getElementById('pcmLoginGate')?.classList.add('hidden');
             aplicarPermisosRol();
             renderAll();
           }
@@ -12200,7 +12202,7 @@ function cerrarSplashPcm() {
         cinSplash.classList.add('oculto');
         cinSplash.style.display = 'none';
     }
-    const loginSplash = document.getElementById('portadaSplash');
+    const loginSplash = document.getElementById('pcmLoginGate');
     if (loginSplash) {
         loginSplash.classList.remove('hidden');
         loginSplash.classList.add('skip-anim');
