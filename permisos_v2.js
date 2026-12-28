@@ -441,7 +441,7 @@ setInterval(() => {
         baja_definitiva: esAdmin ? false : Boolean(acc.bajaDefinitiva || u.bajaDefinitiva),
         fecha_baja: acc.fechaBaja || u.fechaBaja || null,
         privilegios: Array.isArray(acc.privilegios) ? acc.privilegios : (Array.isArray(u.privilegios) ? u.privilegios : []),
-        device_id: acc.deviceId || u.deviceId || null,
+        device_id: acc.movilId || acc.deviceId || u.movilId || u.deviceId || null,
         device_label: acc.deviceLabel || u.deviceLabel || null,
         updated_at: new Date().toISOString()
       };
@@ -484,7 +484,7 @@ setInterval(() => {
           bajaDefinitiva: esAdmin ? false : Boolean(row.baja_definitiva),
           fechaBaja: row.fecha_baja || null,
           privilegios: Array.isArray(row.privilegios) ? row.privilegios : [],
-          deviceId: row.device_id || null,
+          movilId: row.device_id || null, deviceId: row.device_id || null,
           deviceLabel: row.device_label || null
         };
         nuevaLista.push(item);
@@ -494,7 +494,7 @@ setInterval(() => {
           bajaDefinitiva: item.bajaDefinitiva,
           fechaBaja: item.fechaBaja,
           privilegios: item.privilegios,
-          deviceId: item.deviceId,
+          movilId: item.movilId, deviceId: item.deviceId,
           deviceLabel: item.deviceLabel
         };
       });
@@ -521,10 +521,7 @@ setInterval(() => {
         }
       }
 
-      if (typeof renderPadronUsuarios === 'function') {
-        const mod = document.getElementById('modalPadronUsuarios');
-        if (mod && mod.style.display !== 'none') renderPadronUsuarios();
-      }
+      if (typeof window.renderPadronTable === 'function') window.renderPadronTable();
     } catch (e) {
     } finally {
       sincronizandoPadron = false;
