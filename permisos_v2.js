@@ -734,17 +734,14 @@ setInterval(() => {
       main table tbody tr td:last-child,
       section table tbody tr td:last-child,
       .card table tbody tr td:last-child,
-      div[style*="overflow-x"] > table tbody tr td:last-child {
-        border-bottom: none !important;
-        padding-top: 8px !important;
-        gap: 6px !important;
-      }
-      main table tbody tr td:last-child,
-      section table tbody tr td:last-child,
-      .card table tbody tr td:last-child,
-      div[style*="overflow-x"] > table tbody tr td:last-child {
-        display: grid !important;
-        grid-template-columns: 1fr !important;
+      div[style*="overflow-x"] > table tbody tr td:last-child,
+      main table tbody tr td:last-child > div,
+      section table tbody tr td:last-child > div,
+      .card table tbody tr td:last-child > div,
+      div[style*="overflow-x"] > table tbody tr td:last-child > div {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
         gap: 8px !important;
         width: 100% !important;
       }
