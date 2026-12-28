@@ -1652,7 +1652,7 @@ window.pcmDb = function() { if (typeof psmb !== 'undefined' && psmb) return psmb
 
 window.pcmGetReqs = async function() {
     const db = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
-    const { data: reqs } = await db.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).order('folio', { ascending: false }).range(0, 999);
+    const { data: reqs } = await db.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).range(0, 999);
     const { data: parts } = await db.from('requisiciones_proyecto_partidas').select('*').order('id', { ascending: true }).range(0, 9999).order('id', { ascending: true }).range(0, 9999).order('created_at', { ascending: false }).range(0, 9999);
     const map = {};
     (parts || []).forEach(p => { (map[p.requisicion_id] = map[p.requisicion_id] || []).push(p); });
@@ -3235,7 +3235,7 @@ async function guardarRequisicionCompleta() {
 }
 async function cargarRequisicionesProyecto() {
   if (typeof pcmsb === 'undefined') return;
-  const { data: reqs, error } = await pcmsb.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).order('folio', { ascending: false }).limit(150);
+  const { data: reqs, error } = await pcmsb.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).limit(150);
   if (error) { console.error(error); return; }
   const parts = [];
   const _reqIds = (reqs || []).map(r => r.id).filter(Boolean);
@@ -3250,7 +3250,12 @@ async function cargarRequisicionesProyecto() {
   }
   const mapP = {};
   (parts || []).forEach(p => { (mapP[p.requisicion_id] = mapP[p.requisicion_id] || []).push(p); });
-  reqListaCache = (reqs || []).map(r => {
+  (reqs || []).sort((a, b) => {
+      const fa = String(a.folio || a.codigo || a.id || '');
+      const fb = String(b.folio || b.codigo || b.id || '');
+      return fb.localeCompare(fa, undefined, { numeric: true });
+    });
+    reqListaCache = (reqs || []).map(r => {
     const ps = mapP[r.id] || [];
     const sol = ps.reduce((a, b) => a + (Number(b.cantidad_solicitada) || 0), 0);
     const rec = ps.reduce((a, b) => a + (Number(b.cantidad_recibida) || 0), 0);
@@ -3732,7 +3737,7 @@ window.addEventListener('DOMContentLoaded', () => { setTimeout(reqInitVista, 120
     async function fetchReqsFresh() {
         const db = getDb();
         if (!db) return [];
-        const { data: reqs } = await db.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).order('folio', { ascending: false }).range(0, 999);
+        const { data: reqs } = await db.from('requisiciones_proyecto').select('*').order('created_at', { ascending: false }).range(0, 999);
         const { data: parts } = await db.from('requisiciones_proyecto_partidas').select('*').order('id', { ascending: true }).range(0, 9999).order('id', { ascending: true }).range(0, 9999).order('created_at', { ascending: false }).range(0, 9999);
         const map = {};
         (parts || []).forEach(p => { (map[p.requisicion_id] = map[p.requisicion_id] || []).push(p); });
