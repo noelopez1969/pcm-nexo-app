@@ -549,3 +549,71 @@ setInterval(() => {
     });
   });
 })();
+
+(function() {
+  const stMob = document.createElement('style');
+  stMob.id = 'pcm-mobile-cards-css';
+  stMob.textContent = `
+    @media (max-width: 768px) {
+      #modalPadronUsuarios .modal-content,
+      #modalPadronUsuarios > div {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        padding: 10px !important;
+        margin: 8px auto !important;
+      }
+      #modalPadronUsuarios table,
+      #tablaRequisiciones,
+      table[id*="req"],
+      table[id*="padron"] {
+        display: block !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
+      }
+      #modalPadronUsuarios thead,
+      #tablaRequisiciones thead,
+      table[id*="req"] thead,
+      table[id*="padron"] thead {
+        display: none !important;
+      }
+      #modalPadronUsuarios tbody,
+      #tablaRequisiciones tbody,
+      table[id*="req"] tbody,
+      table[id*="padron"] tbody {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
+      #modalPadronUsuarios tr,
+      #tablaRequisiciones tr,
+      table[id*="req"] tr,
+      table[id*="padron"] tr {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+        background: rgba(15, 23, 42, 0.9) !important;
+        border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        border-radius: 10px !important;
+        padding: 10px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      #modalPadronUsuarios td,
+      #tablaRequisiciones td,
+      table[id*="req"] td,
+      table[id*="padron"] td {
+        display: inline-flex !important;
+        align-items: center !important;
+        padding: 2px 4px !important;
+        border: none !important;
+        font-size: 12px !important;
+        max-width: 100% !important;
+        word-break: break-word !important;
+      }
+    }
+  `;
+  document.head.appendChild(stMob);
+})();
