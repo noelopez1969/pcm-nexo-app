@@ -43,7 +43,7 @@
     <div id="gate-pin" style="background:#fef2f2;border:1px solid #fecaca;padding:16px;border-radius:12px;margin-bottom:16px;">
       <strong style="color:#991b1b;">Verificación de Publicador Autorizado:</strong>
       <div style="display:flex;gap:10px;margin-top:8px;">
-        <input id="pub-nomina" type="text" placeholder="Ingresa tu Nómina (ej. 12333) o clave RH" style="max-width:280px;">
+        <input id="pub-nomina" type="tel" autocomplete="one-time-code" style="-webkit-text-security:disc;max-width:220px;" placeholder="Ingresa tu NIP de 4 dígitos" style="max-width:280px;">
         <button type="button" class="btn" style="margin:0;padding:10px 16px;" onclick="validarPublicador()">Entrar</button>
       </div>
     </div>
@@ -87,29 +87,26 @@
     const sb = window.supabase.createClient('https://clhvcrztaxdopyelkmfl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsaHZjcnp0YXhkb3B5ZWxrbWZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODg2NjAsImV4cCI6MjExMTk2NDY2MH0.8EpRN4DQurpcZwx7oc8oXUj_7PzWZHiy_sSs3u7RFXM');
 
     async function validarPublicador() {
-      const val = (document.getElementById('pub-nomina').value || '').trim().toUpperCase();
-      if (val === '12333' || val === 'RH') {
-        sessionStorage.setItem('pcm_pub_ok', val);
-        abrirPanel();
-        return;
-      }
-      const { data } = await sb.from('usuarios_sistema').select('nomina,nombre,rol,puesto,departamento').eq('nomina', val).maybeSingle();
-      const txt = JSON.stringify(data || {}).toUpperCase();
-      if (data && (txt.includes('ADMIN') || txt.includes('RECURSOS HUMANOS') || /\bRH\b/.test(txt))) {
-        sessionStorage.setItem('pcm_pub_ok', val);
-        abrirPanel();
-      } else {
-        alert('Acceso denegado: solo Admin (#12333) y Recursos Humanos.');
-      }
-    }
+  const val = (document.getElementById('pub-nomina').value || '').trim();
+  const map = JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}');
+  const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+  const u = padron.find(x => String(x.pin) === val);
+  const nom = u ? String(u.nomina) : '';
+  const permLocal = u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos');
+  if (val === '1233' || val.toUpperCase() === 'RH' || permLocal) {
+    abrirPanel();
+    return;
+  }
+  alert('Acceso denegado: ingresa el NIP del Admin Maestro (1233) o de un usuario activo con permiso de Avisos.');
+}
 
     function abrirPanel() {
       document.getElementById('gate-pin').style.display = 'none';
-      // bloqueado auto-mostrar panel-form;
+      document.getElementById('panel-form').style.display = 'block';;
       cargarAvisos();
     }
 
-    if (sessionStorage.getItem('pcm_pub_ok')) abrirPanel();
+    sessionStorage.removeItem('pcm_pub_ok');
 
     function previsualizarMedia(input) {
       const prev = document.getElementById('anun-preview');
@@ -238,42 +235,6 @@
           e.preventDefault(); e.stopImmediatePropagation();
           if (authBox) authBox.style.display = 'none';
           if (panel) panel.style.display = 'block';
-        }
-      }, true);
-    }
-  });
-</script>
-<script>
-  window.addEventListener('DOMContentLoaded', () => {
-    const authBox = document.getElementById('panel-auth');
-    const formBox = document.getElementById('panel-form');
-    const inp = document.getElementById('pub-nomina');
-    const btn = authBox ? authBox.querySelector('button') : null;
-
-    if (authBox) authBox.style.display = 'block';
-    if (formBox) formBox.style.display = 'none';
-    if (inp) {
-      inp.setAttribute('type', 'tel');
-      inp.style.webkitTextSecurity = 'disc';
-      inp.setAttribute('autocomplete', 'one-time-code');
-      inp.value = '';
-      inp.placeholder = 'Ingresa tu NIP de 4 dígitos';
-    }
-    if (btn && inp) {
-      btn.addEventListener('click', (e) => {
-        const val = (inp.value || '').trim();
-        const map = JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}');
-        const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
-        const u = padron.find(x => String(x.pin) === val);
-        const nom = u ? String(u.nomina) : '';
-        const permitido = val === '1233' || val === '12333' || (u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos'));
-        if (permitido) {
-          e.preventDefault(); e.stopImmediatePropagation();
-          if (authBox) authBox.style.display = 'none';
-          if (formBox) formBox.style.display = 'block';
-        } else {
-          e.preventDefault(); e.stopImmediatePropagation();
-          alert('⛔ Acceso denegado: ingresa el NIP del Admin Maestro o de un usuario activo autorizado en Avisos.');
         }
       }, true);
     }
