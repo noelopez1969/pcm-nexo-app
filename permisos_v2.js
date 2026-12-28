@@ -353,3 +353,42 @@
     }
   });
 })();
+
+(function() {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+  }
+
+  function actualizarRelojSync(ok) {
+    let badge = document.getElementById('pcm-sync-clock');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'pcm-sync-clock';
+      badge.style.cssText = 'position:fixed;bottom:8px;right:10px;z-index:9999;background:rgba(15,23,42,0.85);color:#38bdf8;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid rgba(56,189,248,0.3);pointer-events:none;font-family:monospace;';
+      document.body.appendChild(badge);
+    }
+    const hora = new Date().toLocaleTimeString('es-MX', { hour12: false });
+    badge.textContent = ok ? `🔄 Sync ${hora}` : `⚠️ Sin red ${hora}`;
+  }
+
+  async function refrescarReqsEnVivo() {
+    try {
+      if (typeof cargarRequisicionesProyecto === 'function') {
+        await cargarRequisicionesProyecto();
+        if (typeof renderTablaRequisiciones === 'function') renderTablaRequisiciones();
+        if (typeof renderTvCompras === 'function') renderTvCompras();
+        actualizarRelojSync(true);
+      }
+    } catch (e) {
+      actualizarRelojSync(false);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refrescarReqsEnVivo();
+    });
+    setTimeout(refrescarReqsEnVivo, 1500);
+    setInterval(refrescarReqsEnVivo, 8000);
+  });
+})();
