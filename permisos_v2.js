@@ -534,6 +534,11 @@ setInterval(() => {
       }
 
       if (typeof window.renderPadronTable === 'function') window.renderPadronTable();
+      const bdg = document.getElementById('padronTotalBadge');
+      if (bdg) {
+        const actN = nuevaLista.filter(x => x.activo).length;
+        bdg.textContent = `${nuevaLista.length} usuarios (${actN} activos) • ☁️ Sync`;
+      }
     } catch (e) {
     } finally {
       sincronizandoPadron = false;
