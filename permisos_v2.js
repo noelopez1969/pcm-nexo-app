@@ -755,3 +755,60 @@ setInterval(() => {
   `;
   document.head.appendChild(stReq);
 })();
+
+(function() {
+  const stTv = document.createElement('style');
+  stTv.id = 'pcm-tv-landscape-fit';
+  stTv.textContent = `
+    @media (max-width: 768px) and (orientation: portrait) {
+      .pcm-tv-auto-rotate {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        width: 100vh !important;
+        height: 100vw !important;
+        transform: translate(-50%, -50%) rotate(90deg) !important;
+        transform-origin: center center !important;
+        overflow: auto !important;
+        z-index: 99999 !important;
+      }
+    }
+    @media (max-width: 950px) and (orientation: landscape) {
+      .pcm-tv-auto-rotate {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: auto !important;
+        z-index: 99999 !important;
+      }
+    }
+  `;
+  document.head.appendChild(stTv);
+
+  // Detectar cuando se abre cualquier Pantalla TV y activar giro automatico
+  setInterval(() => {
+    if (window.innerWidth > 950) return;
+    const tvs = Array.from(document.querySelectorAll('[id*="tv" i], [id*="Tv" i]')).filter(el => {
+      const st = getComputedStyle(el);
+      return st.display !== 'none' && st.position === 'fixed' && el.offsetHeight > 150;
+    });
+    tvs.forEach(tv => {
+      if (!tv.classList.contains('pcm-tv-auto-rotate')) {
+        tv.classList.add('pcm-tv-auto-rotate');
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
+      }
+    });
+    if (tvs.length === 0 && document.querySelector('.pcm-tv-auto-rotate')) {
+      document.querySelectorAll('.pcm-tv-auto-rotate').forEach(el => el.classList.remove('pcm-tv-auto-rotate'));
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    }
+  }, 600);
+})();
