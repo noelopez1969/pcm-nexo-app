@@ -153,7 +153,7 @@
     }).join('');
 
     const badge = document.getElementById('padronTotalBadge');
-    if (badge) badge.textContent = `${list.length} usuarios (${activosCount} activos)`;
+    if (badge) badge.textContent = `${list.length} usuarios (${activosCount} activos) • ☁️ Sync`;
     tbody.innerHTML = rowsHtml;
   };
 
@@ -562,15 +562,6 @@ setInterval(() => {
   }
 
   const origSetItem = localStorage.setItem.bind(localStorage);
-  let timerSubida = null;
-  localStorage.setItem = function(k, v) {
-    origSetItem(k, v);
-    if (k === 'PCM_PADRON_USUARIOS_V1' || k === 'PCM_USER_ACCESS_V1') {
-      window._pcmUltimaEscritura = Date.now();
-      clearTimeout(timerSubida);
-      timerSubida = setTimeout(() => { subirPadronASupabase(); }, 50);
-    }
-  };
 
   window.addEventListener('DOMContentLoaded', () => {
     setTimeout(descargarPadronDeSupabase, 800); window.addEventListener('click', (e) => { if (e.target && e.target.closest('[onclick*="Padron"], [id*="Padron"]')) descargarPadronDeSupabase(); });
