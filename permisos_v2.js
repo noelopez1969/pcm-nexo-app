@@ -393,12 +393,28 @@
   });
 })();
 
+// Garantizar que si pcmsb existe en scope global, window.pcmsb lo tome
+setInterval(() => {
+  if (!window.pcmsb && typeof pcmsb !== 'undefined') {
+    window.pcmsb = pcmsb;
+  }
+}, 500);
+
 (function() {
   let sincronizandoPadron = false;
 
-  function leerPadronLocal() {
-    try { return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'); } catch (e) { return []; }
+  function obtenerBaseCompleta() {
+    let local = [];
+    try { local = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'); } catch (e) {}
+    if (typeof getPadron === 'function') {
+      const maestro = getPadron();
+      if (Array.isArray(maestro) && maestro.length > local.length) {
+        return maestro;
+      }
+    }
+    return local;
   }
+
   function leerAccessLocal() {
     try { return JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}'); } catch (e) { return {}; }
   }
@@ -406,7 +422,7 @@
   async function subirPadronASupabase() {
     const sb = window.pcmsb;
     if (!sb || sincronizandoPadron) return;
-    const lista = leerPadronLocal();
+    const lista = obtenerBaseCompleta();
     const map = leerAccessLocal();
     if (!lista.length) return;
 
@@ -421,7 +437,7 @@
         departamento: u.departamento || 'Operaciones',
         pin: String(u.pin || '0000'),
         rol: esAdmin ? 'ADMIN' : (u.rol || 'OPERATIVO'),
-        activo: esAdmin ? true : Boolean(acc.activo !== undefined ? acc.activo : u.activo),
+        activo: esAdmin ? true : Boolean(acc.activo === true),
         baja_definitiva: esAdmin ? false : Boolean(acc.bajaDefinitiva || u.bajaDefinitiva),
         fecha_baja: acc.fechaBaja || u.fechaBaja || null,
         privilegios: Array.isArray(acc.privilegios) ? acc.privilegios : (Array.isArray(u.privilegios) ? u.privilegios : []),
@@ -444,9 +460,8 @@
       const { data, error } = await sb.from('padron_usuarios').select('*').order('nomina', { ascending: true });
       if (error || !Array.isArray(data)) return;
 
-      // Si la nube solo tiene al admin inicial (1 fila) y local tiene mas usuarios cargados, subir primero
-      const localActual = leerPadronLocal();
-      if (data.length <= 1 && localActual.length > 1) {
+      const baseCompleta = obtenerBaseCompleta();
+      if (data.length < baseCompleta.length) {
         sincronizandoPadron = false;
         await subirPadronASupabase();
         return;
@@ -484,10 +499,9 @@
         };
       });
 
-      localStorage.setItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(nuevaLista));
-      localStorage.setItem('PCM_USER_ACCESS_V1', JSON.stringify(nuevoMap));
+      origSetItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(nuevaLista));
+      origSetItem('PCM_USER_ACCESS_V1', JSON.stringify(nuevoMap));
 
-      // Verificar si la sesion activa en este telefono/PC fue desactivada o dada de baja en la nube
       const ses = JSON.parse(localStorage.getItem('PCM_ACTIVE_SESSION_V1') || 'null');
       if (ses && String(ses.nomina) !== '12333') {
         const estadoActual = nuevoMap[String(ses.nomina)];
@@ -517,7 +531,6 @@
     }
   }
 
-  // Interceptar escrituras a localStorage de permisos para subir a Supabase al instante
   const origSetItem = localStorage.setItem.bind(localStorage);
   let timerSubida = null;
   localStorage.setItem = function(k, v) {
@@ -536,10 +549,3 @@
     });
   });
 })();
-
-// Garantizar que si pcmsb existe en scope global, window.pcmsb lo tome
-setInterval(() => {
-  if (!window.pcmsb && typeof pcmsb !== 'undefined') {
-    window.pcmsb = pcmsb;
-  }
-}, 500);
