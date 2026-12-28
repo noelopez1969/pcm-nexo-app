@@ -114,7 +114,7 @@
     <label>Texto del Mensaje (escribir a mano)</label>
       <textarea id="anun-mensaje" rows="5" placeholder="Escribe aquí el comunicado completo..."></textarea>
 
-      <div class="drop" style="border:none;padding:0;background:transparent;">
+      <div class="drop" style="border:none;padding:0;background:transparent;margin-top:14px;">
       <div id="anun-dropzone" onclick="this.style.transform='scale(0.96)'; setTimeout(()=>this.style.transform='scale(1)',140); document.getElementById('anun-archivo').click()" style="background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);border:2px solid #93c5fd;border-radius:14px;padding:18px 16px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,0.38);transition:transform .14s ease, box-shadow .2s ease;user-select:none;">
         <div style="display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,0.18);padding:8px 18px;border-radius:999px;margin-bottom:6px;">
           <span style="font-size:1.35rem;">📸</span>
@@ -125,7 +125,7 @@
       <input id="anun-archivo" type="file" accept="image/*,video/*" style="display:none;" onchange="if(typeof previsualizarMedia==='function') previsualizarMedia(this); marcarBotonArchivoListo(this);">
       <div id="anun-preview" style="margin-top:12px;display:none;"></div>
     </div>
-<div class="grid3">
+    <div class="grid3">
         <div>
           <label>&#9201; Tiempo obligatorio (segundos)</label>
           <input id="anun-segundos" type="number" min="3" max="120" value="8">
