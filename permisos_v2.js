@@ -202,7 +202,21 @@
 
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
     if (sb) {
-      await sb.from('padron_usuarios').update({ activo: nuevoEstado, updated_at: new Date().toISOString() }).eq('nomina', key);
+      const fila = {
+        nomina: key,
+        nombre: u?.nombre || 'Colaborador',
+        puesto: u?.puesto || 'Operativo',
+        departamento: u?.depto || u?.departamento || 'Operaciones',
+        pin: String(u?.pin || '0000'),
+        rol: key === '12333' ? 'ADMIN' : (u?.rol || 'COLAB'),
+        activo: key === '12333' ? true : nuevoEstado,
+        baja_definitiva: Boolean(map[key]?.bajaDefinitiva || u?.bajaDefinitiva),
+        privilegios: map[key]?.privilegios || u?.privilegios || ['operaciones'],
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('padron_usuarios').upsert(fila, { onConflict: 'nomina' });
+      const bdg = document.getElementById('padronTotalBadge');
+      if (bdg) bdg.textContent = error ? `⚠️ Error: ${error.message}` : `☁️ Guardado (${nuevoEstado ? 'ACTIVO' : 'INACTIVO'})`;
     }
   };
 
