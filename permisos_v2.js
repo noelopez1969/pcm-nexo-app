@@ -461,7 +461,7 @@ setInterval(() => {
       if (error || !Array.isArray(data)) return;
 
       const baseCompleta = obtenerBaseCompleta();
-      if (data.length < baseCompleta.length) {
+      if (data.length <= 1 && baseCompleta.length > 1) {
         sincronizandoPadron = false;
         await subirPadronASupabase();
         return;
@@ -542,7 +542,7 @@ setInterval(() => {
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(descargarPadronDeSupabase, 1200);
+    setTimeout(descargarPadronDeSupabase, 800); window.addEventListener('click', (e) => { if (e.target && e.target.closest('[onclick*="Padron"], [id*="Padron"]')) descargarPadronDeSupabase(); });
     setInterval(descargarPadronDeSupabase, 8000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) descargarPadronDeSupabase();
