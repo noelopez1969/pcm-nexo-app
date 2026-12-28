@@ -190,7 +190,7 @@
   };
 
   window.toggleActivo = async function (nom, val) {
-    window._pcmUltimaEscritura = Date.now();
+    window._pcmUltimaEscritura = Date.now() + 5000;
     const key = String(nom);
     const map = getAccessMap();
     const list = leer();
@@ -203,7 +203,7 @@
 
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
     if (sb) {
-      window._pcmUltimaEscritura = Date.now();
+      window._pcmUltimaEscritura = Date.now() + 5000;
       const fila = {
         nomina: key,
         nombre: u?.nombre || 'Colaborador',
@@ -444,7 +444,7 @@ setInterval(() => {
 
   async function subirPadronASupabase() {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron || (!forzar && Date.now() - window._pcmUltimaEscritura < 4000)) return;
+    if (!sb || sincronizandoPadron || (!forzar && Date.now() < window._pcmUltimaEscritura)) return;
     const lista = obtenerBaseCompleta();
     const map = leerAccessLocal();
     if (!lista.length) return;
@@ -479,7 +479,7 @@ setInterval(() => {
 
   window.descargarPadronDeSupabase = async function descargarPadronDeSupabase(forzar) {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron || (!forzar && Date.now() - window._pcmUltimaEscritura < 4000)) return;
+    if (!sb || sincronizandoPadron || (!forzar && Date.now() < window._pcmUltimaEscritura)) return;
     sincronizandoPadron = true;
     try {
       const { data, error } = await sb.from('padron_usuarios').select('*').order('nomina', { ascending: true });
