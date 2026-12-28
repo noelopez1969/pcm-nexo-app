@@ -79,7 +79,12 @@
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;"><button type="button" class="btn" style="margin-top:0;background:#16a34a;" onclick="publicarAviso(true)">&#9889; Publicar AHORA (Inmediato 24h)</button><button type="button" class="btn" style="margin-top:0;" onclick="publicarAviso(false)">&#128640; Publicar con Fecha Programada</button></div>
 
       <h3 style="margin:28px 0 8px;border-top:2px solid #e2e8f0;padding-top:16px;">Avisos Programados y Vigentes</h3>
-      <div id="lista-avisos">Cargando...</div>
+      <details style="margin-top:14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
+  <summary style="cursor:pointer;font-weight:700;color:#0f172a;font-size:0.88rem;user-select:none;">
+    📂 Historial de Avisos Publicados (clic para desplegar / ocultar)
+  </summary>
+  <div id="lista-avisos" style="margin-top:10px;max-height:260px;overflow-y:auto;padding-right:4px;">Cargando...</div>
+</details>
     </div>
   </div>
 
