@@ -420,7 +420,7 @@ setInterval(() => {
   }
 
   async function subirPadronASupabase() {
-    const sb = window.pcmsb;
+    const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
     if (!sb || sincronizandoPadron) return;
     const lista = obtenerBaseCompleta();
     const map = leerAccessLocal();
@@ -448,12 +448,14 @@ setInterval(() => {
     }).filter(r => r.nomina);
 
     if (filas.length) {
-      await sb.from('padron_usuarios').upsert(filas, { onConflict: 'nomina' });
+      const { error: errUp } = await sb.from('padron_usuarios').upsert(filas, { onConflict: 'nomina' });
+      const bdg = document.getElementById('padronTotalBadge');
+      if (bdg) bdg.textContent = errUp ? `⚠️ Error nube: ${errUp.message}` : `${filas.length} usuarios • ☁️ Nube OK`;
     }
   }
 
   async function descargarPadronDeSupabase() {
-    const sb = window.pcmsb;
+    const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
     if (!sb || sincronizandoPadron) return;
     sincronizandoPadron = true;
     try {
