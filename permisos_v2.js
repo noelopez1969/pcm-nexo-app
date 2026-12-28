@@ -508,8 +508,11 @@ setInterval(() => {
         };
       });
 
-      origSetItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(nuevaLista));
+            origSetItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(nuevaLista));
       origSetItem('PCM_USER_ACCESS_V1', JSON.stringify(nuevoMap));
+      if (typeof appState !== 'undefined' && appState) {
+        appState.padronUsuarios = nuevaLista;
+      }
 
       const ses = JSON.parse(localStorage.getItem('PCM_ACTIVE_SESSION_V1') || 'null');
       if (ses && String(ses.nomina) !== '12333') {
