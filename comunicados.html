@@ -135,6 +135,31 @@
         : '<img src="' + url + '" style="max-height:220px;border-radius:10px;">';
     }
 
+    function actualizarVistaArchivo(inp) {
+      const file = inp && inp.files && inp.files[0];
+      const lbl = document.getElementById('anun-file-label');
+      const box = document.getElementById('anun-preview-box');
+      const prev = document.getElementById('anun-preview');
+      if (!file) { limpiarArchivoAviso(); return; }
+      const kb = Math.round(file.size / 1024);
+      if (lbl) lbl.innerHTML = `<span style="color:#15803d;">✅ ${file.name} (${kb} KB)</span>`;
+      if (box) box.style.display = 'block';
+      if (prev) {
+        prev.style.display = 'block';
+        const url = URL.createObjectURL(file);
+        prev.innerHTML = file.type.startsWith('video/')
+          ? `<video src="${url}" controls style="max-height:200px;max-width:100%;border-radius:10px;"></video>`
+          : `<img src="${url}" style="max-height:200px;max-width:100%;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.15);">`;
+      }
+    }
+    function limpiarArchivoAviso() {
+      const inp = document.getElementById('anun-archivo');
+      const lbl = document.getElementById('anun-file-label');
+      const box = document.getElementById('anun-preview-box');
+      if (inp) inp.value = '';
+      if (lbl) lbl.textContent = 'Toca aquí para elegir una imagen o video';
+      if (box) box.style.display = 'none';
+    }
     async function publicarAviso(inmediato) {
       const destino = document.getElementById('anun-destino')?.value || 'ALERTA';
       const rawTitulo = document.getElementById('anun-titulo').value.trim();
