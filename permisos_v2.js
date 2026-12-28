@@ -190,6 +190,7 @@
   };
 
   window.toggleActivo = async function (nom, val) {
+    window._pcmUltimaEscritura = Date.now();
     const key = String(nom);
     const map = getAccessMap();
     const list = leer();
@@ -202,6 +203,7 @@
 
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
     if (sb) {
+      window._pcmUltimaEscritura = Date.now();
       const fila = {
         nomina: key,
         nombre: u?.nombre || 'Colaborador',
@@ -216,7 +218,7 @@
       };
       const { error } = await sb.from('padron_usuarios').upsert(fila, { onConflict: 'nomina' });
       const bdg = document.getElementById('padronTotalBadge');
-      if (bdg) bdg.textContent = error ? `⚠️ Error: ${error.message}` : `☁️ Guardado (${nuevoEstado ? 'ACTIVO' : 'INACTIVO'})`;
+      if (bdg) bdg.textContent = error ? `⚠️ Error: ${error.message}` : `☁️ Guardado #${key} (${nuevoEstado ? 'ACTIVO' : 'INACTIVO'})`;
     }
   };
 
@@ -422,7 +424,7 @@ setInterval(() => {
 
 (function() {
   let sincronizandoPadron = false;
-  let ultimaEscrituraLocal = 0;
+  window._pcmUltimaEscritura = 0;
 
   function obtenerBaseCompleta() {
     let local = [];
@@ -442,7 +444,7 @@ setInterval(() => {
 
   async function subirPadronASupabase() {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron || (Date.now() - ultimaEscrituraLocal < 4000)) return;
+    if (!sb || sincronizandoPadron || (Date.now() - window._pcmUltimaEscritura < 4000)) return;
     const lista = obtenerBaseCompleta();
     const map = leerAccessLocal();
     if (!lista.length) return;
@@ -477,7 +479,7 @@ setInterval(() => {
 
   async function descargarPadronDeSupabase() {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron || (Date.now() - ultimaEscrituraLocal < 4000)) return;
+    if (!sb || sincronizandoPadron || (Date.now() - window._pcmUltimaEscritura < 4000)) return;
     sincronizandoPadron = true;
     try {
       const { data, error } = await sb.from('padron_usuarios').select('*').order('nomina', { ascending: true });
@@ -564,7 +566,7 @@ setInterval(() => {
   localStorage.setItem = function(k, v) {
     origSetItem(k, v);
     if (k === 'PCM_PADRON_USUARIOS_V1' || k === 'PCM_USER_ACCESS_V1') {
-      ultimaEscrituraLocal = Date.now();
+      window._pcmUltimaEscritura = Date.now();
       clearTimeout(timerSubida);
       timerSubida = setTimeout(() => { subirPadronASupabase(); }, 50);
     }
