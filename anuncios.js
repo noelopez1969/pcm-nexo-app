@@ -362,6 +362,14 @@
 })();
 
 (function() {
+  // Limpiar vistos masivos (1..500) si se guardaron por error
+  try {
+    const v = JSON.parse(localStorage.getItem('pcm_anuncios_vistos_v1') || '[]');
+    if (Array.isArray(v) && v.length > 100) {
+      localStorage.removeItem('pcm_anuncios_vistos_v1');
+    }
+  } catch (e) {}
+
   const stAl = document.createElement('style');
   stAl.id = 'pcm-alerta-movil-fix';
   stAl.textContent = `
@@ -371,32 +379,42 @@
       align-items: flex-start !important;
       overflow-y: auto !important;
       -webkit-overflow-scrolling: touch !important;
-      padding: 16px 10px 60px 10px !important;
+      padding: 20px 10px 60px 10px !important;
     }
     #pcm-aviso-overlay > div,
     div[style*="z-index: 99999"] > div,
     div[style*="z-index:99999"] > div {
       margin: 0 auto 30px auto !important;
       max-height: none !important;
-      overflow: visible !important;
     }
   `;
   document.head.appendChild(stAl);
 
-  // Agregar boton flotante de cierre rapido arriba a la derecha si el aviso lleva mas de 3 segundos abierto
-  setInterval(() => { const ov = Array.from(document.querySelectorAll("div")).find(d => d.textContent && d.textContent.includes("Alerta silenciada") && getComputedStyle(d).position === "fixed"); if (false) { const _x = document.getElementById('pcm-aviso-overlay') || document.querySelector('div[style*="z-index: 99999"], div[style*="z-index:99999"]');
-    if (ov && !document.getElementById("pcm-btn-cerrar-rapido")) {
-      const btnX = document.createElement('button');
-      btnX.id = 'pcm-btn-cerrar-rapido';
-      btnX.textContent = '✕ Cerrar Aviso';
-      btnX.style.cssText = 'position:fixed;top:12px;right:12px;z-index:100005;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.5);cursor:pointer;';
-      btnX.onclick = () => {
-        ov.style.display = 'none';
-        ov.remove(); try { const vistos = JSON.parse(localStorage.getItem("pcm_anuncios_vistos_v1") || "[]"); for(let i=1;i<=500;i++) if(!vistos.includes(i)) vistos.push(i); localStorage.setItem("pcm_anuncios_vistos_v1", JSON.stringify(vistos)); } catch(e){}
-        btnX.remove();
-        if (window.__pcmHtmlAudio) { try { window.__pcmHtmlAudio.pause(); } catch(e){} }
-      };
-      document.body.appendChild(btnX);
+  // Boton flotante rojo arriba a la derecha SOLO mientras haya un aviso visible
+  setInterval(() => {
+    const ov = document.getElementById('pcm-aviso-overlay') || Array.from(document.querySelectorAll('div')).find(d => getComputedStyle(d).position === 'fixed' && Number(getComputedStyle(d).zIndex) >= 9999 && d.offsetHeight > 200);
+    let btnX = document.getElementById('pcm-btn-cerrar-rapido');
+    if (ov && ov.style.display !== 'none') {
+      if (!btnX) {
+        btnX = document.createElement('button');
+        btnX.id = 'pcm-btn-cerrar-rapido';
+        btnX.textContent = '✕ Cerrar Aviso';
+        btnX.style.cssText = 'position:fixed;top:12px;right:12px;z-index:100005;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.5);cursor:pointer;';
+        btnX.onclick = () => {
+          const btnInterno = ov.querySelector('button');
+          if (btnInterno && /entendido|cerrar|aceptar|continuar/i.test(btnInterno.textContent || '')) {
+            btnInterno.click();
+          } else {
+            ov.style.display = 'none';
+            ov.remove();
+          }
+          if (window.__pcmHtmlAudio) { try { window.__pcmHtmlAudio.pause(); } catch(e){} }
+          btnX.remove();
+        };
+        document.body.appendChild(btnX);
+      }
+    } else if (btnX) {
+      btnX.remove();
     }
-  }, 1500);
+  }, 800);
 })();
