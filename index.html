@@ -1,7 +1,7 @@
 	<!DOCTYPE html>
 <html lang="es">
 <head>
-<script src="anuncios.js?v=20261228final"></script>
+<script src="anuncios.js?v=20261228btn"></script>
   
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14102,13 +14102,13 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
               '<span style="font-weight:800;font-size:0.95rem;">&#128226; Publicador de Avisos PCM</span>' +
               '<button type="button" id="btn-cerrar-modal-avisos" style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-weight:800;cursor:pointer;">&#10005; Cerrar</button>' +
             '</div>' +
-            '<iframe src="comunicados.html" style="flex:1;width:100%;border:none;background:#f8fafc;"></iframe>';
+            '<iframe src="comunicados.html?v=20261228pro" style="flex:1;width:100%;border:none;background:#f8fafc;"></iframe>';
           document.body.appendChild(modal);
           document.getElementById('btn-cerrar-modal-avisos').onclick = function() {
             modal.style.display = 'none';
           };
         } else {
-          modal.querySelector('iframe').src = 'comunicados.html';
+          modal.querySelector('iframe').src = 'comunicados.html?v=20261228pro';
           modal.style.display = 'flex';
         }
       };
