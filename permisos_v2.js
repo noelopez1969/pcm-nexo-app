@@ -1,0 +1,326 @@
+(function () {
+  const MODULOS = [
+    { id: 'operaciones', label: 'Operaciones' },
+    { id: 'compras', label: 'Compras' },
+    { id: 'almacen', label: 'Almacén' },
+    { id: 'fhs', label: 'FHS' },
+    { id: 'comedor', label: 'Comedor' },
+    { id: 'avisos', label: 'Avisos' }
+  ];
+  const ADMIN = '12333';
+  const ACCESS_KEY = 'PCM_USER_ACCESS_V1';
+  const DEVICE_KEY = 'PCM_DEVICE_UID_V1';
+
+  const getAccessMap = () => { try { return JSON.parse(localStorage.getItem(ACCESS_KEY) || '{}'); } catch { return {}; } };
+  const setAccessMap = (m) => localStorage.setItem(ACCESS_KEY, JSON.stringify(m));
+
+  function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = 'DEV-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+  }
+
+  function esCelular() {
+    return /Android|iPhone|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) && !/iPad|Tablet/i.test(navigator.userAgent);
+  }
+
+  const leer = () => {
+    const base = [
+      { nomina: '1024', pin: '1024', nombre: 'Colaborador Demo', rol: 'COLAB', depto: 'Operaciones' },
+      { nomina: '1025', pin: '1025', nombre: 'Ing. Luis Garza', rol: 'COLAB', depto: 'Proyectos Eléctricos' },
+      { nomina: '1026', pin: '1026', nombre: 'Ing. Sofía Ríos', rol: 'COLAB', depto: 'Mantenimiento' },
+      { nomina: '2001', pin: '2001', nombre: 'Cocina ANNA', rol: 'COCINA', depto: 'Comedor ANNA' },
+      { nomina: '3001', pin: '3001', nombre: 'Comprador Pruebas 1', rol: 'COMPRAS', depto: 'Compras y Almacén' },
+      { nomina: '3002', pin: '3002', nombre: 'Comprador Pruebas 2', rol: 'COMPRAS', depto: 'Compras y Almacén' },
+      { nomina: '4001', pin: '4001', nombre: 'Gerente de Proyectos', rol: 'GERENTE', depto: 'Operaciones' },
+      { nomina: '4002', pin: '4002', nombre: 'Gerente Mantenimiento', rol: 'GERENTE', depto: 'Mantenimiento' },
+      { nomina: '5000', pin: '5000', nombre: 'Monitor TV 50"', rol: 'TV', depto: 'Pantalla Planta' },
+      { nomina: '12333', pin: '1233', nombre: 'Admin Maestro', rol: 'ADMIN', depto: 'Control Maestro Planta' }
+    ];
+    const locales = typeof getPadron === 'function' ? getPadron() : JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+    const nube = (typeof appState !== 'undefined' && Array.isArray(appState.padronUsuarios)) ? appState.padronUsuarios : [];
+    const mapa = new Map();
+    [...base, ...nube, ...locales].forEach(u => { if (u && u.nomina) mapa.set(String(u.nomina), u); });
+    return Array.from(mapa.values());
+  };
+
+  const guardar = (l) => (typeof savePadron === 'function' ? savePadron(l) : localStorage.setItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(l)));
+
+  function initUI() {
+    const st = document.createElement('style');
+    st.textContent = 'body:has(.modal-overlay.open) #pcm-link-avisos-top, body:has(.modal-overlay[style*="display: flex"]) #pcm-link-avisos-top, body:has(.modal-overlay[style*="display:flex"]) #pcm-link-avisos-top { display: none !important; } #pcm-link-avisos-top { z-index: 40 !important; }';
+    document.head.appendChild(st);
+    const modal = document.getElementById('modalPadronUsuarios');
+    if (!modal || modal.dataset.ok === '1') return;
+    modal.dataset.ok = '1';
+
+    const btnSave = modal.querySelector('button[onclick*="guardarUsuarioPadron"]');
+    const box = btnSave?.parentElement;
+    if (box) {
+      const topBar = document.createElement('div');
+      topBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;';
+      topBar.innerHTML = `
+        <button type="button" id="pAltaInd" class="btn btn-sm btn-primary">+ Alta Individual</button>
+        <button type="button" id="pAltaCsv" class="btn btn-sm" style="background:#059669;color:#fff;border:none;">📂 Alta Múltiple (CSV)</button>
+        <button type="button" id="pPlantCsv" class="btn btn-sm">⬇ Plantilla CSV</button>
+        <input type="file" id="pFileCsv" accept=".csv" style="display:none;">
+      `;
+      box.parentElement.insertBefore(topBar, box);
+
+      const privBox = document.createElement('div');
+      privBox.style.cssText = 'margin-top:8px;padding:6px 8px;background:rgba(15,23,42,0.5);border:1px solid var(--outline);border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+      privBox.innerHTML = `<span style="font-size:0.75rem;color:#93c5fd;font-weight:700;">Privilegios:</span>` +
+        MODULOS.map(m => `<label style="font-size:0.78rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="pcm-priv" value="${m.id}" checked>${m.label}</label>`).join('');
+      box.parentElement.appendChild(privBox);
+
+      document.getElementById('pAltaInd').onclick = () => {
+        ['padNomina', 'padNombre', 'padDepto', 'padPin'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+        document.querySelectorAll('.pcm-priv').forEach(c => c.checked = (c.value === 'operaciones'));
+        document.getElementById('padNomina')?.focus();
+      };
+      document.getElementById('pPlantCsv').onclick = () => {
+        const b = new Blob(['\uFEFFnomina,nombre,departamento,rol,pin,privilegios\n1501,Juan Perez,Operaciones,COLABORADOR,1501,operaciones|almacen\n'], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Plantilla_Usuarios_PCMNEXO.csv'; a.click();
+      };
+      const fIn = document.getElementById('pFileCsv');
+      document.getElementById('pAltaCsv').onclick = () => fIn.click();
+      fIn.onchange = async (ev) => {
+        const file = ev.target.files?.[0]; if (!file) return;
+        const rows = (await file.text()).split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+        const sep = rows[0]?.includes(';') ? ';' : ',';
+        const list = leer(); const map = getAccessMap(); let count = 0;
+        for (let i = 1; i < rows.length; i++) {
+          const [nom, nombre, depto, rol, pin, privs] = rows[i].split(sep).map(s => s.replace(/^"|"$/g, '').trim());
+          if (!nom || !nombre) continue;
+          const pArr = privs ? privs.split('|').map(x => x.trim().toLowerCase()) : ['operaciones'];
+          const obj = { nomina: String(nom), nombre, depto: depto || 'Planta Guadalupe', rol: (rol || 'COLABORADOR').toUpperCase(), pin: /^\d{4}$/.test(pin || '') ? pin : String(nom).slice(-4).padStart(4, '0'), privilegios: pArr, activo: false };
+          map[String(nom)] = { activo: false, privilegios: pArr, movilId: null };
+          const idx = list.findIndex(u => String(u.nomina) === String(nom));
+          if (idx >= 0) list[idx] = obj; else list.push(obj);
+          count++;
+        }
+        setAccessMap(map); guardar(list); window.renderPadronTable(); fIn.value = '';
+        alert(`✅ ${count} usuarios cargados en INACTIVO (☐). Marca su checkbox para activarlos.`);
+      };
+    }
+
+    const tr = modal.querySelector('thead tr');
+    if (tr && !tr.dataset.ok) {
+      tr.dataset.ok = '1';
+      tr.innerHTML = `<th style="text-align:center;">Activo</th><th>Nómina</th><th>Nombre</th><th>Depto</th><th>Rol</th><th>Privilegios</th><th>Móvil Vinculado</th><th>PIN</th><th style="text-align:right;">Acción</th>`;
+    }
+  }
+  window.renderPadronTable = function () {
+    initUI();
+    const tbody = document.getElementById('padronTableBody'); if (!tbody) return;
+    const q = (document.getElementById('padronSearchInput')?.value || '').toLowerCase();
+    const list = leer();
+    const map = getAccessMap();
+
+    let activosCount = 0;
+    const rowsHtml = list.filter(u => !q || `${u.nomina} ${u.nombre} ${u.depto} ${u.rol}`.toLowerCase().includes(q)).map(u => {
+      const nom = String(u.nomina);
+      const esAdmin = nom === ADMIN;
+      const info = map[nom];
+      const esBaja = info?.bajaDefinitiva === true || u.bajaDefinitiva === true;
+      const act = (esAdmin) ? true : (!esBaja && (info ? info.activo === true : (u.activo !== false)));
+      if (act) activosCount++;
+      const privs = (info?.privilegios || u.privilegios || ['operaciones']).join(', ');
+      const mov = info?.movilId;
+      const movCell = mov
+        ? `<div style="display:flex;align-items:center;gap:4px;"><span style="font-size:0.7rem;color:#38bdf8;font-weight:700;">📱 ${mov.slice(0, 9)}</span><button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:0.7rem;background:#dc2626;color:#fff;border:none;" onclick="window.liberarMovil('${nom}')" title="Desvincular teléfono">🔓 Liberar</button></div>`
+        : `<div style="display:flex;align-items:center;gap:4px;"><span style="font-size:0.7rem;color:#94a3b8;">Sin móvil</span><button type="button" class="btn btn-sm" style="padding:2px 6px;font-size:0.68rem;background:#334155;color:#cbd5e1;border:1px solid #475569;" onclick="window.liberarMovil('${nom}')" title="Forzar liberación de móvil">🔓</button></div>`;
+
+      return `<tr style="${act ? '' : 'opacity:0.75;background:rgba(239,68,68,0.08);'}">
+        <td style="text-align:center;">
+          <input type="checkbox" ${act ? 'checked' : ''} ${(esAdmin || esBaja) ? 'disabled title="Usuario en Baja Definitiva"' : ''} onchange="window.toggleActivo('${nom}', this.checked)" style="width:17px;height:17px;cursor:pointer;accent-color:#10b981;">
+          <div style="font-size:0.65rem;font-weight:700;color:${act ? '#34d399' : '#f87171'};">${esBaja ? 'BAJA' : (act ? 'ACTIVO' : 'INACTIVO')}</div>
+        </td>
+        <td class="mono-val"><b>#${nom}</b></td>
+        <td>${u.nombre || ''}</td>
+        <td>${u.depto || ''}</td>
+        <td><span class="badge badge-neutral">${u.rol || 'COLABORADOR'}</span></td>
+        <td style="font-size:0.75rem;">${privs}</td>
+        <td>${movCell}</td>
+        <td class="mono-val">${u.pin || '****'}</td>
+        <td style="text-align:right;">${esAdmin || esBaja
+          ? '<span style="font-size:0.7rem;color:#94a3b8;">' + (esAdmin ? 'Protegido' : '🔒 Baja registrada') + '</span>'
+          : `<button type="button" class="btn btn-sm btn-amber" onclick="cargarUsuarioAFormulario('${nom}')">Editar</button> <button type="button" class="btn btn-sm" style="background:#991b1b;color:#fff;border:none;" onclick="window.registrarBajaDefinitiva('${nom}')">🚫 Baja</button>`}</td>
+      </tr>`;
+    }).join('');
+
+    const badge = document.getElementById('padronTotalBadge');
+    if (badge) badge.textContent = `${list.length} usuarios (${activosCount} activos)`;
+    tbody.innerHTML = rowsHtml;
+  };
+
+    window.registrarBajaDefinitiva = function (nom) {
+    const key = String(nom);
+    if (key === ADMIN) return;
+    if (!confirm(`⚠️ ¿Confirmas registrar la BAJA / RENUNCIA definitiva de la nómina #${key}?\n\nEsta acción deshabilitará su checkbox permanentemente, desvinculará su celular y bloqueará su acceso de por vida.`)) return;
+
+    const map = getAccessMap();
+    const list = leer();
+    const u = list.find(x => String(x.nomina) === key);
+    const pinInutil = 'X' + Math.floor(100 + Math.random() * 899);
+
+    map[key] = {
+      ...(map[key] || {}),
+      activo: false,
+      bajaDefinitiva: true,
+      movilId: null,
+      fechaBaja: new Date().toISOString()
+    };
+    setAccessMap(map);
+
+    if (u) {
+      u.activo = false;
+      u.bajaDefinitiva = true;
+      u.pin = pinInutil;
+      guardar(list);
+    }
+    if (typeof registrarAuditoria === 'function') {
+      registrarAuditoria('BAJA_DEFINITIVA', `Renuncia/Baja permanente nómina #${key} (${u?.nombre || ''})`, 'ACTIVO', 'BAJA_DEFINITIVA');
+    }
+    window.renderPadronTable();
+    alert(`🔒 Baja definitiva registrada para #${key}. Su checkbox quedó bloqueado y su historial conservado.`);
+  };
+
+  window.toggleActivo = function (nom, val) {
+    const key = String(nom);
+    const map = getAccessMap();
+    const list = leer();
+    const u = list.find(x => String(x.nomina) === key);
+    map[key] = { ...(map[key] || {}), activo: Boolean(val), privilegios: map[key]?.privilegios || u?.privilegios || ['operaciones'] };
+    setAccessMap(map);
+    if (u) { u.activo = Boolean(val); guardar(list); }
+    window.renderPadronTable();
+  };
+
+  window.liberarMovil = function (nom) {
+    const key = String(nom);
+    const map = getAccessMap();
+    if (map[key]) { map[key].movilId = null; setAccessMap(map); }
+    window.renderPadronTable();
+    alert(`🔓 Teléfono desvinculado para la nómina #${key}. Ya puede registrar un celular nuevo.`);
+  };
+
+  const origCargar = window.cargarUsuarioAFormulario;
+  window.cargarUsuarioAFormulario = function (nom) {
+    if (typeof origCargar === 'function') origCargar(nom);
+    const key = String(nom);
+    const info = getAccessMap()[key];
+    const u = leer().find(x => String(x.nomina) === key);
+    const privs = info?.privilegios || u?.privilegios || ['operaciones'];
+    document.querySelectorAll('.pcm-priv').forEach(c => c.checked = privs.includes(c.value));
+  };
+
+  window.guardarUsuarioPadron = function () {
+    const nom = (document.getElementById('padNomina')?.value || '').trim();
+    const nombre = (document.getElementById('padNombre')?.value || '').trim();
+    const depto = (document.getElementById('padDepto')?.value || 'Planta Guadalupe').trim();
+    const pin = (document.getElementById('padPin')?.value || '').trim();
+    const rol = document.getElementById('padRol')?.value || 'COLABORADOR';
+    const privs = Array.from(document.querySelectorAll('.pcm-priv:checked')).map(c => c.value);
+    if (!nom || !nombre || !/^\d{4}$/.test(pin)) return alert('Completa Nómina, Nombre y PIN de 4 dígitos.');
+
+    const key = String(nom);
+    const list = leer();
+    const map = getAccessMap();
+    const idx = list.findIndex(u => String(u.nomina) === key);
+    const nuevo = idx < 0 && !map[key];
+    const activoFinal = key === ADMIN ? true : (nuevo ? false : (map[key] ? map[key].activo === true : list[idx]?.activo !== false));
+    const privFinal = privs.length ? privs : ['operaciones'];
+
+    map[key] = { ...(map[key] || {}), activo: activoFinal, privilegios: privFinal };
+    setAccessMap(map);
+
+    const obj = { nomina: key, nombre, depto, pin, rol, privilegios: privFinal, activo: activoFinal };
+    if (idx >= 0) list[idx] = obj; else list.push(obj);
+    guardar(list);
+    window.renderPadronTable();
+    if (nuevo) alert(`✅ Usuario #${key} dado de alta como INACTIVO (☐). Marca su checkbox en la tabla para darle acceso.`);
+  };
+
+  // Auto-cierre por inactividad (5 min) en PC/Tablet compartida
+  function iniciarAutoCierrePcCompartida() {
+    if (esCelular()) return;
+    let timer;
+    const reset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const ses = localStorage.getItem('PCM_ACTIVE_SESSION_V1');
+        if (ses && !ses.includes(ADMIN)) {
+          localStorage.removeItem('PCM_ACTIVE_SESSION_V1');
+          alert('⏱ Sesión cerrada automáticamente por 5 minutos de inactividad (Modo PC Compartida).');
+          location.reload();
+        }
+      }, 5 * 60 * 1000);
+    };
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => window.addEventListener(ev, reset, { passive: true }));
+    reset();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+  setInterval(() => {
+    const btnAv = document.getElementById('pcm-link-avisos-top') || Array.from(document.querySelectorAll('a,button')).find(el => el.textContent.trim() === 'Avisos');
+    const modPadron = document.getElementById('modalPadronUsuarios');
+    if (btnAv && modPadron) {
+      const abierto = getComputedStyle(modPadron).display !== 'none';
+      btnAv.style.setProperty('display', abierto ? 'none' : 'inline-flex', 'important');
+      btnAv.style.setProperty('z-index', '20', 'important');
+    }
+  }, 200);
+    initUI();
+    iniciarAutoCierrePcCompartida();
+
+    const btn = document.querySelector('#portadaSplash button[type="submit"], #portadaSplash button[onclick*="Login"], #btnIniciarSesion');
+    btn?.addEventListener('click', (e) => {
+      const nom = (document.getElementById('loginNominaInput')?.value || '').trim();
+      if (!nom || nom === ADMIN) return;
+
+      const map = getAccessMap();
+      const u = leer().find(x => String(x.nomina) === nom);
+      const info = map[nom];
+      const activo = info ? info.activo === true : (u ? u.activo !== false : true);
+
+      // 1. Verificar Checkbox Maestro
+      if ((info || u) && !activo) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        alert(`⛔ Usuario #${nom} (${u?.nombre || nom}) INACTIVO. Marca su checkbox en el Padrón para habilitarlo.`);
+        return;
+      }
+
+      // 2. Candado estricto 1 a 1 en Celulares (PC/Tablet compartida pasa libre con PIN)
+      if (esCelular()) {
+        const devId = getDeviceId();
+        const propietarioCelular = Object.keys(map).find(k => k !== nom && map[k]?.movilId === devId);
+        if (propietarioCelular) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          alert(`⛔ Este celular ya está vinculado exclusivamente a la nómina #${propietarioCelular}. No se permite entrar con otra cuenta.`);
+          return;
+        }
+        if (info?.movilId && info.movilId !== devId) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          alert(`⛔ La nómina #${nom} ya está vinculada a otro teléfono celular. Pide al Administrador liberar el móvil.`);
+          return;
+        }
+        map[nom] = { ...(info || { activo: true, privilegios: ['operaciones'] }), movilId: devId };
+        setAccessMap(map);
+      }
+    }, true);
+  });
+})();
+setInterval(() => {
+    const modPadron = document.getElementById('modalPadronUsuarios');
+    const abierto = modPadron && getComputedStyle(modPadron).display !== 'none';
+    document.querySelectorAll('a[href*="comunicados"], #pcm-link-avisos-top, button, a').forEach(el => {
+      if (el.id === 'pcm-link-avisos-top' || (el.getAttribute('href') || '').includes('comunicados') || (el.textContent.trim().endsWith('Avisos') && el.offsetHeight < 45)) {
+        el.style.setProperty('z-index', '15', 'important');
+        el.style.setProperty('display', abierto ? 'none' : 'inline-flex', 'important');
+      }
+    });
+  }, 150);
