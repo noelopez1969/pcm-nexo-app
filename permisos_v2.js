@@ -744,7 +744,7 @@ setInterval(() => {
       .card table tbody tr td:last-child,
       div[style*="overflow-x"] > table tbody tr td:last-child {
         display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: 1fr !important;
         gap: 8px !important;
         width: 100% !important;
       }
