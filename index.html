@@ -10401,6 +10401,24 @@ async function ejecutarLoginPortada() {
     return;
   }
 
+  try {
+    const accesoActivo = await window.PCMAccessControl.checkLoginAccess(nom);
+    if (accesoActivo === false) {
+      if (errEl) {
+        errEl.className = 'inline-msg err show';
+        errEl.textContent = 'Acceso deshabilitado por el Administrador. Contacta a RH o Sistemas.';
+      }
+      return;
+    }
+  } catch (error) {
+    console.error('No se pudo validar el acceso del usuario en Supabase.', error);
+    if (errEl) {
+      errEl.className = 'inline-msg err show';
+      errEl.textContent = 'No fue posible validar tu acceso. Intenta de nuevo o contacta a Sistemas.';
+    }
+    return;
+  }
+
       appState.session = {
         id: user.rol,
         nomina: user.nomina,
@@ -10414,6 +10432,7 @@ async function ejecutarLoginPortada() {
 
       document.getElementById('pcmLoginGate')?.classList.add('hidden');
       aplicarPermisosRol();
+      window.PCMAccessControl.refreshButton();
       renderAll();
     }
 
@@ -10427,6 +10446,7 @@ async function ejecutarLoginPortada() {
     // Limpiar sesión en memoria y almacenamiento
     if (typeof appState !== 'undefined') appState.session = null;
     localStorage.removeItem('PCM_ACTIVE_SESSION_V1');
+    window.PCMAccessControl?.refreshButton();
 
     // Mostrar pantalla de Inicio de Sesión / Portada
     const splash = document.getElementById('pcmLoginGate');
@@ -14162,5 +14182,6 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 })();
 </script>
 
+<script src="permisos.js"></script>
 </body>
 </html>
