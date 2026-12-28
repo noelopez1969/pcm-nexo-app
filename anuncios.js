@@ -190,7 +190,7 @@
 
     const overlay = document.createElement('div');
     overlay.id = 'pcm-aviso-overlay-fullscreen';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0f172a;display:flex;align-items: flex-start; overflow-y: auto; padding-top: 24px; padding-bottom: 40px;justify-content:center;padding:16px;';
 
     let mediaHtml = '';
     if (aviso.media_url && aviso.media_tipo === 'video') {
@@ -205,7 +205,7 @@
       '<div style="display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:0.78rem;padding:4px 12px;border-radius:999px;">&#128226; Comunicado Oficial PCM (' + (indice + 1) + ' de ' + cola.length + ')</div>' +
       '<h1 style="margin:12px 0 8px;font-size:1.5rem;font-weight:900;color:#0f172a;">' + (aviso.titulo || 'Aviso Oficial') + '</h1>' +
       mediaHtml +
-      '<div style="font-size:1rem;line-height:1.55;white-space:pre-line;margin:12px 0 18px;text-align:left;background:#f8fafc;padding:14px 16px;border-radius:12px;border:1px solid #e2e8f0;max-height:220px;overflow-y:auto;">' + (aviso.mensaje || '') + '</div>' +
+      '<div style="font-size:1rem;line-height:1.55;white-space:pre-line;margin:12px 0 18px;text-align:left;background:#f8fafc;padding:14px 16px;border-radius:12px;border:1px solid #e2e8f0;max-height: 135px; overflow-y: auto;">' + (aviso.mensaje || '') + '</div>' +
       '<div id="pcm-aviso-sound-bar" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:700;font-size:0.85rem;cursor:pointer;">&#128276; Alerta sonora activa — Toca aquí para silenciar</div>' +
       '<button id="pcm-aviso-btn-continuar" type="button" disabled style="background:#94a3b8;color:#fff;border:none;border-radius:12px;padding:12px 24px;font-size:1rem;font-weight:800;cursor:not-allowed;width:100%;max-width:340px;">Espera ' + segundosTotal + 's para continuar...</button>';
 
