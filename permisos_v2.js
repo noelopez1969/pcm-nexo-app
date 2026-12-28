@@ -671,3 +671,85 @@ setInterval(() => {
       window._pcmUltimaEscritura = Date.now() + 6000;
     }
   }, true);
+
+(function() {
+  const stReq = document.createElement('style');
+  stReq.id = 'pcm-req-mobile-cards';
+  stReq.textContent = `
+    @media (max-width: 768px) {
+      main table,
+      section table,
+      .card table,
+      div[style*="overflow-x"] > table {
+        display: block !important;
+        width: 100% !important;
+      }
+      main table thead,
+      section table thead,
+      .card table thead,
+      div[style*="overflow-x"] > table thead {
+        display: none !important;
+      }
+      main table tbody,
+      section table tbody,
+      .card table tbody,
+      div[style*="overflow-x"] > table tbody {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+      }
+      main table tbody tr,
+      section table tbody tr,
+      .card table tbody tr,
+      div[style*="overflow-x"] > table tbody tr {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-left: 5px solid #1d4ed8 !important;
+        border-radius: 14px !important;
+        padding: 12px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08) !important;
+      }
+      main table tbody tr td,
+      section table tbody tr td,
+      .card table tbody tr td,
+      div[style*="overflow-x"] > table tbody tr td {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 4px 0 !important;
+        border-bottom: 1px dashed #e2e8f0 !important;
+        font-size: 0.88rem !important;
+        box-sizing: border-box !important;
+      }
+      main table tbody tr td:last-child,
+      section table tbody tr td:last-child,
+      .card table tbody tr td:last-child,
+      div[style*="overflow-x"] > table tbody tr td:last-child {
+        border-bottom: none !important;
+        padding-top: 8px !important;
+        gap: 6px !important;
+      }
+      main table tbody tr td button,
+      section table tbody tr td button,
+      .card table tbody tr td button,
+      div[style*="overflow-x"] > table tbody tr td button {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+        padding: 8px 10px !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+      }
+    }
+  `;
+  document.head.appendChild(stReq);
+})();
