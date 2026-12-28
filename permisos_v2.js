@@ -189,8 +189,8 @@
     alert(`🔒 Baja definitiva registrada para #${key}. Su checkbox quedó bloqueado y su historial conservado.`);
   };
 
-  window.toggleActivo = async function (nom, val) {
-    window._pcmUltimaEscritura = Date.now() + 5000;
+  window.toggleActivo = async function (nom, val, el) {
+    window._pcmUltimaEscritura = Date.now() + 6000;
     const key = String(nom);
     const map = getAccessMap();
     const list = leer();
@@ -199,11 +199,20 @@
     map[key] = { ...(map[key] || {}), activo: nuevoEstado, privilegios: map[key]?.privilegios || u?.privilegios || ['operaciones'] };
     setAccessMap(map);
     if (u) { u.activo = nuevoEstado; guardar(list); }
-    window.renderPadronTable();
+
+    // Actualizar solo la etiqueta de texto junto al checkbox sin destruir el input
+    const lbl = document.activeElement && document.activeElement.closest('label');
+    if (lbl) {
+      const sp = lbl.querySelector('span');
+      if (sp) {
+        sp.textContent = nuevoEstado ? 'ACTIVO' : 'INACTIVO';
+        sp.style.color = nuevoEstado ? '#4ade80' : '#f87171';
+      }
+    }
 
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
     if (sb) {
-      window._pcmUltimaEscritura = Date.now() + 5000;
+      window._pcmUltimaEscritura = Date.now() + 6000;
       const fila = {
         nomina: key,
         nombre: u?.nombre || 'Colaborador',
@@ -218,7 +227,10 @@
       };
       const { error } = await sb.from('padron_usuarios').upsert(fila, { onConflict: 'nomina' });
       const bdg = document.getElementById('padronTotalBadge');
-      if (bdg) bdg.textContent = error ? `⚠️ Error: ${error.message}` : `☁️ Guardado #${key} (${nuevoEstado ? 'ACTIVO' : 'INACTIVO'})`;
+      if (bdg) {
+        const actN = list.filter(x => x.nomina === '12333' || map[String(x.nomina)]?.activo === true).length;
+        bdg.textContent = error ? `⚠️ Error: ${error.message}` : `${list.length} usuarios (${actN} activos) • ☁️ Sync`;
+      }
     }
   };
 
