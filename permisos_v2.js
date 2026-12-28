@@ -402,6 +402,7 @@ setInterval(() => {
 
 (function() {
   let sincronizandoPadron = false;
+  let ultimaEscrituraLocal = 0;
 
   function obtenerBaseCompleta() {
     let local = [];
@@ -421,7 +422,7 @@ setInterval(() => {
 
   async function subirPadronASupabase() {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron) return;
+    if (!sb || sincronizandoPadron || (Date.now() - ultimaEscrituraLocal < 4000)) return;
     const lista = obtenerBaseCompleta();
     const map = leerAccessLocal();
     if (!lista.length) return;
@@ -456,7 +457,7 @@ setInterval(() => {
 
   async function descargarPadronDeSupabase() {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron) return;
+    if (!sb || sincronizandoPadron || (Date.now() - ultimaEscrituraLocal < 4000)) return;
     sincronizandoPadron = true;
     try {
       const { data, error } = await sb.from('padron_usuarios').select('*').order('nomina', { ascending: true });
@@ -535,8 +536,9 @@ setInterval(() => {
   localStorage.setItem = function(k, v) {
     origSetItem(k, v);
     if (k === 'PCM_PADRON_USUARIOS_V1' || k === 'PCM_USER_ACCESS_V1') {
+      ultimaEscrituraLocal = Date.now();
       clearTimeout(timerSubida);
-      timerSubida = setTimeout(() => { subirPadronASupabase(); }, 400);
+      timerSubida = setTimeout(() => { subirPadronASupabase(); }, 50);
     }
   };
 
