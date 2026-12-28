@@ -339,3 +339,17 @@
     }
   });
 })();
+
+(function() {
+  const stPin = document.createElement('style');
+  stPin.textContent = '#loginPinInput { -webkit-text-security: disc !important; }';
+  document.head.appendChild(stPin);
+  window.addEventListener('DOMContentLoaded', () => {
+    const pinEl = document.getElementById('loginPinInput');
+    if (pinEl) {
+      pinEl.setAttribute('type', 'tel');
+      pinEl.setAttribute('autocomplete', 'one-time-code');
+      pinEl.setAttribute('inputmode', 'numeric');
+    }
+  });
+})();
