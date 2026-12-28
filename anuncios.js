@@ -360,3 +360,26 @@
     setInterval(actualizarBannersDinamicos, 10000);
   });
 })();
+
+(function() {
+  const stAl = document.createElement('style');
+  stAl.id = 'pcm-alerta-movil-fix';
+  stAl.textContent = `
+    @media (max-width: 768px) {
+      div[style*="z-index: 99999"],
+      div[style*="z-index:99999"],
+      #pcm-aviso-overlay {
+        align-items: flex-start !important;
+        overflow-y: auto !important;
+        padding: 20px 10px 40px 10px !important;
+      }
+      div[style*="z-index: 99999"] > div,
+      div[style*="z-index:99999"] > div,
+      #pcm-aviso-overlay > div {
+        margin-top: 8px !important;
+        max-height: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(stAl);
+})();
