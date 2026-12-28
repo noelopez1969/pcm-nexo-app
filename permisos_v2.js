@@ -156,6 +156,11 @@
     if (badge) badge.textContent = `${list.length} usuarios (${activosCount} activos) • ☁️ Sync`;
     tbody.innerHTML = rowsHtml;
   };
+  const _origRenderPadronTable = window.renderPadronTable;
+  window.renderPadronTable = function(forzar) {
+    if (!forzar && Date.now() < (window._pcmUltimaEscritura || 0)) return;
+    if (typeof _origRenderPadronTable === 'function') _origRenderPadronTable();
+  };
 
     window.registrarBajaDefinitiva = async function (nom) {
     const key = String(nom);
@@ -658,5 +663,11 @@ setInterval(() => {
       if (typeof window.descargarPadronDeSupabase === 'function') {
         window.descargarPadronDeSupabase(true);
       }
+    }
+  }, true);
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target && e.target.closest('#modalPadronUsuarios')) {
+      window._pcmUltimaEscritura = Date.now() + 6000;
     }
   }, true);
