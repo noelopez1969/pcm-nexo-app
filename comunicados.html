@@ -114,13 +114,18 @@
     <label>Texto del Mensaje (escribir a mano)</label>
       <textarea id="anun-mensaje" rows="5" placeholder="Escribe aquí el comunicado completo..."></textarea>
 
-      <div class="drop">
-        <label style="margin-top:0;">&#128206; Subir Imagen o Video (opcional)</label>
-        <input id="anun-archivo" type="file" accept="image/*,video/*" onchange="previsualizarMedia(this)">
-        <div id="anun-preview" style="margin-top:10px;display:none;"></div>
+      <div class="drop" style="border:none;padding:0;background:transparent;">
+      <div id="anun-dropzone" onclick="this.style.transform='scale(0.96)'; setTimeout(()=>this.style.transform='scale(1)',140); document.getElementById('anun-archivo').click()" style="background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%);border:2px solid #93c5fd;border-radius:14px;padding:18px 16px;text-align:center;cursor:pointer;box-shadow:0 8px 20px rgba(37,99,235,0.38);transition:transform .14s ease, box-shadow .2s ease;user-select:none;">
+        <div style="display:inline-flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,0.18);padding:8px 18px;border-radius:999px;margin-bottom:6px;">
+          <span style="font-size:1.35rem;">📸</span>
+          <span id="anun-file-label" style="font-weight:800;color:#ffffff;font-size:1rem;letter-spacing:.3px;">SELECCIONAR IMAGEN O VIDEO</span>
+        </div>
+        <div id="anun-file-sub" style="font-size:.82rem;color:#dbeafe;font-weight:600;">Toca este botón para abrir tu galería o archivos (JPG, PNG, WEBP, MP4)</div>
       </div>
-
-      <div class="grid3">
+      <input id="anun-archivo" type="file" accept="image/*,video/*" style="display:none;" onchange="if(typeof previsualizarMedia==='function') previsualizarMedia(this); marcarBotonArchivoListo(this);">
+      <div id="anun-preview" style="margin-top:12px;display:none;"></div>
+    </div>
+<div class="grid3">
         <div>
           <label>&#9201; Tiempo obligatorio (segundos)</label>
           <input id="anun-segundos" type="number" min="3" max="120" value="8">
@@ -135,7 +140,7 @@
         </div>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;"><button type="button" class="btn" style="margin-top:0;background:#16a34a;" onclick="publicarAviso(true)">&#9889; Publicar AHORA (Inmediato 24h)</button><button type="button" class="btn" style="margin-top:0;" onclick="publicarAviso(false)">&#128640; Publicar con Fecha Programada</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;"><button type="button" class="btn" style="margin-top:0;flex:1;min-width:210px;" onclick="publicarAviso(true)">&#9889; Publicar AHORA (Inmediato 24h)</button><button type="button" class="btn" style="margin-top:0;flex:1;min-width:210px;" onclick="publicarAviso(false)">&#128640; Publicar con Fecha Programada</button></div>
 
       <h3 style="margin:28px 0 8px;border-top:2px solid #e2e8f0;padding-top:16px;">Avisos Programados y Vigentes</h3>
       <details style="margin-top:14px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
