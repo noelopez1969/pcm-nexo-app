@@ -157,7 +157,7 @@
     tbody.innerHTML = rowsHtml;
   };
 
-    window.registrarBajaDefinitiva = function (nom) {
+    window.registrarBajaDefinitiva = async function (nom) {
     const key = String(nom);
     if (key === ADMIN) return;
     if (!confirm(`⚠️ ¿Confirmas registrar la BAJA / RENUNCIA definitiva de la nómina #${key}?\n\nEsta acción deshabilitará su checkbox permanentemente, desvinculará su celular y bloqueará su acceso de por vida.`)) return;
@@ -189,18 +189,24 @@
     alert(`🔒 Baja definitiva registrada para #${key}. Su checkbox quedó bloqueado y su historial conservado.`);
   };
 
-  window.toggleActivo = function (nom, val) {
+  window.toggleActivo = async function (nom, val) {
     const key = String(nom);
     const map = getAccessMap();
     const list = leer();
     const u = list.find(x => String(x.nomina) === key);
-    map[key] = { ...(map[key] || {}), activo: Boolean(val), privilegios: map[key]?.privilegios || u?.privilegios || ['operaciones'] };
+    const nuevoEstado = Boolean(val);
+    map[key] = { ...(map[key] || {}), activo: nuevoEstado, privilegios: map[key]?.privilegios || u?.privilegios || ['operaciones'] };
     setAccessMap(map);
-    if (u) { u.activo = Boolean(val); guardar(list); }
+    if (u) { u.activo = nuevoEstado; guardar(list); }
     window.renderPadronTable();
+
+    const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
+    if (sb) {
+      await sb.from('padron_usuarios').update({ activo: nuevoEstado, updated_at: new Date().toISOString() }).eq('nomina', key);
+    }
   };
 
-  window.liberarMovil = function (nom) {
+  window.liberarMovil = async function (nom) {
     const key = String(nom);
     const map = getAccessMap();
     if (map[key]) { map[key].movilId = null; setAccessMap(map); }
