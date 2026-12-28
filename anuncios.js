@@ -207,7 +207,7 @@
       mediaHtml +
       '<div style="font-size:1rem;line-height:1.55;white-space:pre-line;margin:12px 0 18px;text-align:left;background:#f8fafc;padding:14px 16px;border-radius:12px;border:1px solid #e2e8f0;max-height: 135px; overflow-y: auto;">' + (aviso.mensaje || '') + '</div>' +
       '<div id="pcm-aviso-sound-bar" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:700;font-size:0.85rem;cursor:pointer;">&#128276; Alerta sonora activa — Toca aquí para silenciar</div>' +
-      '<button id="pcm-aviso-btn-continuar" type="button" disabled style="background:#94a3b8;color:#fff;border:none;border-radius:12px;padding:12px 24px;font-size:1rem;font-weight:800;cursor:not-allowed;width:100%;max-width:340px;">Espera ' + segundosTotal + 's para continuar...</button>';
+      '<button id="pcm-aviso-btn-continuar" type="button" disabled style="position:sticky;bottom:8px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,0.45);background:#94a3b8;color:#fff;border:none;border-radius:12px;padding:12px 24px;font-size:1rem;font-weight:800;cursor:not-allowed;width:100%;max-width:340px;">Espera ' + segundosTotal + 's para continuar...</button>';
 
     overlay.appendChild(card);
     document.body.appendChild(overlay);
