@@ -444,7 +444,7 @@ setInterval(() => {
 
   async function subirPadronASupabase() {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron || (Date.now() - window._pcmUltimaEscritura < 4000)) return;
+    if (!sb || sincronizandoPadron || (!forzar && Date.now() - window._pcmUltimaEscritura < 4000)) return;
     const lista = obtenerBaseCompleta();
     const map = leerAccessLocal();
     if (!lista.length) return;
@@ -477,9 +477,9 @@ setInterval(() => {
     }
   }
 
-  async function descargarPadronDeSupabase() {
+  window.descargarPadronDeSupabase = async function descargarPadronDeSupabase(forzar) {
     const sb = window.pcmsb || window.supabaseClient || (typeof pcmsb !== "undefined" ? pcmsb : null);
-    if (!sb || sincronizandoPadron || (Date.now() - window._pcmUltimaEscritura < 4000)) return;
+    if (!sb || sincronizandoPadron || (!forzar && Date.now() - window._pcmUltimaEscritura < 4000)) return;
     sincronizandoPadron = true;
     try {
       const { data, error } = await sb.from('padron_usuarios').select('*').order('nomina', { ascending: true });
@@ -639,3 +639,12 @@ setInterval(() => {
   `;
   document.head.appendChild(stMob);
 })();
+
+  window.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest('button');
+    if (btn && /Sincronizar Base con Nube/i.test(btn.textContent || '')) {
+      if (typeof window.descargarPadronDeSupabase === 'function') {
+        window.descargarPadronDeSupabase(true);
+      }
+    }
+  }, true);
