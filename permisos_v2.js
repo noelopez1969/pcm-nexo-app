@@ -392,3 +392,147 @@
     setInterval(refrescarReqsEnVivo, 8000);
   });
 })();
+
+(function() {
+  let sincronizandoPadron = false;
+
+  function leerPadronLocal() {
+    try { return JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]'); } catch (e) { return []; }
+  }
+  function leerAccessLocal() {
+    try { return JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}'); } catch (e) { return {}; }
+  }
+
+  async function subirPadronASupabase() {
+    const sb = window.pcmsb;
+    if (!sb || sincronizandoPadron) return;
+    const lista = leerPadronLocal();
+    const map = leerAccessLocal();
+    if (!lista.length) return;
+
+    const filas = lista.map(u => {
+      const nom = String(u.nomina || '').trim();
+      const acc = map[nom] || {};
+      const esAdmin = nom === '12333';
+      return {
+        nomina: nom,
+        nombre: u.nombre || 'Colaborador',
+        puesto: u.puesto || 'Operativo',
+        departamento: u.departamento || 'Operaciones',
+        pin: String(u.pin || '0000'),
+        rol: esAdmin ? 'ADMIN' : (u.rol || 'OPERATIVO'),
+        activo: esAdmin ? true : Boolean(acc.activo !== undefined ? acc.activo : u.activo),
+        baja_definitiva: esAdmin ? false : Boolean(acc.bajaDefinitiva || u.bajaDefinitiva),
+        fecha_baja: acc.fechaBaja || u.fechaBaja || null,
+        privilegios: Array.isArray(acc.privilegios) ? acc.privilegios : (Array.isArray(u.privilegios) ? u.privilegios : []),
+        device_id: acc.deviceId || u.deviceId || null,
+        device_label: acc.deviceLabel || u.deviceLabel || null,
+        updated_at: new Date().toISOString()
+      };
+    }).filter(r => r.nomina);
+
+    if (filas.length) {
+      await sb.from('padron_usuarios').upsert(filas, { onConflict: 'nomina' });
+    }
+  }
+
+  async function descargarPadronDeSupabase() {
+    const sb = window.pcmsb;
+    if (!sb || sincronizandoPadron) return;
+    sincronizandoPadron = true;
+    try {
+      const { data, error } = await sb.from('padron_usuarios').select('*').order('nomina', { ascending: true });
+      if (error || !Array.isArray(data)) return;
+
+      // Si la nube solo tiene al admin inicial (1 fila) y local tiene mas usuarios cargados, subir primero
+      const localActual = leerPadronLocal();
+      if (data.length <= 1 && localActual.length > 1) {
+        sincronizandoPadron = false;
+        await subirPadronASupabase();
+        return;
+      }
+
+      const nuevaLista = [];
+      const nuevoMap = leerAccessLocal();
+
+      data.forEach(row => {
+        const nom = String(row.nomina);
+        const esAdmin = nom === '12333';
+        const item = {
+          nomina: nom,
+          nombre: row.nombre,
+          puesto: row.puesto || 'Operativo',
+          departamento: row.departamento || 'Operaciones',
+          pin: String(row.pin || '0000'),
+          rol: esAdmin ? 'ADMIN' : (row.rol || 'OPERATIVO'),
+          activo: esAdmin ? true : Boolean(row.activo),
+          bajaDefinitiva: esAdmin ? false : Boolean(row.baja_definitiva),
+          fechaBaja: row.fecha_baja || null,
+          privilegios: Array.isArray(row.privilegios) ? row.privilegios : [],
+          deviceId: row.device_id || null,
+          deviceLabel: row.device_label || null
+        };
+        nuevaLista.push(item);
+        nuevoMap[nom] = {
+          ...(nuevoMap[nom] || {}),
+          activo: item.activo,
+          bajaDefinitiva: item.bajaDefinitiva,
+          fechaBaja: item.fechaBaja,
+          privilegios: item.privilegios,
+          deviceId: item.deviceId,
+          deviceLabel: item.deviceLabel
+        };
+      });
+
+      localStorage.setItem('PCM_PADRON_USUARIOS_V1', JSON.stringify(nuevaLista));
+      localStorage.setItem('PCM_USER_ACCESS_V1', JSON.stringify(nuevoMap));
+
+      // Verificar si la sesion activa en este telefono/PC fue desactivada o dada de baja en la nube
+      const ses = JSON.parse(localStorage.getItem('PCM_ACTIVE_SESSION_V1') || 'null');
+      if (ses && String(ses.nomina) !== '12333') {
+        const estadoActual = nuevoMap[String(ses.nomina)];
+        const miDeviceId = localStorage.getItem('PCM_DEVICE_UNIQUE_ID_V1');
+        const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        if (!estadoActual || estadoActual.bajaDefinitiva || !estadoActual.activo) {
+          localStorage.removeItem('PCM_ACTIVE_SESSION_V1');
+          alert('⛔ Tu acceso ha sido desactivado o dado de baja por el Administrador.');
+          location.reload();
+          return;
+        }
+        if (esMovil && estadoActual.deviceId && miDeviceId && estadoActual.deviceId !== miDeviceId) {
+          localStorage.removeItem('PCM_ACTIVE_SESSION_V1');
+          alert('🔒 Esta nómina fue vinculada o liberada en otro dispositivo. Inicia sesión nuevamente.');
+          location.reload();
+          return;
+        }
+      }
+
+      if (typeof renderPadronUsuarios === 'function') {
+        const mod = document.getElementById('modalPadronUsuarios');
+        if (mod && mod.style.display !== 'none') renderPadronUsuarios();
+      }
+    } catch (e) {
+    } finally {
+      sincronizandoPadron = false;
+    }
+  }
+
+  // Interceptar escrituras a localStorage de permisos para subir a Supabase al instante
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  let timerSubida = null;
+  localStorage.setItem = function(k, v) {
+    origSetItem(k, v);
+    if (k === 'PCM_PADRON_USUARIOS_V1' || k === 'PCM_USER_ACCESS_V1') {
+      clearTimeout(timerSubida);
+      timerSubida = setTimeout(() => { subirPadronASupabase(); }, 400);
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(descargarPadronDeSupabase, 1200);
+    setInterval(descargarPadronDeSupabase, 8000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) descargarPadronDeSupabase();
+    });
+  });
+})();
