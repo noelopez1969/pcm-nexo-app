@@ -801,7 +801,7 @@ setInterval(() => {
 
     if (isPortrait) {
       // Escalar el lienzo de 1280px de TV para que quepa completo en el alto del telefono girado
-      const baseW = 1220;
+      const baseW = 920;
       const escala = vh / baseW;
       const altoEscalado = vw / escala;
       tv.classList.add('pcm-tv-rotado-portrait');
@@ -810,7 +810,7 @@ setInterval(() => {
       tv.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${escala})`;
     } else {
       // Si el usuario ya giro fisicamente el telefono a horizontal
-      const baseW = 1220;
+      const baseW = 920;
       const escala = vw / baseW;
       tv.classList.remove('pcm-tv-rotado-portrait');
       tv.style.width = baseW + 'px';
