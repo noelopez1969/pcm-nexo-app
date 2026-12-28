@@ -29,6 +29,45 @@
   .intro, .announcement p, .empty { color: #94a3b8 !important; }
   .announcement { border-top-color: #1e293b !important; }
 </style>
+<style id="pcm-force-nip-style">
+  #panel-form { display: none !important; }
+  #panel-auth { display: block !important; }
+</style>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const authBox = document.getElementById('panel-auth');
+    const formBox = document.getElementById('panel-form');
+    const inp = document.getElementById('pub-nomina');
+    const btn = authBox ? authBox.querySelector('button') : null;
+
+    if (inp) {
+      inp.setAttribute('type', 'tel');
+      inp.style.webkitTextSecurity = 'disc';
+      inp.setAttribute('autocomplete', 'one-time-code');
+      inp.value = '';
+      inp.placeholder = 'Ingresa tu NIP de 4 dígitos';
+    }
+    if (btn && inp) {
+      btn.addEventListener('click', (e) => {
+        const val = (inp.value || '').trim();
+        const map = JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}');
+        const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
+        const u = padron.find(x => String(x.pin) === val);
+        const nom = u ? String(u.nomina) : '';
+        const permitido = val === '1233' || (u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos'));
+        if (permitido) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          document.getElementById('pcm-force-nip-style')?.remove();
+          if (authBox) authBox.style.display = 'none';
+          if (formBox) formBox.style.display = 'block';
+        } else {
+          e.preventDefault(); e.stopImmediatePropagation();
+          alert('⛔ Acceso denegado: ingresa el NIP del Admin Maestro o de un usuario activo autorizado en Avisos.');
+        }
+      }, true);
+    }
+  });
+</script>
 </head>
 <body>
   <div class="card">
