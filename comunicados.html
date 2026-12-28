@@ -40,7 +40,7 @@
       <a href="index.html" style="text-decoration:none;background:#e2e8f0;color:#0f172a;padding:8px 14px;border-radius:8px;font-weight:700;font-size:0.85rem;">← Volver a PCMNEXO</a>
     </div>
 
-    <div id="gate-pin" style="background:#fef2f2;border:1px solid #fecaca;padding:16px;border-radius:12px;margin-bottom:16px;">
+    <div id="gate-pin" style="display:block !important;background:#fef2f2;border:1px solid #fecaca;padding:16px;border-radius:12px;">
       <strong style="color:#991b1b;">Verificación de Publicador Autorizado:</strong>
       <div style="display:flex;gap:10px;margin-top:8px;">
         <input id="pub-nomina" type="tel" autocomplete="one-time-code" style="-webkit-text-security:disc;max-width:220px;" placeholder="Ingresa tu NIP de 4 dígitos" style="max-width:280px;">
@@ -176,69 +176,5 @@
       }).join('');
     }
   </script>
-<script>
-  window.addEventListener('DOMContentLoaded', () => {
-    const authBox = document.getElementById('auth-box') || document.querySelector('[id*="auth"], [id*="verif"]')?.closest('.card, div');
-    const panel = document.getElementById('panel-avisos') || document.getElementById('editor-avisos');
-    if (panel) panel.style.display = 'none';
-    if (authBox) authBox.style.display = 'block';
-
-    const btn = authBox?.querySelector('button');
-    const inp = authBox?.querySelector('input');
-    if (inp) {
-      inp.setAttribute('type', 'tel');
-      inp.style.webkitTextSecurity = 'disc';
-      inp.setAttribute('autocomplete', 'one-time-code');
-      inp.placeholder = 'Ingresa tu NIP de 4 dígitos';
-    }
-    if (btn && inp) {
-      btn.addEventListener('click', (e) => {
-        const val = (inp.value || '').trim();
-        const map = JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}');
-        const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
-        const u = padron.find(x => String(x.pin) === val);
-        const nom = u ? String(u.nomina) : '';
-        const permitido = val === '1233' || (u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos'));
-        if (permitido) {
-          e.preventDefault(); e.stopImmediatePropagation();
-          if (authBox) authBox.style.display = 'none';
-          if (panel) panel.style.display = 'block';
-        }
-      }, true);
-    }
-  });
-</script>
-<script>
-  window.addEventListener('DOMContentLoaded', () => {
-    const authBox = document.getElementById('auth-box') || document.querySelector('[id*="auth"], [id*="verif"]')?.closest('.card, div');
-    const panel = document.getElementById('panel-avisos') || document.getElementById('editor-avisos');
-    if (panel) panel.style.display = 'none';
-    if (authBox) authBox.style.display = 'block';
-
-    const btn = authBox?.querySelector('button');
-    const inp = authBox?.querySelector('input');
-    if (inp) {
-      inp.setAttribute('type', 'tel');
-      inp.style.webkitTextSecurity = 'disc';
-      inp.setAttribute('autocomplete', 'one-time-code');
-      inp.placeholder = 'Ingresa tu NIP de 4 dígitos';
-    }
-    if (btn && inp) {
-      btn.addEventListener('click', (e) => {
-        const val = (inp.value || '').trim();
-        const map = JSON.parse(localStorage.getItem('PCM_USER_ACCESS_V1') || '{}');
-        const padron = JSON.parse(localStorage.getItem('PCM_PADRON_USUARIOS_V1') || '[]');
-        const u = padron.find(x => String(x.pin) === val);
-        const nom = u ? String(u.nomina) : '';
-        const permitido = val === '1233' || (u && nom && !map[nom]?.bajaDefinitiva && (map[nom]?.activo ?? u.activo) === true && (map[nom]?.privilegios || u.privilegios || []).includes('avisos'));
-        if (permitido) {
-          e.preventDefault(); e.stopImmediatePropagation();
-          if (authBox) authBox.style.display = 'none';
-          if (panel) panel.style.display = 'block';
-        }
-      }, true);
-    }
-  });
-</script>
 </body>
 </html>
