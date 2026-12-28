@@ -739,15 +739,30 @@ setInterval(() => {
         padding-top: 8px !important;
         gap: 6px !important;
       }
+      main table tbody tr td:last-child,
+      section table tbody tr td:last-child,
+      .card table tbody tr td:last-child,
+      div[style*="overflow-x"] > table tbody tr td:last-child {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+        width: 100% !important;
+      }
       main table tbody tr td button,
       section table tbody tr td button,
       .card table tbody tr td button,
       div[style*="overflow-x"] > table tbody tr td button {
-        flex: 1 1 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        white-space: normal !important;
+        text-align: center !important;
         justify-content: center !important;
-        padding: 8px 10px !important;
+        padding: 9px 6px !important;
         border-radius: 10px !important;
+        font-size: 0.82rem !important;
         font-weight: 700 !important;
+        box-sizing: border-box !important;
       }
     }
   `;
