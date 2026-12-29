@@ -13252,7 +13252,10 @@ let rows = data || [];
     const obtenerStockFila = (tr) => {
       const chk = tr.querySelector('.pcm-full-chk');
       const itemInfo = resultadosActuales.find(r => String(r.material_id) === String(chk?.dataset?.id));
-      return Math.max(0, Number(itemInfo?.stock_disponible ?? 0));
+      const sesionAct = (window.appState && window.appState.session) ? window.appState.session : {};
+const esAdminPrueba = String(sesionAct.nomina || '').trim() === '12333' || /ADMIN/i.test(String(sesionAct.rol || ''));
+const stockReal = Math.max(0, Number(itemInfo?.stock_disponible ?? 0));
+return esAdminPrueba ? Math.max(999, stockReal) : stockReal;
     };
 
     tbody?.addEventListener('click', (e) => {
@@ -13374,7 +13377,18 @@ let rows = data || [];
       creado_en: fechaIso
     });
 
-    if (itemInfo && Number(itemInfo.stock_disponible || 0) > 0) {
+    if (itemInfo && Number(itemInfo.stock_disponible || 0) <= 0 && window.pcmRegistrarAuditoria) {
+    window.pcmRegistrarAuditoria({
+        modulo: 'VALES_OT_PRUEBA_ADMIN',
+        accion: 'VALE_OT_STOCK_CERO_ADMIN',
+        referencia_codigo: itemInfo.sku_almacen || String(itemInfo.material_id || ''),
+        descripcion_item: itemInfo.descripcion || '',
+        motivo: 'Prueba operativa Admin con stock en 0 (cantidad: ' + cant + ')',
+        datos_anteriores: { stock_disponible: 0 },
+        datos_nuevos: { cantidad_vale_prueba: cant, stock_conservado: 0 }
+    });
+}
+if (itemInfo && Number(itemInfo.stock_disponible || 0) > 0) {
       const nuevoStock = Math.max(0, Number(itemInfo.stock_disponible) - cant);
       const tablaDestino = origenItem === 'ALTERNO' ? 'inventario_alterno' : 'inventario_general';
       await window.pcmsb
