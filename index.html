@@ -5013,7 +5013,7 @@ body:has(#portadaSplash:not(.hidden)) main {
       🕒 Historial Doble
     </button>
     <button type="button" id="pcm-btn-ver-vales-ot" style="padding:8px 14px; font-weight:bold; background:#0f766e; color:#fff; border:none; border-radius:6px; cursor:pointer;">
-      📋 Vales OT
+      📋 Vales OT <span id="pcm-count-vales-ot" style="margin-left:5px;background:#ffffff;color:#0f172a;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:900;">0</span>
     </button>
     <button type="button" id="pcm-tab-bandeja-admin" data-tab="bandeja-admin" class="pcm-tab-btn" style="display:none; padding:8px 14px; font-weight:bold; background:#be123c; color:#fff; border:none; border-radius:6px; cursor:pointer;">
       🛡️ Bandeja Autorizaciones <span id="pcm-count-pendientes" style="margin-left:4px; padding:1px 6px; background:#fff; color:#be123c; border-radius:99px; font-size:11px;">0</span>
@@ -12330,7 +12330,7 @@ window.pcmSb = pcmSb;
     async obtenerHijosNodo(parentId) {
       let q = pcmSb.from('nodos_maquinaria').select('id, parent_id, nombre, prefijo').order('nombre');
       q = parentId ? q.eq('parent_id', parentId) : q.is('parent_id', null);
-      const { data, error } = await q;
+      const { data, error } = await q; if (window.pcmRegistrarAuditoria) await window.pcmRegistrarAuditoria({ modulo: "UBICACIONES_MAQUINA", accion: "BAJA_DIRECTA_ADMIN", referencia_codigo: _ultimoMatFicha.id, descripcion_item: _ultimoMatFicha.desc, motivo: motivo, datos_anteriores: { ubicacion: texto } });
       if (error) throw error;
       return data || [];
     },
@@ -12440,7 +12440,7 @@ window.pcmSb = pcmSb;
         ? q.eq('nomina', STATE.usuario.nomina)
         : q.eq('departamento', STATE.usuario.departamento);
 
-      const { data, error } = await q;
+      const { data, error } = await q; if (window.pcmRegistrarAuditoria) await window.pcmRegistrarAuditoria({ modulo: "UBICACIONES_MAQUINA", accion: "BAJA_DIRECTA_ADMIN", referencia_codigo: _ultimoMatFicha.id, descripcion_item: _ultimoMatFicha.desc, motivo: motivo, datos_anteriores: { ubicacion: texto } });
       if (error) throw error;
       return data || [];
     }
@@ -14560,22 +14560,36 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
         return q.toUpperCase()
             .replace(/\bDE\b/g, ' ')
             .replace(/\bHEXA\b/g, 'HEXAGONAL')
-            .replace(/(\d+)\s+(\d+\/\d+)/g, '$1-$2')
-            .replace(/\s{2,}/g, ' ')
-            .trim();
+            .replace(/(^|\s)(\d+)\s+(\d+\/\d+)/g, '$1$2-$3')
+            .replace(/\s{2,}/g, ' ');
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    function enlazarBuscador() {
         var inp = document.getElementById('pcm-input-buscador-almacen');
-        if (!inp) return;
+        if (!inp || inp.dataset.pcmMeasureBound) return;
+        inp.dataset.pcmMeasureBound = '1';
+
+        // Normalizar EN VIVO antes de que la búsqueda automática envíe texto a Supabase
+        inp.addEventListener('input', function() {
+            var pos = inp.selectionStart;
+            var original = inp.value;
+            // Solo unir fracción mixta cuando ya se completó el denominador (ej. "1 1/4" seguido de espacio o al terminar de escribir)
+            var corregido = original.replace(/(^|\s)(\d+)\s+(\d+\/\d+)(?=\s|$)/g, '$1$2-$3');
+            if (corregido !== original) {
+                inp.value = corregido;
+                try { inp.setSelectionRange(corregido.length, corregido.length); } catch (e) {}
+            }
+        }, true);
+
         inp.addEventListener('keydown', function(e) {
             if (e.key === 'Enter' && inp.value) {
-                inp.value = normalizarConsultaMedida(inp.value);
+                inp.value = normalizarConsultaMedida(inp.value).trim();
             }
-        });
-    });
+        }, true);
+    }
 
     var obs = new MutationObserver(function() {
+        enlazarBuscador();
         var inp = document.getElementById('pcm-input-buscador-almacen');
         if (!inp || !inp.value) return;
         var tokens = inp.value.toUpperCase().trim().split(/\s+/);
@@ -14591,10 +14605,434 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
             card.style.display = cumple ? '' : 'none';
         });
     });
+
     window.addEventListener('DOMContentLoaded', function() {
+        enlazarBuscador();
         var cont = document.getElementById('pcm-resultados-almacen') || document.body;
         obs.observe(cont, { childList: true, subtree: true });
     });
+    setTimeout(enlazarBuscador, 500);
+})();
+</script>
+<style id="pcm-almacen-botones-3d">
+/* Barra de sub-pestañas de Almacén con relieve 3D */
+#pcm-btn-ver-vales-ot,
+.pcm-tab-btn,
+button[data-tab="buscador-maestro"],
+button[data-tab="alta-maquina"],
+button[data-tab="mis-solicitudes"],
+button[data-tab="historial-doble"] {
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    border-radius: 11px !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease !important;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+    color: #ffffff !important;
+    border: 1.5px solid #475569 !important;
+    box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(15, 23, 42, 0.2) !important;
+}
+
+#pcm-btn-ver-vales-ot {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%) !important;
+    border-color: #5eead4 !important;
+    box-shadow: 0 4px 0 #115e59, 0 6px 14px rgba(13, 148, 136, 0.3) !important;
+}
+
+/* Botones de tarjeta (+ Vale OT, + Máquina, Ubicaciones) con relieve 3D */
+button[data-vale-ot],
+button[data-asignar-id],
+button[data-ver-ficha] {
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 9px !important;
+    font-weight: 800 !important;
+    font-size: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    cursor: pointer !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease !important;
+}
+
+button[data-vale-ot] {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #60a5fa !important;
+    box-shadow: 0 3px 0 #1e3a8a, 0 4px 10px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* Destello verde esmeralda al tocar cualquiera */
+#pcm-btn-ver-vales-ot:active,
+.pcm-tab-btn:active,
+button[data-vale-ot]:active,
+button[data-vale-ot].pcm-is-pressed {
+    transform: translateY(3px) scale(0.98) !important;
+    background: linear-gradient(135deg, #047857 0%, #10b981 100%) !important;
+    border-color: #6ee7b7 !important;
+    box-shadow: 0 1px 0 #064e3b, 0 0 14px rgba(16, 185, 129, 0.55) !important;
+    color: #ffffff !important;
+}
+</style>
+<script id="pcm-feedback-vale-ot">
+(function() {
+    function mostrarToastValeOt(msg) {
+        var prev = document.getElementById('pcm-toast-vale-ot');
+        if (prev) prev.remove();
+        var t = document.createElement('div');
+        t.id = 'pcm-toast-vale-ot';
+        t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:250000;background:linear-gradient(135deg,#065f46,#059669);color:#ffffff;padding:12px 18px;border-radius:12px;font-weight:800;font-size:13.5px;box-shadow:0 10px 25px rgba(5,150,105,0.45);border:1.5px solid #6ee7b7;display:flex;align-items:center;gap:10px;max-width:92vw;text-align:center;';
+        t.innerHTML = '<span>✅</span><span>' + msg + '</span>';
+        document.body.appendChild(t);
+        setTimeout(function() { if (t.parentNode) t.remove(); }, 2800);
+    }
+
+    function actualizarBadgeValesOt(incremento) {
+        var badge = document.getElementById('pcm-count-vales-ot');
+        if (!badge) return;
+        var actual = parseInt(badge.textContent || '0', 10) || 0;
+        var nuevo = Math.max(0, actual + (incremento || 0));
+        badge.textContent = String(nuevo);
+        badge.style.background = nuevo > 0 ? '#facc15' : '#ffffff';
+        badge.style.color = '#0f172a';
+        return nuevo;
+    }
+
+    document.addEventListener('click', function(e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[data-vale-ot]') : null;
+        if (!btn) return;
+
+        var origHtml = btn.innerHTML;
+        btn.classList.add('pcm-is-pressed');
+        btn.innerHTML = '✓ Agregado';
+        setTimeout(function() {
+            btn.classList.remove('pcm-is-pressed');
+            btn.innerHTML = origHtml;
+        }, 1200);
+
+        var total = actualizarBadgeValesOt(1);
+        mostrarToastValeOt('Agregado a Vales OT (' + total + ' en lista). Toca "📋 Vales OT" arriba para generar.');
+    }, true);
+})();
+</script>
+<script id="pcm-inline-asignar-maquina">
+(function() {
+    document.addEventListener('click', function(e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[data-asignar-id]') : null;
+        if (!btn) return;
+
+        // Evitar que el manejador original cambie de pestaña ("alta") y cause el flash
+        e.stopImmediatePropagation();
+        e.preventDefault();
+
+        var card = btn.closest('div[style*="border"]') || btn.parentElement.parentElement;
+        if (!card) return;
+
+        var matIdInp = document.getElementById('pcm-asig-material-id');
+        var matLblInp = document.getElementById('pcm-asig-material-label');
+        var arbolHijos = document.getElementById('pcm-arbol-hijos');
+
+        // Localizar el bloque del formulario de asignación de máquina
+        var formPanel = matIdInp ? matIdInp.parentElement : null;
+        while (formPanel && formPanel.parentElement && (!arbolHijos || !formPanel.contains(arbolHijos))) {
+            formPanel = formPanel.parentElement;
+        }
+        if (!formPanel) return;
+
+        if (!document.getElementById('pcm-host-alta-orig') && formPanel.parentElement) {
+            var marcador = document.createElement('div');
+            marcador.id = 'pcm-host-alta-orig';
+            formPanel.parentElement.insertBefore(marcador, formPanel);
+        }
+
+        // Si ya había un cajón abierto, devolver el formulario a su sitio
+        var existente = document.getElementById('pcm-inline-maq-drawer');
+        var mismaTarjeta = existente && existente.dataset.forMatId === btn.dataset.asignarId;
+        if (existente) {
+            var hostOrig = document.getElementById('pcm-host-alta-orig');
+            if (hostOrig) hostOrig.appendChild(formPanel);
+            existente.remove();
+            if (mismaTarjeta) return;
+        }
+
+        // Llenar los datos de la refacción seleccionada
+        if (matIdInp) matIdInp.value = btn.dataset.asignarId || '';
+        if (matLblInp) matLblInp.value = btn.dataset.desc || '';
+
+        // Crear cajón acordeón fijo justo debajo de la tarjeta seleccionada
+        var drawer = document.createElement('div');
+        drawer.id = 'pcm-inline-maq-drawer';
+        drawer.dataset.forMatId = btn.dataset.asignarId || '';
+        drawer.style.cssText = 'margin:6px 0 14px;padding:14px;background:#0f172a;border:2px solid #6366f1;border-radius:12px;box-shadow:0 10px 25px rgba(15,23,42,0.65);';
+        drawer.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #334155;"><span style="color:#a5b4fc;font-weight:800;font-size:13px;">🏭 Asignar Máquina / Ubicación a: <strong style="color:#fff;">' + (btn.dataset.desc || '') + '</strong></span><button type="button" id="pcm-close-inline-maq" style="background:#dc2626;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">✕ Cerrar</button></div>';
+
+        formPanel.style.display = 'block';
+        drawer.appendChild(formPanel);
+        card.insertAdjacentElement('afterend', drawer);
+
+        // Asegurar que la ruta raíz de máquinas esté cargada
+        var btnRaiz = formPanel.querySelector('button[onclick*="cargarNodoArbol"], #pcm-btn-arbol-raiz');
+        if (btnRaiz && arbolHijos && !arbolHijos.innerHTML.trim()) btnRaiz.click();
+
+        drawer.querySelector('#pcm-close-inline-maq').onclick = function() {
+            var hostOrig = document.getElementById('pcm-host-alta-orig');
+            if (hostOrig) hostOrig.appendChild(formPanel);
+            drawer.remove();
+        };
+    }, true);
+})();
+</script>
+<script id="pcm-auditoria-global">
+window.pcmRegistrarAuditoria = async function(evento) {
+    try {
+        var opNomina = (window.STATE && window.STATE.operadorActivo && window.STATE.operadorActivo.nomina) ? String(window.STATE.operadorActivo.nomina) : '12333';
+        var opNombre = (window.STATE && window.STATE.operadorActivo && window.STATE.operadorActivo.nombre) ? window.STATE.operadorActivo.nombre : 'Operador PCMNEXO';
+        var payload = {
+            modulo: evento.modulo || 'ALMACEN_MRO',
+            accion: evento.accion || 'MOVIMIENTO',
+            usuario_nomina: opNomina,
+            usuario_nombre: opNombre,
+            referencia_codigo: evento.referencia_codigo || '',
+            descripcion_item: evento.descripcion_item || '',
+            motivo: evento.motivo || 'Sin motivo especificado',
+            datos_anteriores: evento.datos_anteriores || null,
+            datos_nuevos: evento.datos_nuevos || null,
+            origen: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'MOVIL_WEB' : 'PC_WEB'
+        };
+        var client = window.supabaseClient || window.sb;
+        if (client) {
+            await client.from('auditoria_pcm_eventos').insert([payload]);
+        }
+        // Respaldo local de emergencia en navegador
+        var hist = JSON.parse(localStorage.getItem('pcm_auditoria_local') || '[]');
+        payload.fecha_hora_local = new Date().toISOString();
+        hist.unshift(payload);
+        localStorage.setItem('pcm_auditoria_local', JSON.stringify(hist.slice(0, 200)));
+    } catch (e) {
+        console.warn('Auditoria log:', e);
+    }
+};
+</script>
+<script id="pcm-baja-ubicacion-maquina">
+(function() {
+    var _ultimoMatFicha = { id: '', desc: '' };
+
+    document.addEventListener('click', function(e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[data-ver-ficha]') : null;
+        if (btn) {
+            _ultimoMatFicha.id = btn.dataset.verFicha || '';
+            _ultimoMatFicha.desc = btn.dataset.desc || '';
+            setTimeout(inyectarBotonesBajaFicha, 350);
+            setTimeout(inyectarBotonesBajaFicha, 900);
+        }
+    }, true);
+
+    function inyectarBotonesBajaFicha() {
+        var modal = document.getElementById('pcm-modal-ficha');
+        if (!modal || modal.style.display === 'none') return;
+
+        // Buscar cada fila de ubicación asignada dentro del cuerpo del modal
+        var items = modal.querySelectorAll('div[style*="border-bottom"], li');
+        items.forEach(function(row) {
+            if (row.querySelector('.pcm-btn-baja-ubic')) return;
+            var texto = (row.textContent || '').trim();
+            if (!texto || /Aún no tiene ubicaciones/i.test(texto)) return;
+
+            var btnBaja = document.createElement('button');
+            btnBaja.type = 'button';
+            btnBaja.className = 'pcm-btn-baja-ubic';
+            btnBaja.innerHTML = '🗑️ Dar de baja';
+            btnBaja.style.cssText = 'margin-left:auto;background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;border:none;padding:5px 10px;border-radius:7px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap;';
+
+            btnBaja.onclick = async function() {
+                var motivo = prompt('Motivo de baja de esta máquina para "' + _ultimoMatFicha.desc + '":', 'Ya no pertenece a este equipo');
+                if (motivo === null) return;
+
+                var esAdmin = (window.STATE && window.STATE.operadorActivo && String(window.STATE.operadorActivo.nomina) === '12333') ||
+                              /12333|Admin/i.test(document.body.innerText.slice(0, 600));
+
+                try {
+                    if (window.supabaseClient || window.sb) {
+                        var client = window.supabaseClient || window.sb;
+                        if (esAdmin) {
+                            // Baja directa en Supabase por código jerárquico / material_id
+                            var codigoMatch = texto.match(/[A-Z0-9]{2,}-[A-Z0-9\-]+/);
+                            var q = client.from('material_ubicaciones').delete().eq('material_id', _ultimoMatFicha.id);
+                            if (codigoMatch) q = q.eq('codigo_jerarquico', codigoMatch[0]);
+                            await q; if (window.pcmRegistrarAuditoria) await window.pcmRegistrarAuditoria({ modulo: "UBICACIONES_MAQUINA", accion: "BAJA_DIRECTA_ADMIN", referencia_codigo: _ultimoMatFicha.id, descripcion_item: _ultimoMatFicha.desc, motivo: motivo, datos_anteriores: { ubicacion: texto } });
+                            row.style.opacity = '0.35';
+                            row.style.textDecoration = 'line-through';
+                            btnBaja.textContent = '✓ Dado de baja';
+                            btnBaja.disabled = true;
+                        } else {
+                            // Enviar solicitud de baja a bandeja de autorizaciones
+                            await client.from('solicitudes_ubicacion').insert([{
+                                material_id: _ultimoMatFicha.id,
+                                descripcion_material: _ultimoMatFicha.desc,
+                                tipo_solicitud: 'BAJA_UBICACION',
+                                detalle: texto + ' | Motivo: ' + motivo,
+                                estatus: 'PENDIENTE'
+                            }]); if (window.pcmRegistrarAuditoria) await window.pcmRegistrarAuditoria({ modulo: "UBICACIONES_MAQUINA", accion: "SOLICITUD_BAJA", referencia_codigo: _ultimoMatFicha.id, descripcion_item: _ultimoMatFicha.desc, motivo: motivo, datos_anteriores: { ubicacion: texto } });
+                            btnBaja.textContent = '⏳ Solicitud enviada';
+                            btnBaja.style.background = '#d97706';
+                            btnBaja.disabled = true;
+                        }
+                    } else {
+                        row.remove();
+                    }
+                } catch (err) {
+                    alert('Nota: ' + (err.message || 'Verifica permisos en Supabase para material_ubicaciones'));
+                }
+            };
+
+            row.style.display = 'flex';
+            row.style.alignItems = 'center';
+            row.style.gap = '10px';
+            row.appendChild(btnBaja);
+        });
+    }
+})();
+</script>
+<script id="pcm-candado-formato-unico-csv">
+(function() {
+    var ENCABEZADOS_OFICIALES = [
+        'FAMILIA', 'SKU', 'DESCRIPCION', 'MARCA',
+        'NUMERO_PARTE', 'CANTIDAD', 'UNIDAD', 'PRIORIDAD', 'OBSERVACIONES'
+    ];
+
+    function parseCsvLineStrict(line, sep) {
+        var cols = [];
+        var cur = '';
+        var inQ = false;
+        for (var i = 0; i < line.length; i++) {
+            var ch = line[i], nxt = line[i + 1];
+            if (ch === '"') {
+                if (inQ && nxt === '"') { cur += '"'; i++; }
+                else { inQ = !inQ; }
+            } else if (ch === sep && !inQ) {
+                cols.push(cur.trim());
+                cur = '';
+            } else {
+                cur += ch;
+            }
+        }
+        cols.push(cur.trim());
+        return cols;
+    }
+
+    function denegarCargaCsv(inputEl, fileName, motivo) {
+        inputEl.value = '';
+        alert(
+            '⛔ CARGA DENEGADA — FORMATO NO AUTORIZADO\n\n' +
+            'Motivo: ' + motivo + '\n\n' +
+            'Debes utilizar exactamente la "📄 Plantilla CSV" oficial de PCMNEXO con las 9 columnas en orden:\n' +
+            ENCABEZADOS_OFICIALES.join(', ')
+        );
+        if (window.pcmRegistrarAuditoria) {
+            window.pcmRegistrarAuditoria({
+                modulo: 'REQUISICIONES_CSV',
+                accion: 'CARGA_CSV_RECHAZADA',
+                referencia_codigo: fileName || 'ARCHIVO_DESCONOCIDO',
+                descripcion_item: 'Intento de carga con formato invalido',
+                motivo: motivo
+            });
+        }
+    }
+
+    document.addEventListener('change', function(e) {
+        var inp = e.target;
+        if (!inp || inp.id !== 'req-csv-input' || !inp.files || !inp.files[0]) return;
+
+        // Si ya pasó nuestra validación en este ciclo, dejar que reqImportarCSV(e) corra normal
+        if (inp.dataset.pcmCsvValidated === '1') {
+            inp.dataset.pcmCsvValidated = '';
+            return;
+        }
+
+        // Interceptar primero para validar estrictamente antes de permitir que reqImportarCSV procese
+        e.stopImmediatePropagation();
+        e.preventDefault();
+
+        var file = inp.files[0];
+        var reader = new FileReader();
+        reader.onload = function(ev) {
+            var txt = (ev.target.result || '').replace(/^\uFEFF/, '');
+            var lineas = txt.split(/\r?\n/).filter(function(l) { return l.trim().length > 0; });
+
+            if (lineas.length < 2) {
+                return denegarCargaCsv(inp, file.name, 'El archivo está vacío o no contiene filas de materiales.');
+            }
+
+            // Detectar separador (coma estándar PCM o punto y coma de Excel)
+            var sep = (lineas[0].split(';').length > lineas[0].split(',').length) ? ';' : ',';
+            var headers = parseCsvLineStrict(lineas[0], sep).map(function(h) {
+                return h.toUpperCase().replace(/\s+/g, '_');
+            });
+
+            if (headers.length !== ENCABEZADOS_OFICIALES.length) {
+                return denegarCargaCsv(
+                    inp, file.name,
+                    'Se esperaban ' + ENCABEZADOS_OFICIALES.length + ' columnas y el archivo tiene ' + headers.length + '.'
+                );
+            }
+
+            for (var c = 0; c < ENCABEZADOS_OFICIALES.length; c++) {
+                if (headers[c] !== ENCABEZADOS_OFICIALES[c]) {
+                    return denegarCargaCsv(
+                        inp, file.name,
+                        'La columna #' + (c + 1) + ' es "' + (headers[c] || 'VACIA') + '" y debe ser "' + ENCABEZADOS_OFICIALES[c] + '".'
+                    );
+                }
+            }
+
+            // Validar cada fila de datos (estructura y campos obligatorios)
+            var familiasSet = {};
+            for (var r = 1; r < lineas.length; r++) {
+                var cols = parseCsvLineStrict(lineas[r], sep);
+                if (cols.length !== ENCABEZADOS_OFICIALES.length) {
+                    return denegarCargaCsv(
+                        inp, file.name,
+                        'La fila #' + (r + 1) + ' tiene ' + cols.length + ' columnas en lugar de ' + ENCABEZADOS_OFICIALES.length + ' (revisa comas sueltas).'
+                    );
+                }
+                var fam = cols[0];
+                var desc = cols[2];
+                var cant = parseFloat(cols[5]);
+                if (!fam || !desc || isNaN(cant) || cant <= 0) {
+                    return denegarCargaCsv(
+                        inp, file.name,
+                        'Datos incompletos o cantidad inválida en la fila #' + (r + 1) + ' (FAMILIA, DESCRIPCION y CANTIDAD > 0 son obligatorios).'
+                    );
+                }
+                familiasSet[fam.toUpperCase()] = true;
+            }
+
+            // Formato 100% válido: registrar en auditoría y liberar el evento hacia reqImportarCSV
+            if (window.pcmRegistrarAuditoria) {
+                window.pcmRegistrarAuditoria({
+                    modulo: 'REQUISICIONES_CSV',
+                    accion: 'CARGA_CSV_APROBADA',
+                    referencia_codigo: file.name,
+                    descripcion_item: (lineas.length - 1) + ' partidas validadas',
+                    motivo: 'Formato Unico PCM verificado',
+                    datos_nuevos: { filas: lineas.length - 1, familias: Object.keys(familiasSet) }
+                });
+            }
+
+            inp.dataset.pcmCsvValidated = '1';
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        reader.readAsText(file, 'UTF-8');
+    }, true);
 })();
 </script>
 </body>
