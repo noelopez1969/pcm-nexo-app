@@ -918,7 +918,41 @@ setInterval(() => {
                         body > *:not(#pcm-pdf-preview-modal) { display: none !important; }
                         #pcm-pdf-preview-modal { position: static !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
                         .pcm-no-print { display: none !important; }
-                        .pcm-exec-sheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+                                            @media screen and (max-width: 768px) {
+                        #pcm-pdf-preview-modal { padding: 10px 8px !important; }
+                        .pcm-no-print { flex-direction: column !important; align-items: stretch !important; text-align: center !important; padding: 10px 12px !important; }
+                        .pcm-no-print > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr !important; width: 100% !important; }
+                        .pcm-exec-body { padding: 14px 12px 18px !important; }
+                        .pcm-exec-header { flex-direction: column !important; text-align: center !important; gap: 10px !important; }
+                        .pcm-exec-header svg { width: 135px !important; height: auto !important; margin: 0 auto !important; }
+                        .pcm-exec-center h2 { font-size: 16px !important; line-height: 1.25 !important; }
+                        .pcm-infor-card { flex-direction: row !important; gap: 8px !important; }
+                        .pcm-logo-infor { width: 48px !important; height: 48px !important; font-size: 16px !important; }
+                        .pcm-kpi-strip { grid-template-columns: 1fr !important; gap: 8px !important; }
+                        .pcm-kpi-pill { padding: 8px 12px !important; }
+                        #pcm-pdf-table-slot { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+                        .pcm-exec-table { min-width: 640px !important; }
+                        .pcm-sign-grid { grid-template-columns: 1fr !important; gap: 12px !important; margin-top: 18px !important; }
+                        .pcm-exec-footer { flex-direction: column !important; gap: 4px !important; text-align: center !important; }
+                    }
+                    .pcm-exec-sheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+                    }
+                                        @media screen and (max-width: 768px) {
+                        #pcm-pdf-preview-modal { padding: 10px 8px !important; }
+                        .pcm-no-print { flex-direction: column !important; align-items: stretch !important; text-align: center !important; padding: 10px 12px !important; }
+                        .pcm-no-print > div:last-child { display: grid !important; grid-template-columns: 1fr 1fr !important; width: 100% !important; }
+                        .pcm-exec-body { padding: 14px 12px 18px !important; }
+                        .pcm-exec-header { flex-direction: column !important; text-align: center !important; gap: 10px !important; }
+                        .pcm-exec-header svg { width: 135px !important; height: auto !important; margin: 0 auto !important; }
+                        .pcm-exec-center h2 { font-size: 16px !important; line-height: 1.25 !important; }
+                        .pcm-infor-card { flex-direction: row !important; gap: 8px !important; }
+                        .pcm-logo-infor { width: 48px !important; height: 48px !important; font-size: 16px !important; }
+                        .pcm-kpi-strip { grid-template-columns: 1fr !important; gap: 8px !important; }
+                        .pcm-kpi-pill { padding: 8px 12px !important; }
+                        #pcm-pdf-table-slot { width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+                        .pcm-exec-table { min-width: 640px !important; }
+                        .pcm-sign-grid { grid-template-columns: 1fr !important; gap: 12px !important; margin-top: 18px !important; }
+                        .pcm-exec-footer { flex-direction: column !important; gap: 4px !important; text-align: center !important; }
                     }
                     .pcm-exec-sheet { max-width: 1160px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 20px 50px rgba(15,23,42,0.18); overflow: hidden; border: 1px solid #cbd5e1; }
                     .pcm-ribbon-top { height: 9px; background: linear-gradient(90deg, #D51F26 0%, #991b1b 32%, #1e293b 68%, #0f172a 100%); }

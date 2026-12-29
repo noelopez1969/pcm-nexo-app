@@ -1698,6 +1698,26 @@
     }
 }
 </style>
+<style id="pcm-fix-btn-tv50-movil">
+@media (max-width: 640px) {
+    #btn-abrir-tv-compras,
+    button[onclick*="abrirTvCompras"],
+    button[onclick*="tv-compras-overlay"] {
+        padding: 8px 12px !important;
+        font-size: 11.5px !important;
+        line-height: 1.2 !important;
+        min-height: 44px !important;
+        display: inline-flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        border-radius: 10px !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
 </head>
 <body>
 <script>
@@ -14192,7 +14212,7 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 })();
 </script>
 
-  <script src="permisos_v2.js?v=2026-12-29_085440"></script>
+  <script src="permisos_v2.js?v=2026-12-29_085846"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var inputBuscador = document.getElementById('pcm-input-buscador-almacen');
