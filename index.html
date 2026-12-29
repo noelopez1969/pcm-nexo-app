@@ -14404,7 +14404,8 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 };
 </script>
 <style id="pcm-conjunto-botones-req-tv">
-.pcm-req-grid-v2 {
+/* Barra superior de Requisiciones (.req-top-btns) */
+.req-top-btns {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 10px !important;
@@ -14414,27 +14415,31 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     box-sizing: border-box !important;
 }
 
-.pcm-req-grid-v2 > * {
+.req-top-btns > details.pcm-adv-menu {
     width: 100% !important;
     min-width: 0 !important;
-    display: flex !important;
+    display: block !important;
+    position: relative !important;
 }
 
+/* Estilo 3D unificado para <summary>, <button> y <label> de acciones */
+.req-top-btns > details.pcm-adv-menu > summary.req-btn,
+.req-top-btns > button,
 .pcm-tactile-btn {
     width: 100% !important;
     min-width: 0 !important;
     height: 48px !important;
     min-height: 48px !important;
     max-height: 48px !important;
-    padding: 0 14px !important;
+    padding: 0 12px !important;
     border-radius: 12px !important;
     font-weight: 800 !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
+    gap: 7px !important;
     cursor: pointer !important;
     user-select: none !important;
     -webkit-tap-highlight-color: transparent !important;
@@ -14442,32 +14447,42 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     box-sizing: border-box !important;
     white-space: nowrap !important;
     color: #ffffff !important;
+    list-style: none !important;
 }
 
-.pcm-tactile-btn * {
-    color: inherit !important;
+.req-top-btns > details.pcm-adv-menu > summary.req-btn::-webkit-details-marker {
+    display: none !important;
 }
 
+/* Pizarra 3D por defecto para Config. Avanzada, Actualizar, CSV y Plantilla */
+.req-top-btns > details.pcm-adv-menu > summary.req-btn,
+.req-top-btns > button:not(:last-child),
 .pcm-tactile-slate {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
     border: 1.5px solid #475569 !important;
     box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(15, 23, 42, 0.18) !important;
 }
 
+/* Azul 3D para + Alta Rápida OT */
 .pcm-tactile-blue {
     background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
     border: 1.5px solid #60a5fa !important;
     box-shadow: 0 4px 0 #1e3a8a, 0 6px 14px rgba(37, 99, 235, 0.28) !important;
 }
 
+/* Rojo PCM 3D para PANTALLA TV 50" (último botón de .req-top-btns) */
+.req-top-btns > button:last-child,
 .pcm-tactile-tv {
     background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%) !important;
     border: 1.5px solid #f87171 !important;
     box-shadow: 0 4px 0 #7f1d1d, 0 8px 16px rgba(185, 28, 28, 0.32) !important;
 }
 
+/* Reacción física + cambio a Verde Esmeralda al presionar */
+.req-top-btns > details.pcm-adv-menu > summary.req-btn:active,
+.req-top-btns > button:active,
 .pcm-tactile-btn:active,
-.pcm-tactile-btn.pcm-is-pressed {
+.pcm-is-pressed {
     transform: translateY(3px) scale(0.985) !important;
     background: linear-gradient(135deg, #047857 0%, #10b981 100%) !important;
     border-color: #6ee7b7 !important;
@@ -14475,69 +14490,55 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     color: #ffffff !important;
 }
 
+/* En celular: 2 columnas arriba (Config. Avanzada | Actualizar) y PANTALLA TV 50" abajo al 100% */
 @media (max-width: 640px) {
-    .pcm-req-grid-v2 {
+    .req-top-btns {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 10px !important;
     }
-    .pcm-req-grid-v2 .pcm-tactile-btn {
+    .req-top-btns > details.pcm-adv-menu > summary.req-btn,
+    .req-top-btns > button {
         font-size: 12.5px !important;
         padding: 0 8px !important;
     }
-    .pcm-req-grid-v2 > *:has(.pcm-tactile-tv),
-    .pcm-req-grid-v2 .pcm-tactile-tv {
+    .req-top-btns > button:last-child {
         grid-column: 1 / -1 !important;
         width: 100% !important;
         font-size: 14px !important;
         letter-spacing: 0.5px !important;
     }
+    /* Asegurar que el menú desplegable de Config. Avanzada no se corte a la izquierda en móvil */
+    .req-top-btns > details.pcm-adv-menu > div {
+        left: 0 !important;
+        right: auto !important;
+        min-width: 240px !important;
+        z-index: 9999 !important;
+    }
 }
 </style>
 <script id="pcm-conjunto-botones-req-tv-js">
 (function() {
-    function flashPress(btn) {
-        btn.classList.add('pcm-is-pressed');
-        setTimeout(function() { btn.classList.remove('pcm-is-pressed'); }, 240);
+    function flashPress(el) {
+        el.classList.add('pcm-is-pressed');
+        setTimeout(function() { el.classList.remove('pcm-is-pressed'); }, 240);
     }
 
     function aplicarEstiloBotonesReq() {
-        var controles = document.querySelectorAll('button, label[for]');
-        var btnTv = null;
+        var controles = document.querySelectorAll('summary.req-btn, button, label[for]');
         for (var i = 0; i < controles.length; i++) {
-            if (/PANTALLA\s*TV/i.test(controles[i].textContent || '')) {
-                btnTv = controles[i];
-                break;
-            }
-        }
-        if (btnTv) {
-            var barra = btnTv.parentElement;
-            while (barra && barra.parentElement && barra.querySelectorAll('button').length < 3) {
-                barra = barra.parentElement;
-            }
-            if (barra) {
-                barra.style.cssText = '';
-                barra.classList.add('pcm-req-grid-v2');
-            }
-        }
-
-        for (var j = 0; j < controles.length; j++) {
-            var el = controles[j];
+            var el = controles[i];
             var txt = (el.textContent || '').trim();
             if (!/Config\. Avanzada|Actualizar|PANTALLA\s*TV|Alta Rápida OT|Cargar CSV Material|Plantilla CSV/i.test(txt)) continue;
 
-            if (!el.classList.contains('pcm-tactile-btn')) {
-                el.style.cssText = '';
+            if (/Alta Rápida OT|Cargar CSV Material|Plantilla CSV/i.test(txt) && !el.classList.contains('pcm-tactile-btn')) {
+                el.removeAttribute('style');
                 el.classList.add('pcm-tactile-btn');
-                if (el === btnTv || /PANTALLA\s*TV/i.test(txt)) {
-                    el.classList.add('pcm-tactile-tv');
-                    el.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
-                } else if (/Alta Rápida OT/i.test(txt)) {
-                    el.classList.add('pcm-tactile-blue');
-                } else {
-                    el.classList.add('pcm-tactile-slate');
-                }
+                el.classList.add(/Alta Rápida OT/i.test(txt) ? 'pcm-tactile-blue' : 'pcm-tactile-slate');
             }
-
+            if (/PANTALLA\s*TV/i.test(txt) && !el.dataset.pcmTvClean) {
+                el.dataset.pcmTvClean = '1';
+                el.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
+            }
             if (!el.dataset.pcmPressBound) {
                 el.dataset.pcmPressBound = '1';
                 el.addEventListener('pointerdown', function() { flashPress(this); });
