@@ -14221,6 +14221,56 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<script id="pcm-fix-buscador-js-movil">
+(function() {
+    function ajustarBuscadorMovil() {
+        var inp = document.getElementById('pcm-input-buscador-almacen');
+        var btnFull = document.getElementById('pcm-btn-pantalla-completa-busqueda');
+        if (!inp || !inp.parentElement) return;
+        var fila = inp.parentElement;
+        var btnMic = document.getElementById('pcm-btn-voz-almacen') || fila.querySelector('button');
+
+        if (window.innerWidth <= 640) {
+            fila.style.setProperty('display', 'flex', 'important');
+            fila.style.setProperty('flex-wrap', 'wrap', 'important');
+            fila.style.setProperty('gap', '10px', 'important');
+            fila.style.setProperty('align-items', 'center', 'important');
+
+            inp.style.setProperty('flex', '1 1 calc(100% - 58px)', 'important');
+            inp.style.setProperty('width', 'calc(100% - 58px)', 'important');
+            inp.style.setProperty('min-width', '0', 'important');
+            inp.style.setProperty('height', '46px', 'important');
+            inp.style.setProperty('font-size', '16px', 'important');
+            inp.style.setProperty('padding', '10px 14px', 'important');
+
+            if (btnMic && btnMic !== btnFull) {
+                btnMic.style.setProperty('flex', '0 0 46px', 'important');
+                btnMic.style.setProperty('width', '46px', 'important');
+                btnMic.style.setProperty('height', '46px', 'important');
+                btnMic.style.setProperty('padding', '0', 'important');
+                btnMic.style.setProperty('display', 'inline-flex', 'important');
+                btnMic.style.setProperty('align-items', 'center', 'important');
+                btnMic.style.setProperty('justify-content', 'center', 'important');
+            }
+
+            if (btnFull) {
+                btnFull.style.setProperty('flex', '1 1 100%', 'important');
+                btnFull.style.setProperty('width', '100%', 'important');
+                btnFull.style.setProperty('height', '44px', 'important');
+                btnFull.style.setProperty('margin-top', '2px', 'important');
+                btnFull.style.setProperty('justify-content', 'center', 'important');
+                btnFull.style.setProperty('font-size', '15px', 'important');
+                btnFull.style.setProperty('font-weight', '700', 'important');
+                btnFull.style.setProperty('background', 'linear-gradient(135deg, #0284c7, #2563eb)', 'important');
+            }
+        }
+    }
+    window.addEventListener('DOMContentLoaded', ajustarBuscadorMovil);
+    window.addEventListener('resize', ajustarBuscadorMovil);
+    setTimeout(ajustarBuscadorMovil, 800);
+    setTimeout(ajustarBuscadorMovil, 2000);
+})();
+</script>
 </body>
 </html>
 
