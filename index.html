@@ -14553,6 +14553,50 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script id="pcm-smart-measure-search">
+(function() {
+    function normalizarConsultaMedida(q) {
+        if (!q) return q;
+        return q.toUpperCase()
+            .replace(/\bDE\b/g, ' ')
+            .replace(/\bHEXA\b/g, 'HEXAGONAL')
+            .replace(/(\d+)\s+(\d+\/\d+)/g, '$1-$2')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var inp = document.getElementById('pcm-input-buscador-almacen');
+        if (!inp) return;
+        inp.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && inp.value) {
+                inp.value = normalizarConsultaMedida(inp.value);
+            }
+        });
+    });
+
+    var obs = new MutationObserver(function() {
+        var inp = document.getElementById('pcm-input-buscador-almacen');
+        if (!inp || !inp.value) return;
+        var tokens = inp.value.toUpperCase().trim().split(/\s+/);
+        var enterosBuscados = tokens.filter(function(t) { return /^\d+$/.test(t); });
+        if (enterosBuscados.length === 0) return;
+
+        document.querySelectorAll('[data-sku-card], .pcm-mat-card, #pcm-resultados-almacen > div').forEach(function(card) {
+            var txt = (card.textContent || '').toUpperCase();
+            var cumple = enterosBuscados.every(function(num) {
+                var rxExacto = new RegExp('(^|[^0-9\\/\\-\\.])' + num + '(?=($|[^0-9\\/\\-\\.]))');
+                return rxExacto.test(txt);
+            });
+            card.style.display = cumple ? '' : 'none';
+        });
+    });
+    window.addEventListener('DOMContentLoaded', function() {
+        var cont = document.getElementById('pcm-resultados-almacen') || document.body;
+        obs.observe(cont, { childList: true, subtree: true });
+    });
+})();
+</script>
 </body>
 </html>
 
