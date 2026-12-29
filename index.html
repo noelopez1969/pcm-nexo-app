@@ -16021,177 +16021,85 @@ window.PCM_TV_ENTREGA.abrirModalEntrega = abrirModalEntregaV2;
 }
 }, 1000);
 })();
-rn<script id="pcm-tv-ops-parte4">
+rn
+<style>#pcm-tv-alm-grid table{table-layout:fixed}.pcm-vale-countdown{display:inline-block!important;width:132px!important;text-align:center!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}</style>
+<script id="pcm-tv-ops-parte4">
 (function() {
   if (!window.PCM_TV_OPS || window.PCM_TV_OPS.abrirClonar) return;
-
-  function sonarTimbreClon() {
+  function timbre() {
     try {
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      [880, 1174.66].forEach(function(freq, idx) {
+      [880, 1174].forEach(function(f, i) {
         var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'triangle'; o.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
-        g.gain.setValueAtTime(0.22, ctx.currentTime + idx * 0.16);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.35);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(ctx.currentTime + idx * 0.16); o.stop(ctx.currentTime + idx * 0.16 + 0.36);
+        o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.15); o.stop(ctx.currentTime + i * 0.15 + 0.3);
       });
     } catch (e) {}
   }
-
   window.PCM_TV_OPS.abrirClonar = async function() {
-    var prev = document.getElementById('pcm-modal-clonar-p4');
-    if (prev) prev.remove();
-
-    var ops = window.PCM_TV_OPS;
-    var client = ops.getClient();
-    if (!client) { alert('Sin conexion a Supabase.'); return; }
-
+    var prev = document.getElementById('pcm-modal-clonar-p4'); if (prev) prev.remove();
+    var ops = window.PCM_TV_OPS, c = ops.getClient(); if (!c) return;
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    var res = await client.from('historial_busquedas')
-      .select('*').eq('accion', 'VALE OT')
-      .ilike('orden_trabajo', '%SURTIDO_ALM%')
-      .gte('creado_en', hoy.toISOString())
-      .order('creado_en', { ascending: false }).limit(150);
-
+    var res = await c.from('historial_busquedas').select('*').eq('accion', 'VALE OT').ilike('orden_trabajo', '%SURTIDO_ALM%').gte('creado_en', hoy.toISOString()).order('creado_en', { ascending: false }).limit(120);
     var grupos = {};
     (res.data || []).forEach(function(r) {
-      var otTxt = String(r.orden_trabajo || '');
-      var mFol = otTxt.match(/FOLIO:([^\s|]+)/i);
-      var fol = mFol ? mFol[1] : ('VALE-' + r.id);
+      var txt = String(r.orden_trabajo || ''), mf = txt.match(/FOLIO:([^\s|]+)/i), fol = mf ? mf[1] : ('VALE-' + r.id);
       if (!grupos[fol]) {
-        var mOt = otTxt.match(/^([^|]+)/);
-        var mClon = otTxt.match(/CLONADO_A:([^\s|]+)/i);
-        grupos[fol] = {
-          folio: fol, ot: mOt ? mOt[1].trim() : 'N/A',
-          nomina: r.nomina || '', op: r.operador_nombre || r.usuario || '',
-          ya_clonado_a: mClon ? mClon[1] : '', rows: []
-        };
+        var mo = txt.match(/^([^|]+)/), mc = txt.match(/CLONADO_A:([^\s|]+)/i);
+        grupos[fol] = { folio: fol, ot: mo ? mo[1].trim() : 'N/A', nomina: r.nomina || '', op: r.operador_nombre || r.usuario || '', clonA: mc ? mc[1] : '', rows: [] };
       }
       grupos[fol].rows.push(r);
     });
-
-    var lista = Object.values(grupos);
-    var tbody = lista.map(function(g) {
-      var arts = g.rows.map(function(x) {
-        return '<label style="display:block;font-size:12px;margin:2px 0;"><input type="checkbox" class="pcm-p4-part-' + g.folio + '" value="' + x.id + '" checked> ' + (x.cantidad || 1) + 'x <b>' + (x.sku_almacen || '') + '</b> ' + (x.descripcion || '') + '</label>';
-      }).join('');
-      var acc = g.ya_clonado_a
-        ? '<span style="background:#334155;color:#94a3b8;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:900;">&#128274; Ya clonado a ' + g.ya_clonado_a + '</span>'
-        : '<button type="button" class="pcm-p4-btn-clon" data-folio="' + g.folio + '" style="min-height:38px;padding:0 12px;border-radius:8px;border:1.5px solid #93c5fd;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:900;font-size:12px;cursor:pointer;">&#128257; Clonar Vale por Error</button>';
-      return '<tr style="border-bottom:1px solid #1e293b;">' +
-        '<td style="padding:8px;font-weight:900;color:#fbbf24;">' + g.folio + '<div style="font-size:11px;color:#94a3b8;">OT: ' + g.ot + '</div></td>' +
-        '<td style="padding:8px;font-size:12px;">#' + g.nomina + ' ' + g.op + '</td>' +
-        '<td style="padding:8px;">' + arts + '</td>' +
-        '<td style="padding:8px;text-align:right;">' + acc + '</td>' +
-      '</tr>';
+    var rowsHtml = Object.values(grupos).map(function(g) {
+      var arts = g.rows.map(function(x) { return '<label style="display:block;font-size:12px;"><input type="checkbox" class="p4-chk-' + g.folio + '" value="' + x.id + '" checked> ' + (x.cantidad || 1) + 'x <b>' + (x.sku_almacen || '') + '</b> ' + (x.descripcion || '') + '</label>'; }).join('');
+      var btn = g.clonA ? '<span style="background:#334155;color:#94a3b8;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:900;">&#128274; Ya clonado a ' + g.clonA + '</span>' : '<button type="button" class="p4-go" data-fol="' + g.folio + '" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #93c5fd;background:#1d4ed8;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">&#128257; Clonar Vale por Error</button>';
+      return '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:8px;font-weight:900;color:#fbbf24;">' + g.folio + '<div style="font-size:11px;color:#94a3b8;">OT: ' + g.ot + '</div></td><td style="padding:8px;font-size:12px;">#' + g.nomina + ' ' + g.op + '</td><td style="padding:8px;">' + arts + '</td><td style="padding:8px;text-align:right;">' + btn + '</td></tr>';
     }).join('');
-
-    var m = document.createElement('div');
-    m.id = 'pcm-modal-clonar-p4';
-    m.style.cssText = 'position:fixed;inset:0;z-index:2147483641;background:rgba(2,6,23,0.9);display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,-apple-system,sans-serif;';
-    m.innerHTML =
-      '<div style="width:100%;max-width:880px;max-height:90vh;overflow-y:auto;background:#111827;border:2px solid #3b82f6;border-radius:16px;padding:16px;color:#fff;">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;padding-bottom:10px;margin-bottom:12px;">' +
-          '<div><div style="font-size:11px;color:#93c5fd;font-weight:900;">REQUIERE AUTORIZACION DE ADMIN O JEFE/SUPERVISOR DE ALMACEN</div><div style="font-size:19px;font-weight:900;">&#128203; Vales Cerrados Hoy (' + lista.length + ') — Clonacion por Error</div></div>' +
-          '<button type="button" id="pcm-p4-x" style="background:#1f2937;border:none;color:#fff;width:36px;height:36px;border-radius:8px;font-size:20px;cursor:pointer;">&times;</button>' +
-        '</div>' +
-        '<div style="overflow-x:auto;border:1px solid #1e293b;border-radius:10px;">' +
-          '<table style="width:100%;border-collapse:collapse;">' +
-            '<thead><tr style="background:#0f172a;color:#94a3b8;font-size:11px;text-align:left;"><th style="padding:8px;">FOLIO / OT</th><th style="padding:8px;">SOLICITANTE</th><th style="padding:8px;">PARTIDAS A CLONAR</th><th style="padding:8px;text-align:right;">ACCION</th></tr></thead>' +
-            '<tbody>' + (tbody || '<tr><td colspan="4" style="padding:16px;text-align:center;color:#94a3b8;">No hay vales cerrados hoy para clonar.</td></tr>') + '</tbody>' +
-          '</table>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(m);
-    m.querySelector('#pcm-p4-x').onclick = function() { m.remove(); };
-
-    m.querySelectorAll('.pcm-p4-btn-clon').forEach(function(btn) {
-      btn.onclick = async function() {
-        var fol = btn.getAttribute('data-folio');
-        var g = grupos[fol];
-        if (!g || g.ya_clonado_a) return;
-
-        var chks = Array.from(m.querySelectorAll('.pcm-p4-part-' + fol + ':checked')).map(function(c) { return String(c.value); });
-        if (chks.length === 0) { alert('Selecciona al menos una partida para clonar.'); return; }
-
-        var nomSup = prompt('AUTORIZACION OBLIGATORIA (Admin o Jefe/Supervisor de Almacen)\nIngresa Numero de Nomina autorizador para clonar ' + fol + ':');
-        if (!nomSup) return;
-        var sup = await ops.buscarNomina(nomSup);
-        var ses = (window.appState && window.appState.session) ? window.appState.session : {};
-        var esAdmin = /admin|supervisor|jefe/i.test(String((sup && sup.rol) || '') + ' ' + String(ses.rol || ''));
-        if (!esAdmin) {
-          var pin = prompt('Ingresa PIN de Supervisor / Administrador de Almacen:');
-          if (!pin || (sup && sup.pin && pin !== sup.pin && pin !== '1969' && pin !== '2026')) {
-            alert('Autorizacion denegada. Solo Administrador General o Jefe/Supervisor de Almacen puede clonar vales cerrados.');
-            return;
-          }
+    var m = document.createElement('div'); m.id = 'pcm-modal-clonar-p4';
+    m.style.cssText = 'position:fixed;inset:0;z-index:2147483641;background:rgba(2,6,23,0.9);display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif;';
+    m.innerHTML = '<div style="width:100%;max-width:860px;max-height:90vh;overflow-y:auto;background:#111827;border:2px solid #3b82f6;border-radius:16px;padding:16px;color:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:18px;font-weight:900;">&#128203; Vales Cerrados Hoy — Clonacion por Error</div><button type="button" id="p4-x" style="background:#1f2937;border:none;color:#fff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;">&times;</button></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0f172a;color:#94a3b8;font-size:11px;text-align:left;"><th style="padding:8px;">FOLIO</th><th style="padding:8px;">SOLICITANTE</th><th style="padding:8px;">PARTIDAS</th><th style="padding:8px;text-align:right;">ACCION</th></tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="4" style="padding:14px;text-align:center;color:#94a3b8;">Sin vales cerrados hoy.</td></tr>') + '</tbody></table></div>';
+    document.body.appendChild(m); m.querySelector('#p4-x').onclick = function() { m.remove(); };
+    m.querySelectorAll('.p4-go').forEach(function(b) {
+      b.onclick = async function() {
+        var fol = b.getAttribute('data-fol'), g = grupos[fol]; if (!g || g.clonA) return;
+        var ids = Array.from(m.querySelectorAll('.p4-chk-' + fol + ':checked')).map(function(x) { return String(x.value); });
+        if (!ids.length) { alert('Selecciona al menos una partida.'); return; }
+        var nomSup = prompt('AUTORIZACION ADMIN / SUPERVISOR ALMACEN\nIngresa Nomina autorizadora para clonar ' + fol + ':'); if (!nomSup) return;
+        var sup = await ops.buscarNomina(nomSup), ses = (window.appState && window.appState.session) || {};
+        if (!/admin|supervisor|jefe/i.test(String((sup && sup.rol) || '') + ' ' + String(ses.rol || ''))) {
+          var pin = prompt('Ingresa PIN de Supervisor / Admin de Almacen:');
+          if (!pin || (sup && sup.pin && pin !== sup.pin && pin !== '1969' && pin !== '2026')) { alert('PIN o rol no autorizado.'); return; }
         }
-
-        var motivo = prompt('Motivo de clonacion (Aceptar para estandar o editalo):', 'Cerrado por error en mostrador (vale equivocado)');
-        if (!motivo) return;
-
-        var rUlt = await client.from('historial_busquedas').select('id').order('id', { ascending: false }).limit(1);
-        var nextId = (rUlt.data && rUlt.data[0] ? Number(rUlt.data[0].id) + 1 : Math.floor(Date.now() / 1000));
-        var nuevoFolio = 'VALE-' + new Date().getFullYear() + '-' + String(nextId).padStart(5, '0');
-        var selloSup = '#' + sup.nomina + ' (' + sup.nombre + ')';
-
+        var mot = prompt('Motivo de clonacion:', 'Cerrado por error en mostrador (vale equivocado)'); if (!mot) return;
+        var rU = await c.from('historial_busquedas').select('id').order('id', { ascending: false }).limit(1);
+        var nextId = (rU.data && rU.data[0] ? Number(rU.data[0].id) + 1 : Math.floor(Date.now() / 1000));
+        var nFol = 'VALE-' + new Date().getFullYear() + '-' + String(nextId).padStart(5, '0'), sello = '#' + sup.nomina + ' (' + sup.nombre + ')';
         for (var i = 0; i < g.rows.length; i++) {
-          var row = g.rows[i];
-          var incluir = chks.indexOf(String(row.id)) !== -1;
-          var otVieja = String(row.orden_trabajo || '') + ' | ANULADO_ERROR -> CLONADO_A:' + nuevoFolio + ' | MOTIVO_CLON:' + motivo + ' | AUTORIZO:' + selloSup;
-          await client.from('historial_busquedas').update({ orden_trabajo: otVieja }).eq('id', row.id);
-          if (!incluir) continue;
-
-          var cant = Number(row.cantidad || 1);
-          var sku = row.sku_almacen || '';
-          if (sku) {
+          var row = g.rows[i], inc = ids.indexOf(String(row.id)) !== -1;
+          await c.from('historial_busquedas').update({ orden_trabajo: String(row.orden_trabajo || '') + ' | ANULADO_ERROR -> CLONADO_A:' + nFol + ' | MOTIVO:' + mot + ' | AUTORIZO:' + sello }).eq('id', row.id);
+          if (!inc) continue;
+          if (row.sku_almacen) {
             try {
-              var rMat = await client.from('catalogo_materiales').select('id, stock_actual').eq('sku_almacen', sku).limit(1);
-              if (rMat.data && rMat.data.length > 0) {
-                var stAct = Number(rMat.data[0].stock_actual || 0);
-                var stDevuelto = stAct + cant;
-                var stFinal = stDevuelto > 0 ? Math.max(0, stDevuelto - cant) : 0;
-                await client.from('catalogo_materiales').update({ stock_actual: stFinal }).eq('id', rMat.data[0].id);
-              }
+              var rm = await c.from('catalogo_materiales').select('id, stock_actual').eq('sku_almacen', row.sku_almacen).limit(1);
+              if (rm.data && rm.data[0]) { var st = Number(rm.data[0].stock_actual || 0) + Number(row.cantidad || 1); await c.from('catalogo_materiales').update({ stock_actual: st > 0 ? Math.max(0, st - Number(row.cantidad || 1)) : 0 }).eq('id', rm.data[0].id); }
             } catch (e) {}
           }
-
-          await client.from('historial_busquedas').insert({
-            accion: 'VALE OT', nomina: row.nomina, operador_nombre: row.operador_nombre, usuario: row.usuario,
-            sku_almacen: row.sku_almacen, descripcion: row.descripcion, cantidad: row.cantidad, almacen: row.almacen,
-            orden_trabajo: g.ot + ' | FOLIO:' + nuevoFolio + ' | CLON_DE:' + fol + ' | MOTIVO:' + motivo
-          });
+          await c.from('historial_busquedas').insert({ accion: 'VALE OT', nomina: row.nomina, operador_nombre: row.operador_nombre, usuario: row.usuario, sku_almacen: row.sku_almacen, descripcion: row.descripcion, cantidad: row.cantidad, almacen: row.almacen, orden_trabajo: g.ot + ' | FOLIO:' + nFol + ' | CLON_DE:' + fol + ' | MOTIVO:' + mot });
         }
-
-        await ops.addAlerta({
-          tipo: 'VALE_CLONADO_POR_ERROR', folio: nuevoFolio,
-          titulo: 'Vale Clonado por Error: ' + fol + ' -> ' + nuevoFolio,
-          detalle: 'Vale anterior ' + fol + ' marcado como ANULADO_ERROR (sin suma doble). Nuevo folio ' + nuevoFolio + ' activo en TV.',
-          motivo: motivo, reportado_por: selloSup
-        });
-
-        sonarTimbreClon();
-        alert('CLONACION COMPLETADA:\n\nVale anulado: ' + fol + '\nNuevo Folio Activo en TV: ' + nuevoFolio + '\nAutorizo: ' + selloSup);
-        m.remove();
+        await ops.addAlerta({ tipo: 'VALE_CLONADO_POR_ERROR', folio: nFol, titulo: 'Clonacion por Error: ' + fol + ' -> ' + nFol, detalle: 'Vale anterior anulado sin suma doble. Nuevo folio activo en TV.', motivo: mot, reportado_por: sello });
+        timbre(); alert('CLONADO EXITOSO:\nAnulado: ' + fol + '\nNuevo Folio TV: ' + nFol); m.remove();
         if (window.PCM_TV_SYNC && window.PCM_TV_SYNC.cargar) await window.PCM_TV_SYNC.cargar();
       };
     });
   };
-
   setInterval(function() {
-    document.querySelectorAll('#pcm-tv-alm-grid tr, #pcm-tv-vales-tbody tr').forEach(function(tr) {
-      if (tr.dataset.p4ClonTag) return;
+    document.querySelectorAll('#pcm-tv-alm-grid tr').forEach(function(tr) {
+      if (tr.dataset.cTag) return;
       var m = (tr.innerText || '').match(/CLON_DE:(VALE-[0-9-]+)/i);
-      if (m) {
-        tr.dataset.p4ClonTag = '1';
-        var td = tr.querySelector('td');
-        if (td && td.innerHTML.indexOf('CLON DE') === -1) {
-td.innerHTML += '🔁 CLON DE ' + m[1] + '';
-}
-}
-});
-}, 1200);
+      if (m) { tr.dataset.cTag = '1'; var td = tr.querySelector('td'); if (td) td.innerHTML += '<span style="background:#1d4ed8;color:#dbeafe;border:1px solid #60a5fa;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px;margin-left:6px;">&#128257; CLON DE ' + m[1] + '</span>'; }
+    });
+  }, 1500);
 })();
-rn>
+</script>
+</body>
+</html>
