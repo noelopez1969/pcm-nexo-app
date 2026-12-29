@@ -13151,11 +13151,30 @@ document.getElementById('pcm-btn-descargar-plantilla-csv')?.addEventListener('cl
     const { data, error } = await window.pcmSb.rpc('rpc_buscar_materiales', {
       p_query: q,
       p_almacen: almacen,
-      p_limit: 80,
-      p_offset: 0
-    });
-    if (error) throw error;
-let rows = data || [];
+      p_limit: 150,
+          p_offset: 0
+        });
+        if (error) throw error;
+        let rows = data || [];
+        const tokens = q.trim().split(/\s+/).filter(t => t.length >= 3);
+        if (tokens.length > 1 && rows.length < 25) {
+          const { data: extraData } = await window.pcmsb.rpc('rpc_buscar_materiales', {
+            p_query: tokens[0],
+            p_almacen: almacen,
+            p_limit: 120,
+            p_offset: 0
+          });
+          if (Array.isArray(extraData) && extraData.length > 0) {
+            const vistos = new Set(rows.map(r => String(r.material_id || r.sku_almacen || '')));
+            extraData.forEach(item => {
+              const clave = String(item.material_id || item.sku_almacen || '');
+              if (!vistos.has(clave)) {
+                vistos.add(clave);
+                rows.push(Object.assign({}, item, { _esSimilitudAmpliada: true }));
+              }
+            });
+          }
+        }
       if (rama) {
         rows = rows.filter(r => (r.especificaciones || '').toUpperCase().includes(rama.toUpperCase()));
       }
@@ -13430,6 +13449,13 @@ if (itemInfo && Number(itemInfo.stock_disponible || 0) > 0) {
 
     actualizarContadorSeleccion();
     if (typeof showToast === 'function') {
+      if (inpBuscar) {
+        inpBuscar.value = '';
+        inpBuscar.placeholder = 'Barra vaciada: elige otro articulo similar abajo o escribe nueva busqueda...';
+        inpBuscar.focus();
+      }
+      const inpBaseAlm = document.getElementById('pcm-input-buscador-almacen');
+      if (inpBaseAlm) inpBaseAlm.value = '';
       showToast(`${folio} generado (${seleccionados.length} partida(s)) por ${usr}`);
     }
     alert(`Folio ${folio} guardado en Supabase.\nOT: ${ot}\nPartidas: ${seleccionados.length}\nOperador: ${usr}\nFecha: ${ahora.toLocaleString('es-MX')}`);
@@ -15331,7 +15357,7 @@ window.PCM_TV_TABLA = (function() {
                     var mInt = Math.floor((hrsRest - hInt) * 60);
                     var tagCad = esCad
                         ? '<span style="background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);">&#128308; CADUCADO (+24h)</span>'
-                        : '<span style="background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;margin-left:6px;">&#128994; VIGENTE (' + hInt + 'h ' + mInt + 'm)</span>';
+                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || '') + '" data-folio="' + g.folio + '" style="background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:6px;">&#9203; ' + String(hInt).padStart(2,'0') + 'h ' + String(mInt).padStart(2,'0') + 'm 00s</span>';
                     var resArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
             var btnAct = esCad
                         ? '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>'
@@ -15393,6 +15419,38 @@ window.PCM_TV_TABLA = (function() {
                             await cargar();
                         };
                     });
+                    if (!window._pcmValeTimerStarted) {
+                        window._pcmValeTimerStarted = true;
+                        setInterval(function() {
+                            document.querySelectorAll('.pcm-vale-countdown').forEach(function(el) {
+                                var ts = el.getAttribute('data-ts');
+                                if (!ts) return;
+                                var msRest = (new Date(ts).getTime() + 86400000) - Date.now();
+                                if (msRest <= 0) {
+                                    el.className = '';
+                                    el.style.cssText = 'background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);';
+                                    el.innerHTML = '&#128308; CADUCADO (+24h)';
+                                    var tr = el.closest('tr');
+                                    var btnSurt = tr ? tr.querySelector('.pcm-btn-surtido-tv') : null;
+                                    if (btnSurt) {
+                                        var fol = el.getAttribute('data-folio') || btnSurt.dataset.folio || '';
+                                        btnSurt.outerHTML = '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + fol + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>';
+                                    }
+                                    return;
+                                }
+                                var totSeg = Math.floor(msRest / 1000);
+                                var hh = String(Math.floor(totSeg / 3600)).padStart(2, '0');
+                                var mm = String(Math.floor((totSeg % 3600) / 60)).padStart(2, '0');
+                                var ss = String(totSeg % 60).padStart(2, '0');
+                                if (totSeg < 3600) {
+                                    el.style.background = '#78350f';
+                                    el.style.color = '#fde68a';
+                                    el.style.borderColor = '#f59e0b';
+                                }
+                                el.innerHTML = '&#9203; ' + hh + 'h ' + mm + 'm ' + ss + 's';
+                            });
+                        }, 1000);
+                    }
     }
 
     document.addEventListener('click', function(e) { if (e.target && e.target.closest && e.target.closest('#pcm-btn-tv-vales-almacen')) { window.PCM_TV_ALM.crearOverlay().style.display = 'flex'; cargar(); } });
