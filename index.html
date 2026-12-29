@@ -14436,7 +14436,7 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     cursor: pointer !important;
     user-select: none !important;
     -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease, border-color 0.12s ease !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease !important;
     box-sizing: border-box !important;
     white-space: nowrap !important;
     overflow: hidden !important;
@@ -14444,28 +14444,24 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     color: #ffffff !important;
 }
 
-/* Color 1: Botones operativos (Config. Avanzada, Actualizar, CSV, Plantilla) */
 .pcm-tactile-slate {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
     border: 1.5px solid #475569 !important;
     box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(15, 23, 42, 0.16) !important;
 }
 
-/* Color 2: Botón principal (+ Alta Rápida OT) */
 .pcm-tactile-blue {
     background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
     border: 1.5px solid #60a5fa !important;
     box-shadow: 0 4px 0 #1e3a8a, 0 6px 14px rgba(37, 99, 235, 0.28) !important;
 }
 
-/* Color 3: Botón protagonista Rojo PCM (PANTALLA TV 50") */
 .pcm-tactile-tv {
     background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%) !important;
     border: 1.5px solid #f87171 !important;
     box-shadow: 0 4px 0 #7f1d1d, 0 8px 16px rgba(185, 28, 28, 0.32) !important;
 }
 
-/* Reacción física + cambio de color Esmeralda al presionar (dedo o clic) */
 .pcm-tactile-btn:active,
 .pcm-tactile-btn.pcm-is-pressed {
     transform: translateY(3px) scale(0.985) !important;
@@ -14494,65 +14490,61 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 </style>
 <script id="pcm-conjunto-botones-req-tv-js">
 (function() {
-    function activarFeedbackVisual(btn) {
+    function flashPress(btn) {
         btn.classList.add('pcm-is-pressed');
-        setTimeout(function() {
-            btn.classList.remove('pcm-is-pressed');
-        }, 220);
+        setTimeout(function() { btn.classList.remove('pcm-is-pressed'); }, 240);
     }
 
-    function ordenarYUnificarBotones() {
-        var btnTv = document.getElementById('btn-abrir-tv-compras') ||
-                    Array.from(document.querySelectorAll('button')).find(function(b) {
-                        return /PANTALLA\s*TV/i.test(b.textContent || '');
-                    });
-        if (!btnTv) return;
-
-        var barra = btnTv.parentElement;
-        while (barra && barra.parentElement && barra.querySelectorAll('button').length < 3) {
-            barra = barra.parentElement;
+    function aplicarEstiloBotonesReq() {
+        var todos = document.querySelectorAll('button');
+        var btnTv = null;
+        for (var i = 0; i < todos.length; i++) {
+            if (/PANTALLA\s*TV/i.test(todos[i].textContent || '')) {
+                btnTv = todos[i];
+                break;
+            }
         }
-        if (barra) {
-            barra.removeAttribute('style');
-            barra.classList.add('pcm-req-grid-v2');
+        if (btnTv) {
+            var barra = btnTv.parentElement;
+            while (barra && barra.parentElement && barra.querySelectorAll('button').length < 3) {
+                barra = barra.parentElement;
+            }
+            if (barra && !barra.classList.contains('pcm-req-grid-v2')) {
+                barra.removeAttribute('style');
+                barra.classList.add('pcm-req-grid-v2');
+            }
         }
 
-        // Igualar también los botones de acción inmediata en la tarjeta de Nueva Requisición
-        document.querySelectorAll('button').forEach(function(btn) {
+        for (var j = 0; j < todos.length; j++) {
+            var btn = todos[j];
             var txt = (btn.textContent || '').trim();
-            if (!/Config\. Avanzada|Actualizar|PANTALLA\s*TV|Alta Rápida OT|Cargar CSV Material|Plantilla CSV/i.test(txt)) return;
+            if (!/Config\. Avanzada|Actualizar|PANTALLA\s*TV|Alta Rápida OT|Cargar CSV Material|Plantilla CSV/i.test(txt)) continue;
 
-            btn.style.removeProperty('width');
-            btn.style.removeProperty('max-width');
-            btn.style.removeProperty('min-width');
-            btn.style.removeProperty('height');
-            btn.style.removeProperty('padding');
-            btn.style.removeProperty('background');
-            btn.style.removeProperty('color');
-
-            btn.classList.add('pcm-tactile-btn');
-            btn.classList.remove('pcm-tactile-slate', 'pcm-tactile-blue', 'pcm-tactile-tv');
-
-            if (btn === btnTv || /PANTALLA\s*TV/i.test(txt)) {
-                btn.classList.add('pcm-tactile-tv');
-                btn.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
-            } else if (/Alta Rápida OT/i.test(txt)) {
-                btn.classList.add('pcm-tactile-blue');
-            } else {
-                btn.classList.add('pcm-tactile-slate');
+            if (!btn.classList.contains('pcm-tactile-btn')) {
+                btn.removeAttribute('style');
+                btn.classList.add('pcm-tactile-btn');
+                if (btn === btnTv || /PANTALLA\s*TV/i.test(txt)) {
+                    btn.classList.add('pcm-tactile-tv');
+                    btn.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
+                } else if (/Alta Rápida OT/i.test(txt)) {
+                    btn.classList.add('pcm-tactile-blue');
+                } else {
+                    btn.classList.add('pcm-tactile-slate');
+                }
             }
 
             if (!btn.dataset.pcmPressBound) {
                 btn.dataset.pcmPressBound = '1';
-                btn.addEventListener('pointerdown', function() { activarFeedbackVisual(btn); });
-                btn.addEventListener('touchstart', function() { activarFeedbackVisual(btn); }, { passive: true });
+                btn.addEventListener('pointerdown', function() { flashPress(this); });
+                btn.addEventListener('touchstart', function() { flashPress(this); }, { passive: true });
             }
-        });
+        }
     }
 
-    window.addEventListener('DOMContentLoaded', ordenarYUnificarBotones);
-    setTimeout(ordenarYUnificarBotones, 500);
-    setTimeout(ordenarYUnificarBotones, 1500);
+    aplicarEstiloBotonesReq();
+    window.addEventListener('DOMContentLoaded', aplicarEstiloBotonesReq);
+    var obs = new MutationObserver(aplicarEstiloBotonesReq);
+    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
