@@ -5014,7 +5014,7 @@ body:has(#portadaSplash:not(.hidden)) main {
     </button>
     <button type="button" id="pcm-btn-ver-vales-ot" style="padding:8px 14px; font-weight:bold; background:#0f766e; color:#fff; border:none; border-radius:6px; cursor:pointer;">
       📋 Vales OT <span id="pcm-count-vales-ot" style="margin-left:5px;background:#ffffff;color:#0f172a;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:900;">0</span>
-    </button>
+    </button> <button type="button" id="pcm-btn-tv-vales-almacen" class="pcm-tactile-btn" style="min-height:44px;padding:0 14px;border-radius:11px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;border:1.5px solid #fca5a5;box-shadow:0 4px 0 #7f1d1d;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">📺 TV Vales Almacén <span id="pcm-tv-alm-badge" style="background:#fef08a;color:#0f172a;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:900;">0</span></button>
     <button type="button" id="pcm-tab-bandeja-admin" data-tab="bandeja-admin" class="pcm-tab-btn" style="display:none; padding:8px 14px; font-weight:bold; background:#be123c; color:#fff; border:none; border-radius:6px; cursor:pointer;">
       🛡️ Bandeja Autorizaciones <span id="pcm-count-pendientes" style="margin-left:4px; padding:1px 6px; background:#fff; color:#be123c; border-radius:99px; font-size:11px;">0</span>
     </button>
@@ -15047,6 +15047,153 @@ window.pcmRegistrarAuditoria = async function(evento) {
         };
         reader.readAsText(file, 'UTF-8');
     }, true);
+})();
+</script>
+<script id="pcm-tv-vales-almacen-module">
+window.PCM_TV_ALM = (function() {
+    var foliosConocidos = new Set();
+    var primeraCarga = true;
+
+    function tocarTimbre() {
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            var ctx = new AC();
+            [523.25, 659.25, 783.99, 1046.50].forEach(function(freq, i) {
+                var osc = ctx.createOscillator(), g = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.13);
+                g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.13);
+                g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + i * 0.13 + 0.03);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.13 + 0.42);
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(ctx.currentTime + i * 0.13);
+                osc.stop(ctx.currentTime + i * 0.13 + 0.45);
+            });
+        } catch (e) {}
+    }
+
+    function crearOverlay() {
+        var ov = document.getElementById('pcm-tv-almacen-overlay');
+        if (ov) return ov;
+        ov = document.createElement('div');
+        ov.id = 'pcm-tv-almacen-overlay';
+        ov.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483000;background:#070b14;color:#f8fafc;font-family:system-ui,sans-serif;flex-direction:column;overflow:hidden;';
+        ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:3px solid #dc2626;"><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:28px;">🏭</span><div><div style="font-size:21px;font-weight:900;color:#fff;">MONITOR TV ALMACÉN — VALES OT PENDIENTES</div><div style="font-size:12px;color:#94a3b8;">Actualización en vivo • Planta Papel Guadalupe</div></div></div><div style="display:flex;align-items:center;gap:12px;"><div style="background:#1e293b;border:1.5px solid #334155;padding:6px 14px;border-radius:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;font-weight:800;">POR SURTIR</div><div id="pcm-tv-alm-total" style="font-size:24px;font-weight:900;color:#facc15;">0</div></div><div id="pcm-tv-alm-reloj" style="font-family:monospace;font-size:20px;font-weight:900;color:#38bdf8;background:#0f172a;padding:8px 12px;border-radius:10px;">--:--:--</div><button type="button" id="pcm-tv-alm-cerrar" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:1.5px solid #fca5a5;padding:10px 16px;border-radius:10px;font-weight:900;cursor:pointer;">✕ Cerrar TV</button></div></div><div id="pcm-tv-alm-grid" style="flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-content:start;"></div>';
+        document.body.appendChild(ov);
+        ov.querySelector('#pcm-tv-alm-cerrar').onclick = function() { ov.style.display = 'none'; };
+        setInterval(function() {
+            var r = document.getElementById('pcm-tv-alm-reloj');
+            if (r) r.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
+        }, 1000);
+        return ov;
+    }
+
+    return {
+        foliosConocidos: foliosConocidos,
+        esPrimera: function() { return primeraCarga; },
+        marcarCargada: function() { primeraCarga = false; },
+        tocarTimbre: tocarTimbre,
+        crearOverlay: crearOverlay
+    };
+})();
+</script>
+<script id="pcm-tv-vales-almacen-sync">
+(function() {
+    async function cargarValesTv() {
+        var client = window.pcmSb || window.pcmsb || window.supabaseClient || window.sb;
+        if (!client || !window.PCM_TV_ALM) return;
+        try {
+            var res = await client.from('historial_busquedas')
+                .select('id, material_id, orden_trabajo, termino_buscado, nomina, departamento, creado_en, catalogo_materiales(sku_almacen, descripcion)')
+                .eq('accion', 'VALE_OT').order('creado_en', { ascending: true }).limit(250);
+            if (res.error || !res.data) return;
+
+            var pendientes = res.data.filter(function(r) { return String(r.orden_trabajo || '').indexOf('SURTIDO_ALM') === -1; });
+            var grupos = new Map();
+            pendientes.forEach(function(r) {
+                var raw = String(r.orden_trabajo || '');
+                var mF = raw.match(/FOLIO:([^|\s]+)/i), mOt = raw.match(/OT:([^|]+)/i), mC = raw.match(/CANT:([0-9\.]+)/i), mOp = raw.match(/OPERADOR:([^|]+)/i);
+                var folio = mF ? mF[1].trim() : ('VALE-' + String(r.id).slice(0, 6).toUpperCase());
+                if (!grupos.has(folio)) {
+                    grupos.set(folio, {
+                        folio: folio,
+                        ot: mOt ? mOt[1].trim() : 'SIN OT',
+                        op: mOp ? mOp[1].trim() : ('#' + (r.nomina || 'N/A')),
+                        depto: r.departamento || 'Mantenimiento',
+                        hora: r.creado_en ? new Date(r.creado_en).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) : '',
+                        ids: [], items: []
+                    });
+                }
+                var g = grupos.get(folio);
+                g.ids.push(r.id);
+                g.items.push({
+                    sku: (r.catalogo_materiales && r.catalogo_materiales.sku_almacen) ? r.catalogo_materiales.sku_almacen : (r.termino_buscado || 'SKU'),
+                    desc: (r.catalogo_materiales && r.catalogo_materiales.descripcion) ? r.catalogo_materiales.descripcion : 'Refacción solicitada',
+                    cant: mC ? mC[1] : '1'
+                });
+            });
+
+            var lista = Array.from(grupos.values());
+            var b = document.getElementById('pcm-tv-alm-badge'), t = document.getElementById('pcm-tv-alm-total');
+            if (b) b.textContent = String(lista.length);
+            if (t) t.textContent = String(lista.length);
+
+            var nuevo = false;
+            lista.forEach(function(g) {
+                if (!window.PCM_TV_ALM.foliosConocidos.has(g.folio)) {
+                    if (!window.PCM_TV_ALM.esPrimera()) nuevo = true;
+                    window.PCM_TV_ALM.foliosConocidos.add(g.folio);
+                }
+            });
+            window.PCM_TV_ALM.marcarCargada();
+            if (nuevo) window.PCM_TV_ALM.tocarTimbre();
+            pintarTarjetasTv(lista, client);
+        } catch (e) {}
+    }
+
+    function pintarTarjetasTv(lista, client) {
+        var grid = document.getElementById('pcm-tv-alm-grid');
+        if (!grid) return;
+        if (!lista.length) {
+            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:80px 20px;color:#64748b;"><div style="font-size:60px;">✅</div><div style="font-size:24px;font-weight:900;color:#cbd5e1;margin-top:10px;">SIN VALES PENDIENTES POR SURTIR</div></div>';
+            return;
+        }
+        grid.innerHTML = lista.map(function(g) {
+            var rows = g.items.map(function(it) {
+                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0f172a;border-radius:8px;border:1px solid #1e293b;"><div style="min-width:0;"><div style="font-family:monospace;font-size:12px;color:#38bdf8;font-weight:800;">' + it.sku + '</div><div style="font-size:13px;color:#f1f5f9;font-weight:700;">' + it.desc + '</div></div><span style="background:#facc15;color:#0f172a;font-weight:900;padding:3px 9px;border-radius:7px;font-size:14px;">x' + it.cant + '</span></div>';
+            }).join('');
+            return '<div style="background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.4);">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;"><div><span style="font-size:11px;color:#facc15;font-weight:800;">POR SURTIR • ' + g.hora + '</span><div style="font-family:monospace;font-size:20px;font-weight:900;color:#fff;">' + g.folio + '</div></div><span style="background:#0284c7;color:#fff;padding:4px 10px;border-radius:8px;font-weight:800;font-size:12px;">' + g.ot + '</span></div>' +
+                '<div style="font-size:12px;color:#cbd5e1;">👤 <strong>' + g.op + '</strong> • ' + g.depto + '</div>' +
+                '<div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">' + rows + '</div>' +
+                '<button type="button" class="pcm-btn-surtido-tv" data-folio="' + g.folio + '" data-ids="' + g.ids.join(',') + '" style="margin-top:auto;min-height:44px;border-radius:10px;border:1.5px solid #6ee7b7;background:linear-gradient(135deg,#047857,#10b981);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 0 #064e3b;">✅ SURTIDO Y ENTREGADO</button></div>';
+        }).join('');
+
+        grid.querySelectorAll('.pcm-btn-surtido-tv').forEach(function(btn) {
+            btn.onclick = async function() {
+                var folio = btn.dataset.folio, ids = (btn.dataset.ids || '').split(',').filter(Boolean);
+                btn.disabled = true; btn.textContent = '⏳ Registrando...';
+                for (var i = 0; i < ids.length; i++) {
+                    var r = await client.from('historial_busquedas').select('orden_trabajo').eq('id', ids[i]).single();
+                    var txt = (r.data && r.data.orden_trabajo) ? r.data.orden_trabajo : '';
+                    if (txt.indexOf('SURTIDO_ALM') === -1) await client.from('historial_busquedas').update({ orden_trabajo: txt + ' | SURTIDO_ALM' }).eq('id', ids[i]);
+                }
+                if (window.pcmRegistrarAuditoria) {
+                    await window.pcmRegistrarAuditoria({ modulo: 'TV_ALMACEN_VALES', accion: 'VALE_OT_SURTIDO_ALMACEN', referencia_codigo: folio, descripcion_item: 'Vale surtido en Almacen (' + ids.length + ' partidas)', motivo: 'Entrega confirmada en Monitor TV Almacen' });
+                }
+                await cargarValesTv();
+            };
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.closest && e.target.closest('#pcm-btn-tv-vales-almacen')) {
+            window.PCM_TV_ALM.crearOverlay().style.display = 'flex';
+            cargarValesTv();
+        }
+    });
+    window.addEventListener('DOMContentLoaded', function() { setTimeout(cargarValesTv, 1500); setInterval(cargarValesTv, 5000); });
 })();
 </script>
 </body>
