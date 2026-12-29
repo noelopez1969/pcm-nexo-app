@@ -765,9 +765,7 @@ setInterval(() => {
       top: 50% !important;
       left: 50% !important;
       transform-origin: center center !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      z-index: 99999 !important;
+      overflow: hidden !important; z-index: 99999 !important;
     }
     .pcm-tv-rotado-portrait > div:first-child,
     .pcm-tv-rotado-portrait header {
@@ -784,12 +782,12 @@ setInterval(() => {
     .pcm-tv-rotado-portrait [style*="grid-template-columns"] {
       display: grid !important;
       grid-template-columns: repeat(2, 1fr) !important;
-      gap: 14px !important;
+      gap: 10px !important;
       width: 100% !important;
     }
     .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div {
-      padding: 16px 18px !important;
-      min-height: 120px !important;
+      padding: 10px 14px !important;
+      min-height: 86px !important;
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
@@ -803,7 +801,7 @@ setInterval(() => {
     .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:2"],
     .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 3"],
     .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:3"] {
-      font-size: 3.1rem !important;
+      font-size: 2.5rem !important;
       line-height: 1.05 !important;
       margin: 4px 0 8px 0 !important;
     }
@@ -813,8 +811,7 @@ setInterval(() => {
       width: 85% !important;
     }
     /* Ocultar tabla residual solo en el fondo principal de TV, NO dentro de las subpantallas */
-    .pcm-tv-rotado-portrait > div > div > table,
-    .pcm-tv-rotado-portrait > div > div > div[style*="overflow-x"] {
+    .pcm-tv-rotado-portrait table, .pcm-tv-rotado-portrait div[style*="overflow-x"], .pcm-tv-rotado-portrait div[style*="background:#fff"], .pcm-tv-rotado-portrait div[style*="background: #fff"], .pcm-tv-rotado-portrait div[style*="background: white"] {
       display: none !important;
     }
     /* Subpantallas de tarjetas (Requisiciones Autorizadas, Por Autorizar, En Compras, Surtidas) en horizontal 100% ancho */
@@ -857,7 +854,7 @@ setInterval(() => {
   `;
   document.head.appendChild(stTv);
 
-  function ajustarPantallaTvMovil() {
+  function ajustarPantallaTvMovil() { const bAv = document.getElementById("pcm-btn-cerrar-rapido"); if (bAv) bAv.remove();
     if (window.innerWidth > 950) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -904,7 +901,7 @@ setInterval(() => {
         tv = tv.parentElement;
       }
       if (tv && tv !== document.body) {
-        const baseW = 880;
+        const baseW = 940;
         if (isPortrait) {
           const escala = vh / baseW;
           tv.classList.add('pcm-tv-rotado-portrait');
