@@ -15357,7 +15357,7 @@ window.PCM_TV_TABLA = (function() {
                     var mInt = Math.floor((hrsRest - hInt) * 60);
                     var tagCad = esCad
                         ? '<span style="background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);">&#128308; CADUCADO (+24h)</span>'
-                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || '') + '" data-folio="' + g.folio + '" style="display:inline-block;min-width:126px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:8px;">' + (window.PCM_FMT_RESTANTE ? window.PCM_FMT_RESTANTE(g.ts, g.folio) : '') + '</span>';
+                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || g.creado_en || g.fecha || '') + '" data-folio="' + g.folio + '" style="display:inline-block;min-width:126px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:8px;">' + (window.PCM_FMT_RESTANTE ? window.PCM_FMT_RESTANTE(g.ts || g.creado_en || g.fecha, g.folio) : '') + '</span>';
                     var resArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
             var btnAct = esCad
                         ? '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>'
@@ -15866,7 +15866,7 @@ window.PCM_TV_P2.abrirModal = function(g, onOk) {
 </script>
 <script id="pcm-tv-calc-exacto">
 window.PCM_FMT_RESTANTE = function(ts, folio) {
-  var t0 = ts ? (isNaN(Number(ts)) ? new Date(ts).getTime() : Number(ts)) : NaN;
+  var t0 = ts ? (isNaN(Number(ts)) ? new Date(ts).getTime() : Number(ts)) : NaN; if (isNaN(t0) && ts) { var m = String(ts).match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(a|p)?/i); if (m) { var hh = +m[4]; if ((m[6]||"").toLowerCase()==="p" && hh<12) hh+=12; if ((m[6]||"").toLowerCase()==="a" && hh===12) hh=0; t0 = new Date(+m[3], +m[2]-1, +m[1], hh, +m[5], 0).getTime(); } }
   if (isNaN(t0)) return '&#9203; Calculando...';
   var ms = (t0 + 86400000) - Date.now();
   if (ms <= 0) return '&#128308; CADUCADO (+24h)';
