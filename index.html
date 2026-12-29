@@ -15823,283 +15823,46 @@ window.PCM_TV_TABLA = (function() {
 })();
 </script>
 </body>
-</html<script id="pcm-tv-ops-parte2">
-(function() {
-  if (window._pcmTvOpsParte2) return;
-  window._pcmTvOpsParte2 = true;
-
-  function buildSelectorAlm() {
-    var ops = window.PCM_TV_OPS;
-    var ses = (window.appState && window.appState.session) ? window.appState.session : {};
+</html
+<style>#pcm-tv-alm-grid table{table-layout:auto!important;width:100%!important}.pcm-vale-countdown{display:inline-block!important;width:128px!important;text-align:center!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}</style>
+<script id="pcm-tv-ops-p2a">
+window.PCM_TV_P2 = {
+  buildSelector: function() {
+    var ops = window.PCM_TV_OPS, ses = (window.appState && window.appState.session) || {};
     if (ops && ops.esMovil() && ses.nomina) {
-      return '<div style="background:#064e3b;border:1.5px solid #10b981;border-radius:10px;padding:10px 12px;margin-bottom:10px;color:#ecfdf5;font-size:13px;">' +
-        '&#128241; <b>Sesión Móvil Detectada:</b> Registrando como <b>#' + ses.nomina + ' — ' + (ses.nombre || 'Almacenista') + '</b>' +
-        '<input type="hidden" id="pcm-p2-alm-nom" value="' + ses.nomina + '">' +
-        '<input type="hidden" id="pcm-p2-alm-nombre" value="' + (ses.nombre || '') + '">' +
-      '</div>';
+      return '<div style="background:#064e3b;border:1.5px solid #10b981;border-radius:10px;padding:9px 12px;margin-bottom:10px;color:#ecfdf5;font-size:13px;">&#128241; <b>Sesión Móvil:</b> #' + ses.nomina + ' — ' + (ses.nombre || 'Almacenista') + '<input type="hidden" id="pcm-p2-alm-nom" value="' + ses.nomina + '"><input type="hidden" id="pcm-p2-alm-nombre" value="' + (ses.nombre || '') + '"></div>';
     }
-    var turnos = ops ? ops.getTurnos() : [];
-    var paleta = ops ? ops.PALETA : [{ bg: '#1d4ed8', bd: '#60a5fa' }];
+    var turnos = ops ? ops.getTurnos() : [], pal = ops ? ops.PALETA : [{ bg: '#1d4ed8', bd: '#60a5fa' }];
     var pills = turnos.map(function(t, i) {
-      var c = paleta[i % paleta.length];
-      return '<button type="button" class="pcm-p2-pill" data-nom="' + t.nomina + '" data-nombre="' + t.nombre + '" style="background:' + c.bg + ';border:2px solid ' + c.bd + ';color:#fff;padding:8px 12px;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer;opacity:0.75;">&#128119; #' + t.nomina + ' · ' + t.nombre + '</button>';
+      var c = pal[i % pal.length];
+      return '<button type="button" class="pcm-p2-pill" data-nom="' + t.nomina + '" data-nombre="' + t.nombre + '" style="background:' + c.bg + ';border:2px solid ' + c.bd + ';color:#fff;padding:7px 11px;border-radius:10px;font-weight:900;font-size:12px;cursor:pointer;opacity:0.75;">&#128119; #' + t.nomina + ' · ' + t.nombre + '</button>';
     }).join('');
-
-    return '<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:10px 12px;margin-bottom:10px;">' +
-      '<div style="color:#7dd3fc;font-size:11px;font-weight:900;margin-bottom:6px;">&#128119; ¿QUIEN ATIENDE EN MOSTRADOR? (Toca tu boton de turno o teclea tu nomina)</div>' +
-      (pills ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' + pills + '</div>' : '') +
-      '<div style="display:grid;grid-template-columns:130px 1fr;gap:8px;">' +
-        '<input id="pcm-p2-alm-nom" inputmode="numeric" placeholder="Nomina Alm." style="min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;font-weight:800;">' +
-        '<input id="pcm-p2-alm-nombre" placeholder="Nombre del Almacenista" style="min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;font-weight:700;">' +
-      '</div>' +
-    '</div>';
+    return '<div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:10px;padding:9px 12px;margin-bottom:10px;"><div style="color:#7dd3fc;font-size:11px;font-weight:900;margin-bottom:6px;">&#128119; ¿QUIEN ATIENDE? (Toca tu boton o teclea nomina)</div>' + (pills ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;">' + pills + '</div>' : '') + '<div style="display:grid;grid-template-columns:125px 1fr;gap:8px;"><input id="pcm-p2-alm-nom" inputmode="numeric" placeholder="Nomina Alm." style="min-height:38px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;font-weight:800;"><input id="pcm-p2-alm-nombre" placeholder="Nombre Almacenista" style="min-height:38px;padding:0 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;"></div></div>';
   }
-
-  function abrirModalEntregaV2(g, onOk) {
-    var prev = document.getElementById('pcm-modal-entrega-p2');
-    if (prev) prev.remove();
-
-    var items = Array.isArray(g.items) ? g.items : [];
-    var rows = items.map(function(it, idx) {
-      var sol = Number(it.cantidad || it.cant || 1);
-      var sku = it.sku_almacen || it.sku || 'S/N';
-      var desc = String(it.descripcion || it.articulo || 'Material').replace(/"/g, '&quot;');
-      return '<tr style="border-bottom:1px solid #1e293b;">' +
-        '<td style="padding:7px;text-align:center;"><input type="checkbox" class="pcm-p2-chk" checked style="width:20px;height:20px;accent-color:#10b981;"></td>' +
-        '<td style="padding:7px;font-family:monospace;color:#38bdf8;font-weight:800;font-size:12px;">' + sku + '</td>' +
-        '<td style="padding:7px;color:#f1f5f9;font-size:12px;">' + desc + '</td>' +
-        '<td style="padding:7px;text-align:center;color:#94a3b8;font-weight:900;">' + sol + '</td>' +
-        '<td style="padding:7px;text-align:center;"><input type="number" min="0" step="any" class="pcm-p2-real" data-sol="' + sol + '" data-sku="' + sku + '" data-desc="' + desc + '" value="' + sol + '" style="width:72px;min-height:36px;text-align:center;border-radius:8px;border:1.5px solid #10b981;background:#020617;color:#fff;font-weight:900;font-size:14px;"></td>' +
-      '</tr>';
-    }).join('');
-
-    var m = document.createElement('div');
-    m.id = 'pcm-modal-entrega-p2';
-    m.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:rgba(2,6,23,0.88);display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,-apple-system,sans-serif;';
-    m.innerHTML =
-      '<div style="width:100%;max-width:780px;max-height:92vh;overflow-y:auto;background:#111827;border:2px solid #10b981;border-radius:16px;padding:16px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,0.75);">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937;padding-bottom:10px;margin-bottom:10px;">' +
-          '<div><div style="font-size:11px;color:#34d399;font-weight:900;">SURTIDO EN MOSTRADOR</div><div style="font-size:18px;font-weight:900;">' + g.folio + ' · OT: ' + (g.ot || 'N/A') + '</div></div>' +
-          '<button type="button" id="pcm-p2-x" style="background:#1f2937;border:none;color:#fff;width:36px;height:36px;border-radius:8px;font-size:20px;cursor:pointer;">&times;</button>' +
-        '</div>' +
-        buildSelectorAlm() +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
-          '<span style="font-size:12px;color:#cbd5e1;">Si no hay existencia física, ajusta el número a <b>0</b> o a lo real entregado:</span>' +
-          '<button type="button" id="pcm-p2-total100" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fde047;background:linear-gradient(135deg,#b45309,#d97706);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">&#9889; Entrega Total (100%)</button>' +
-        '</div>' +
-        '<div style="overflow-x:auto;border:1px solid #1e293b;border-radius:10px;margin-bottom:10px;">' +
-          '<table style="width:100%;border-collapse:collapse;">' +
-            '<thead><tr style="background:#0f172a;color:#94a3b8;font-size:11px;"><th style="padding:7px;">OK</th><th style="padding:7px;text-align:left;">SKU</th><th style="padding:7px;text-align:left;">DESCRIPCION</th><th style="padding:7px;">SOLIC.</th><th style="padding:7px;">REAL ENTREGADO</th></tr></thead>' +
-            '<tbody>' + rows + '</tbody>' +
-          '</table>' +
-        '</div>' +
-        '<div id="pcm-p2-dif-box" style="display:none;background:#450a0a;border:1.5px solid #ef4444;border-radius:10px;padding:10px;margin-bottom:10px;">' +
-          '<div style="color:#fca5a5;font-weight:900;font-size:12px;margin-bottom:6px;">&#9888; DIFERENCIA ENTRE LO SOLICITADO Y LO ENTREGADO</div>' +
-          '<select id="pcm-p2-dif-motivo" style="width:100%;min-height:38px;border-radius:8px;border:1px solid #f87171;background:#1f2937;color:#fff;padding:0 10px;font-weight:700;">' +
-            '<option value="DISCREPANCIA_STOCK_FISICO">Discrepancia de inventario (Sistema dice que hay, fisico = 0/menor -> Ajustar stock y alertar Admin)</option>' +
-            '<option value="ENTREGA_PARCIAL_MOSTRADOR">Entrega parcial en mostrador (tecnico regresa por el resto)</option>' +
-          '</select>' +
-        '</div>' +
-        '<div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:12px;">' +
-          '<div style="color:#94a3b8;font-size:11px;font-weight:900;margin-bottom:6px;">¿QUIEN RECIBE EL MATERIAL EN MOSTRADOR?</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
-            '<select id="pcm-p2-rec-tipo" style="min-height:40px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;padding:0 8px;font-weight:700;">' +
-              '<option value="INTERNO">Interno PCM (Tecnico)</option>' +
-              '<option value="MENSAJERO">Mensajero / Ayudante</option>' +
-              '<option value="CONTRATISTA">Contratista Externo</option>' +
-            '</select>' +
-            '<input id="pcm-p2-rec-nom" inputmode="numeric" placeholder="Nomina quien recibe" style="min-height:40px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;padding:0 10px;font-weight:800;">' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
-            '<input id="pcm-p2-rec-nombre" placeholder="Nombre completo quien recibe" style="min-height:40px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;padding:0 10px;">' +
-            '<input id="pcm-p2-rec-comp" placeholder="Compania (si es contratista)" style="display:none;min-height:40px;border-radius:8px;border:1px solid #475569;background:#020617;color:#fff;padding:0 10px;">' +
-          '</div>' +
-        '</div>' +
-        '<div style="display:flex;justify-content:flex-end;gap:10px;">' +
-          '<button type="button" id="pcm-p2-cancel" style="min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-weight:800;cursor:pointer;">Cancelar</button>' +
-          '<button type="button" id="pcm-p2-ok" style="min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid #6ee7b7;background:linear-gradient(135deg,#047857,#10b981);color:#fff;font-weight:900;font-size:14px;cursor:pointer;">&#9989; Confirmar Surtido y Cerrar</button>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(m);
-    var ops = window.PCM_TV_OPS;
-
-    m.querySelectorAll('.pcm-p2-pill').forEach(function(b) {
-      b.onclick = function() {
-        m.querySelectorAll('.pcm-p2-pill').forEach(function(x) { x.style.opacity = '0.65'; });
-        b.style.opacity = '1';
-        m.querySelector('#pcm-p2-alm-nom').value = b.getAttribute('data-nom') || '';
-        m.querySelector('#pcm-p2-alm-nombre').value = b.getAttribute('data-nombre') || '';
-      };
-    });
-
-    var inpAlmNom = m.querySelector('#pcm-p2-alm-nom');
-    if (inpAlmNom && inpAlmNom.type !== 'hidden') {
-      inpAlmNom.onblur = async function() {
-        if (!inpAlmNom.value.trim() || !ops) return;
-        var emp = await ops.buscarNomina(inpAlmNom.value);
-        if (emp) m.querySelector('#pcm-p2-alm-nombre').value = emp.nombre;
-      };
-    }
-
-var selTipo = m.querySelector('#pcm-p2-rec-tipo');
-var inpComp = m.querySelector('#pcm-p2-rec-comp');
-selTipo.onchange = function() { inpComp.style.display = selTipo.value === 'CONTRATISTA' ? 'block' : 'none'; };
-function checkDif() {
-var dif = false;
-m.querySelectorAll('.pcm-p2-real').forEach(function(inp) {
-if (Number(inp.value || 0) < Number(inp.getAttribute('data-sol') || 0)) {
-dif = true; inp.style.borderColor = '#ef4444';
-} else { inp.style.borderColor = '#10b981'; }
-});
-m.querySelector('#pcm-p2-dif-box').style.display = dif ? 'block' : 'none';
-}
-m.querySelectorAll('.pcm-p2-real').forEach(function(inp) { inp.oninput = checkDif; });
-m.querySelector('#pcm-p2-total100').onclick = function() {
-m.querySelectorAll('.pcm-p2-chk').forEach(function(c) { c.checked = true; });
-m.querySelectorAll('.pcm-p2-real').forEach(function(inp) { inp.value = inp.getAttribute('data-sol'); });
-checkDif();
 };
-m.querySelector('#pcm-p2-x').onclick = function() { m.remove(); };
-m.querySelector('#pcm-p2-cancel').onclick = function() { m.remove(); };
-m.querySelector('#pcm-p2-ok').onclick = async function() {
-var almNom = (m.querySelector('#pcm-p2-alm-nom').value || '').trim();
-var almNombre = (m.querySelector('#pcm-p2-alm-nombre').value || '').trim();
-if (!almNom) { alert('Selecciona tu boton de turno o captura tu Numero de Nomina.'); return; }
-if (!almNombre && ops) {
-var emp = await ops.buscarNomina(almNom);
-almNombre = emp ? emp.nombre : ('Almacenista #' + almNom);
-}
-var recNom = (m.querySelector('#pcm-p2-rec-nom').value || '').trim();
-var recNombre = (m.querySelector('#pcm-p2-rec-nombre').value || '').trim();
-var recTipo = selTipo.value;
-var recComp = (inpComp.value || '').trim();
-if (!recNombre) { alert('Captura el nombre de quien recibe.'); return; }
-if (recTipo !== 'CONTRATISTA' && !recNom) { alert('Captura la nomina de quien recibe.'); return; }
-if (recTipo === 'CONTRATISTA' && !recComp) { alert('Captura la compania.'); return; }
-var client = ops ? ops.getClient() : null;
-if (client && Array.isArray(g.ids) && g.ids.length > 0) {
-var chk = await client.from('historial_busquedas').select('orden_trabajo').eq('id', g.ids[0]).single();
-var otAct = (chk.data && chk.data.orden_trabajo) ? String(chk.data.orden_trabajo) : '';
-if (otAct.indexOf('SURTIDO_ALM') !== -1 || otAct.indexOf('ANULADO_ERROR') !== -1) {
-alert('CANDADO ANTI-COLISION: Este vale (' + g.folio + ') ya fue cerrado por otro companero hace unos segundos.');
-m.remove();
-if (window.PCM_TV_SYNC && window.PCM_TV_SYNC.cargar) await window.PCM_TV_SYNC.cargar();
-return;
-}
-}
-var motivoDif = m.querySelector('#pcm-p2-dif-motivo').value;
-var inputs = Array.from(m.querySelectorAll('.pcm-p2-real'));
-for (var i = 0; i < inputs.length; i++) {
-var inp = inputs[i];
-var sol = Number(inp.getAttribute('data-sol') || 0);
-var real = Number(inp.value || 0);
-var sku = inp.getAttribute('data-sku') || '';
-var desc = inp.getAttribute('data-desc') || '';
-if (real < sol && motivoDif === 'DISCREPANCIA_STOCK_FISICO' && ops) {
-if (client && sku) {
-try { await client.from('catalogo_materiales').update({ stock_actual: Math.max(0, real) }).eq('sku_almacen', sku); } catch (e) {}
-}
-await ops.addAlerta({
-tipo: 'DISCREPANCIA_STOCK_FISICO', folio: g.folio, sku: sku,
-titulo: 'Discrepancia Stock Fisico: ' + sku,
-detalle: desc + ' | Solicitado: ' + sol + ' vs Fisico real: ' + real + ' (Stock ajustado a ' + Math.max(0, real) + ')',
-motivo: 'Reportado por #' + almNom + ' (' + almNombre + ') en OT ' + (g.ot || 'N/A'),
-reportado_por: '#' + almNom + ' (' + almNombre + ')'
-});
-}
-}
-m.remove();
-if (typeof onOk === 'function') {
-await onOk({ tipo: recTipo, nomina: recNom, nombre: recNombre, compania: recComp, entregado_por: '#' + almNom + ' (' + almNombre + ')' });
-}
+</script>
+<script id="pcm-tv-ops-p2b">
+window.PCM_TV_P2.abrirModal = function(g, onOk) {
+  var prev = document.getElementById('pcm-modal-entrega-p2'); if (prev) prev.remove();
+  var items = Array.isArray(g.items) ? g.items : [];
+  var rows = items.map(function(it) {
+    var sol = Number(it.cantidad || it.cant || 1), sku = it.sku_almacen || it.sku || 'S/N', desc = String(it.descripcion || it.articulo || 'Material').replace(/"/g, '&quot;');
+    return '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:6px;text-align:center;"><input type="checkbox" class="pcm-p2-chk" checked style="width:18px;height:18px;"></td><td style="padding:6px;font-family:monospace;color:#38bdf8;font-weight:800;font-size:12px;">' + sku + '</td><td style="padding:6px;color:#f1f5f9;font-size:12px;">' + desc + '</td><td style="padding:6px;text-align:center;color:#94a3b8;font-weight:900;">' + sol + '</td><td style="padding:6px;text-align:center;"><input type="number" min="0" step="any" class="pcm-p2-real" data-sol="' + sol + '" data-sku="' + sku + '" data-desc="' + desc + '" value="' + sol + '" style="width:70px;min-height:34px;text-align:center;border-radius:8px;border:1.5px solid #10b981;background:#020617;color:#fff;font-weight:900;"></td></tr>';
+  }).join('');
+  var m = document.createElement('div'); m.id = 'pcm-modal-entrega-p2';
+  m.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:rgba(2,6,23,0.88);display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif;';
+  m.innerHTML = '<div style="width:100%;max-width:760px;max-height:92vh;overflow-y:auto;background:#111827;border:2px solid #10b981;border-radius:16px;padding:16px;color:#fff;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:17px;font-weight:900;">&#9989; Surtido: ' + g.folio + ' · OT: ' + (g.ot || 'N/A') + '</div><button type="button" id="pcm-p2-x" style="background:#1f2937;border:none;color:#fff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;">&times;</button></div>' +
+    window.PCM_TV_P2.buildSelector() +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><span style="font-size:12px;color:#cbd5e1;">Ajusta real entregado si falta fisico:</span><button type="button" id="pcm-p2-total100" style="min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid #fde047;background:#b45309;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">&#9889; Entrega Total (100%)</button></div>' +
+    '<table style="width:100%;border-collapse:collapse;margin-bottom:10px;"><thead><tr style="background:#0f172a;color:#94a3b8;font-size:11px;"><th style="padding:6px;">OK</th><th style="padding:6px;text-align:left;">SKU</th><th style="padding:6px;text-align:left;">DESCRIPCION</th><th style="padding:6px;">SOL.</th><th style="padding:6px;">REAL</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div id="pcm-p2-dif-box" style="display:none;background:#450a0a;border:1px solid #ef4444;border-radius:8px;padding:8px;margin-bottom:10px;"><select id="pcm-p2-dif-motivo" style="width:100%;min-height:36px;border-radius:6px;background:#1f2937;color:#fff;padding:0 8px;font-weight:700;"><option value="DISCREPANCIA_STOCK_FISICO">Discrepancia inventario (Fisico menor/0 -> Ajustar stock y alertar Admin)</option><option value="ENTREGA_PARCIAL_MOSTRADOR">Entrega parcial en mostrador</option></select></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-bottom:12px;"><select id="pcm-p2-rec-tipo" style="min-height:38px;border-radius:8px;background:#020617;color:#fff;border:1px solid #475569;"><option value="INTERNO">Interno PCM</option><option value="MENSAJERO">Mensajero</option><option value="CONTRATISTA">Contratista</option></select><input id="pcm-p2-rec-nom" inputmode="numeric" placeholder="Nomina receptor" style="min-height:38px;border-radius:8px;background:#020617;color:#fff;border:1px solid #475569;padding:0 8px;"><input id="pcm-p2-rec-nombre" placeholder="Nombre receptor / Compania" style="min-height:38px;border-radius:8px;background:#020617;color:#fff;border:1px solid #475569;padding:0 8px;"></div>' +
+    '<div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" id="pcm-p2-cancel" style="min-height:40px;padding:0 14px;border-radius:8px;background:#1e293b;color:#cbd5e1;border:1px solid #475569;cursor:pointer;">Cancelar</button><button type="button" id="pcm-p2-ok" style="min-height:40px;padding:0 16px;border-radius:8px;background:#059669;color:#fff;border:1.5px solid #6ee7b7;font-weight:900;cursor:pointer;">&#9989; Confirmar Surtido</button></div>' +
+  '</div>';
+  document.body.appendChild(m);
+  window.PCM_TV_P2.wireModal(m, g, onOk);
 };
-}
-setInterval(function() {
-if (window.PCM_TV_ENTREGA && window.PCM_TV_ENTREGA.abrirModalEntrega !== abrirModalEntregaV2) {
-window.PCM_TV_ENTREGA.abrirModalEntrega = abrirModalEntregaV2;
-}
-}, 1000);
-})();
-rn
-<style>#pcm-tv-alm-grid table{table-layout:fixed}.pcm-vale-countdown{display:inline-block!important;width:132px!important;text-align:center!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important}</style>
-<script id="pcm-tv-ops-parte4">
-(function() {
-  if (!window.PCM_TV_OPS || window.PCM_TV_OPS.abrirClonar) return;
-  function timbre() {
-    try {
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      [880, 1174].forEach(function(f, i) {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = f; g.gain.value = 0.2; o.connect(g); g.connect(ctx.destination);
-        o.start(ctx.currentTime + i * 0.15); o.stop(ctx.currentTime + i * 0.15 + 0.3);
-      });
-    } catch (e) {}
-  }
-  window.PCM_TV_OPS.abrirClonar = async function() {
-    var prev = document.getElementById('pcm-modal-clonar-p4'); if (prev) prev.remove();
-    var ops = window.PCM_TV_OPS, c = ops.getClient(); if (!c) return;
-    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    var res = await c.from('historial_busquedas').select('*').eq('accion', 'VALE OT').ilike('orden_trabajo', '%SURTIDO_ALM%').gte('creado_en', hoy.toISOString()).order('creado_en', { ascending: false }).limit(120);
-    var grupos = {};
-    (res.data || []).forEach(function(r) {
-      var txt = String(r.orden_trabajo || ''), mf = txt.match(/FOLIO:([^\s|]+)/i), fol = mf ? mf[1] : ('VALE-' + r.id);
-      if (!grupos[fol]) {
-        var mo = txt.match(/^([^|]+)/), mc = txt.match(/CLONADO_A:([^\s|]+)/i);
-        grupos[fol] = { folio: fol, ot: mo ? mo[1].trim() : 'N/A', nomina: r.nomina || '', op: r.operador_nombre || r.usuario || '', clonA: mc ? mc[1] : '', rows: [] };
-      }
-      grupos[fol].rows.push(r);
-    });
-    var rowsHtml = Object.values(grupos).map(function(g) {
-      var arts = g.rows.map(function(x) { return '<label style="display:block;font-size:12px;"><input type="checkbox" class="p4-chk-' + g.folio + '" value="' + x.id + '" checked> ' + (x.cantidad || 1) + 'x <b>' + (x.sku_almacen || '') + '</b> ' + (x.descripcion || '') + '</label>'; }).join('');
-      var btn = g.clonA ? '<span style="background:#334155;color:#94a3b8;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:900;">&#128274; Ya clonado a ' + g.clonA + '</span>' : '<button type="button" class="p4-go" data-fol="' + g.folio + '" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #93c5fd;background:#1d4ed8;color:#fff;font-weight:900;font-size:12px;cursor:pointer;">&#128257; Clonar Vale por Error</button>';
-      return '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:8px;font-weight:900;color:#fbbf24;">' + g.folio + '<div style="font-size:11px;color:#94a3b8;">OT: ' + g.ot + '</div></td><td style="padding:8px;font-size:12px;">#' + g.nomina + ' ' + g.op + '</td><td style="padding:8px;">' + arts + '</td><td style="padding:8px;text-align:right;">' + btn + '</td></tr>';
-    }).join('');
-    var m = document.createElement('div'); m.id = 'pcm-modal-clonar-p4';
-    m.style.cssText = 'position:fixed;inset:0;z-index:2147483641;background:rgba(2,6,23,0.9);display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif;';
-    m.innerHTML = '<div style="width:100%;max-width:860px;max-height:90vh;overflow-y:auto;background:#111827;border:2px solid #3b82f6;border-radius:16px;padding:16px;color:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><div style="font-size:18px;font-weight:900;">&#128203; Vales Cerrados Hoy — Clonacion por Error</div><button type="button" id="p4-x" style="background:#1f2937;border:none;color:#fff;width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer;">&times;</button></div><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0f172a;color:#94a3b8;font-size:11px;text-align:left;"><th style="padding:8px;">FOLIO</th><th style="padding:8px;">SOLICITANTE</th><th style="padding:8px;">PARTIDAS</th><th style="padding:8px;text-align:right;">ACCION</th></tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="4" style="padding:14px;text-align:center;color:#94a3b8;">Sin vales cerrados hoy.</td></tr>') + '</tbody></table></div>';
-    document.body.appendChild(m); m.querySelector('#p4-x').onclick = function() { m.remove(); };
-    m.querySelectorAll('.p4-go').forEach(function(b) {
-      b.onclick = async function() {
-        var fol = b.getAttribute('data-fol'), g = grupos[fol]; if (!g || g.clonA) return;
-        var ids = Array.from(m.querySelectorAll('.p4-chk-' + fol + ':checked')).map(function(x) { return String(x.value); });
-        if (!ids.length) { alert('Selecciona al menos una partida.'); return; }
-        var nomSup = prompt('AUTORIZACION ADMIN / SUPERVISOR ALMACEN\nIngresa Nomina autorizadora para clonar ' + fol + ':'); if (!nomSup) return;
-        var sup = await ops.buscarNomina(nomSup), ses = (window.appState && window.appState.session) || {};
-        if (!/admin|supervisor|jefe/i.test(String((sup && sup.rol) || '') + ' ' + String(ses.rol || ''))) {
-          var pin = prompt('Ingresa PIN de Supervisor / Admin de Almacen:');
-          if (!pin || (sup && sup.pin && pin !== sup.pin && pin !== '1969' && pin !== '2026')) { alert('PIN o rol no autorizado.'); return; }
-        }
-        var mot = prompt('Motivo de clonacion:', 'Cerrado por error en mostrador (vale equivocado)'); if (!mot) return;
-        var rU = await c.from('historial_busquedas').select('id').order('id', { ascending: false }).limit(1);
-        var nextId = (rU.data && rU.data[0] ? Number(rU.data[0].id) + 1 : Math.floor(Date.now() / 1000));
-        var nFol = 'VALE-' + new Date().getFullYear() + '-' + String(nextId).padStart(5, '0'), sello = '#' + sup.nomina + ' (' + sup.nombre + ')';
-        for (var i = 0; i < g.rows.length; i++) {
-          var row = g.rows[i], inc = ids.indexOf(String(row.id)) !== -1;
-          await c.from('historial_busquedas').update({ orden_trabajo: String(row.orden_trabajo || '') + ' | ANULADO_ERROR -> CLONADO_A:' + nFol + ' | MOTIVO:' + mot + ' | AUTORIZO:' + sello }).eq('id', row.id);
-          if (!inc) continue;
-          if (row.sku_almacen) {
-            try {
-              var rm = await c.from('catalogo_materiales').select('id, stock_actual').eq('sku_almacen', row.sku_almacen).limit(1);
-              if (rm.data && rm.data[0]) { var st = Number(rm.data[0].stock_actual || 0) + Number(row.cantidad || 1); await c.from('catalogo_materiales').update({ stock_actual: st > 0 ? Math.max(0, st - Number(row.cantidad || 1)) : 0 }).eq('id', rm.data[0].id); }
-            } catch (e) {}
-          }
-          await c.from('historial_busquedas').insert({ accion: 'VALE OT', nomina: row.nomina, operador_nombre: row.operador_nombre, usuario: row.usuario, sku_almacen: row.sku_almacen, descripcion: row.descripcion, cantidad: row.cantidad, almacen: row.almacen, orden_trabajo: g.ot + ' | FOLIO:' + nFol + ' | CLON_DE:' + fol + ' | MOTIVO:' + mot });
-        }
-        await ops.addAlerta({ tipo: 'VALE_CLONADO_POR_ERROR', folio: nFol, titulo: 'Clonacion por Error: ' + fol + ' -> ' + nFol, detalle: 'Vale anterior anulado sin suma doble. Nuevo folio activo en TV.', motivo: mot, reportado_por: sello });
-        timbre(); alert('CLONADO EXITOSO:\nAnulado: ' + fol + '\nNuevo Folio TV: ' + nFol); m.remove();
-        if (window.PCM_TV_SYNC && window.PCM_TV_SYNC.cargar) await window.PCM_TV_SYNC.cargar();
-      };
-    });
-  };
-  setInterval(function() {
-    document.querySelectorAll('#pcm-tv-alm-grid tr').forEach(function(tr) {
-      if (tr.dataset.cTag) return;
-      var m = (tr.innerText || '').match(/CLON_DE:(VALE-[0-9-]+)/i);
-      if (m) { tr.dataset.cTag = '1'; var td = tr.querySelector('td'); if (td) td.innerHTML += '<span style="background:#1d4ed8;color:#dbeafe;border:1px solid #60a5fa;font-size:10px;font-weight:900;padding:2px 6px;border-radius:4px;margin-left:6px;">&#128257; CLON DE ' + m[1] + '</span>'; }
-    });
-  }, 1500);
-})();
 </script>
 </body>
 </html>
