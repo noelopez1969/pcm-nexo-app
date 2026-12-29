@@ -15080,7 +15080,7 @@ window.PCM_TV_ALM = (function() {
         ov.id = 'pcm-tv-almacen-overlay';
         ov.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483000;background:#070b14;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;flex-direction:column;overflow:hidden;';
         ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:3px solid #dc2626;">' +
-            '<div style="display:flex;align-items:center;gap:12px;"><span style="font-size:26px;">🏭</span><div><div style="font-size:20px;font-weight:900;color:#fff;">MONITOR TV ALMACÉN — VALES OT PENDIENTES</div><div style="font-size:12px;color:#94a3b8;">Formato Ejecutivo en Filas • Planta Papel Guadalupe</div></div></div>' +
+            '<div style="display:flex;align-items:center;gap:12px;"><div style="background:#c8102e;color:#fff;font-weight:900;font-size:21px;letter-spacing:1.5px;padding:7px 14px;border-radius:10px;border:1.5px solid #fca5a5;">PCM</div><div><div style="font-size:11px;font-weight:800;color:#fca5a5;text-transform:uppercase;">Papeles y Conversiones de México • Planta Guadalupe</div><div style="font-size:20px;font-weight:900;color:#fff;">MONITOR TV ALMACÉN — VALES OT PENDIENTES</div></div></div>' +
             '<div style="display:flex;align-items:center;gap:12px;">' +
                 '<div style="background:#1e293b;border:1.5px solid #334155;padding:5px 14px;border-radius:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;font-weight:800;">POR SURTIR</div><div id="pcm-tv-alm-total" style="font-size:22px;font-weight:900;color:#facc15;">0</div></div>' +
                 '<div id="pcm-tv-alm-reloj" style="font-family:monospace;font-size:19px;font-weight:900;color:#38bdf8;background:#0f172a;padding:8px 12px;border-radius:10px;">--:--:--</div>' +
@@ -15141,7 +15141,7 @@ window.PCM_TV_ALM = (function() {
         mod.querySelector('#pcm-btn-imprimir-vale-tv').onclick = function() {
             var w = window.open('', '_blank', 'width=900,height=700');
             if (!w) return;
-            w.document.write('<html><head><title>' + g.folio + '</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#0f172a;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #94a3b8;padding:8px;}th{background:#0f172a;color:#fff;}</style></head><body>' + mod.firstChild.innerHTML.replace(/<div style="display:flex;justify-content:flex-end[\s\S]*?<\/div>\s*$/, '') + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+            w.document.write('<html><head><title>' + g.folio + '</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #94a3b8;padding:8px;}th{background:#0f172a;color:#fff;}</style></head><body>' + mod.firstChild.innerHTML.replace(/<div style="display:flex;justify-content:flex-end[\s\S]*?<\/div>\s*$/, '') + '<script>window.onload=function(){window.print();};<\/script></body></html>');
             w.document.close();
         };
     }
