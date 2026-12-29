@@ -15357,7 +15357,7 @@ window.PCM_TV_TABLA = (function() {
                     var mInt = Math.floor((hrsRest - hInt) * 60);
                     var tagCad = esCad
                         ? '<span style="background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);">&#128308; CADUCADO (+24h)</span>'
-                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || '') + '" data-folio="' + g.folio + '" style="display:inline-block;min-width:126px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:8px;">&#9203; ' + String(Math.floor(Math.max(0,86400-hrsTrans*3600)/3600)).padStart(2,'0') + 'h ' + String(Math.floor((Math.max(0,86400-hrsTrans*3600)%3600)/60)).padStart(2,'0') + 'm ' + String(Math.floor(Math.max(0,86400-hrsTrans*3600)%60)).padStart(2,'0') + 's</span>';
+                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || '') + '" data-folio="' + g.folio + '" style="display:inline-block;min-width:126px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:8px;">' + (window.PCM_FMT_RESTANTE ? window.PCM_FMT_RESTANTE(g.ts, g.folio) : '') + '</span>';
                     var resArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
             var btnAct = esCad
                         ? '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>'
@@ -15862,6 +15862,16 @@ window.PCM_TV_P2.abrirModal = function(g, onOk) {
   '</div>';
   document.body.appendChild(m);
   window.PCM_TV_P2.wireModal(m, g, onOk);
+};
+</script>
+<script id="pcm-tv-calc-exacto">
+window.PCM_FMT_RESTANTE = function(ts, folio) {
+  var t0 = ts ? (isNaN(Number(ts)) ? new Date(ts).getTime() : Number(ts)) : NaN;
+  if (isNaN(t0)) return '&#9203; Calculando...';
+  var ms = (t0 + 86400000) - Date.now();
+  if (ms <= 0) return '&#128308; CADUCADO (+24h)';
+  var s = Math.floor(ms / 1000), h = String(Math.floor(s / 3600)).padStart(2,'0'), m = String(Math.floor((s % 3600) / 60)).padStart(2,'0'), sg = String(s % 60).padStart(2,'0');
+  return '&#9203; ' + h + 'h ' + m + 'm ' + sg + 's';
 };
 </script>
 </body>
