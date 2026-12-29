@@ -15078,8 +15078,15 @@ window.PCM_TV_ALM = (function() {
         if (ov) return ov;
         ov = document.createElement('div');
         ov.id = 'pcm-tv-almacen-overlay';
-        ov.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483000;background:#070b14;color:#f8fafc;font-family:system-ui,sans-serif;flex-direction:column;overflow:hidden;';
-        ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:3px solid #dc2626;"><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:28px;">🏭</span><div><div style="font-size:21px;font-weight:900;color:#fff;">MONITOR TV ALMACÉN — VALES OT PENDIENTES</div><div style="font-size:12px;color:#94a3b8;">Actualización en vivo • Planta Papel Guadalupe</div></div></div><div style="display:flex;align-items:center;gap:12px;"><div style="background:#1e293b;border:1.5px solid #334155;padding:6px 14px;border-radius:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;font-weight:800;">POR SURTIR</div><div id="pcm-tv-alm-total" style="font-size:24px;font-weight:900;color:#facc15;">0</div></div><div id="pcm-tv-alm-reloj" style="font-family:monospace;font-size:20px;font-weight:900;color:#38bdf8;background:#0f172a;padding:8px 12px;border-radius:10px;">--:--:--</div><button type="button" id="pcm-tv-alm-cerrar" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:1.5px solid #fca5a5;padding:10px 16px;border-radius:10px;font-weight:900;cursor:pointer;">✕ Cerrar TV</button></div></div><div id="pcm-tv-alm-grid" style="flex:1;overflow-y:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;align-content:start;"></div>';
+        ov.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483000;background:#070b14;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;flex-direction:column;overflow:hidden;';
+        ov.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:3px solid #dc2626;">' +
+            '<div style="display:flex;align-items:center;gap:12px;"><span style="font-size:26px;">🏭</span><div><div style="font-size:20px;font-weight:900;color:#fff;">MONITOR TV ALMACÉN — VALES OT PENDIENTES</div><div style="font-size:12px;color:#94a3b8;">Formato Ejecutivo en Filas • Planta Papel Guadalupe</div></div></div>' +
+            '<div style="display:flex;align-items:center;gap:12px;">' +
+                '<div style="background:#1e293b;border:1.5px solid #334155;padding:5px 14px;border-radius:10px;text-align:center;"><div style="font-size:10px;color:#94a3b8;font-weight:800;">POR SURTIR</div><div id="pcm-tv-alm-total" style="font-size:22px;font-weight:900;color:#facc15;">0</div></div>' +
+                '<div id="pcm-tv-alm-reloj" style="font-family:monospace;font-size:19px;font-weight:900;color:#38bdf8;background:#0f172a;padding:8px 12px;border-radius:10px;">--:--:--</div>' +
+                '<button type="button" id="pcm-tv-alm-cerrar" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:1.5px solid #fca5a5;padding:10px 16px;border-radius:10px;font-weight:900;cursor:pointer;">✕ Cerrar TV</button>' +
+            '</div></div>' +
+            '<div id="pcm-tv-alm-grid" style="flex:1;overflow-y:auto;padding:16px 22px;"></div>';
         document.body.appendChild(ov);
         ov.querySelector('#pcm-tv-alm-cerrar').onclick = function() { ov.style.display = 'none'; };
         setInterval(function() {
@@ -15089,17 +15096,70 @@ window.PCM_TV_ALM = (function() {
         return ov;
     }
 
+    function abrirModalFormatoVale(g) {
+        var prev = document.getElementById('pcm-modal-detalle-vale-tv');
+        if (prev) prev.remove();
+
+        var filasHtml = g.items.map(function(it, idx) {
+            return '<tr>' +
+                '<td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:700;">' + (idx + 1) + '</td>' +
+                '<td style="border:1px solid #cbd5e1;padding:8px;font-family:monospace;font-weight:800;color:#0f172a;">' + it.sku + '</td>' +
+                '<td style="border:1px solid #cbd5e1;padding:8px;font-weight:700;color:#0f172a;">' + it.desc + '</td>' +
+                '<td style="border:1px solid #cbd5e1;padding:8px;text-align:center;font-weight:900;font-size:15px;">' + it.cant + '</td>' +
+            '</tr>';
+        }).join('');
+
+        var mod = document.createElement('div');
+        mod.id = 'pcm-modal-detalle-vale-tv';
+        mod.style.cssText = 'position:fixed;inset:0;z-index:2147483500;background:rgba(2,6,23,0.85);display:flex;align-items:center;justify-content:center;padding:16px;';
+        mod.innerHTML = '<div style="background:#ffffff;color:#0f172a;width:100%;max-width:820px;max-height:92vh;overflow-y:auto;border-radius:14px;box-shadow:0 25px 50px rgba(0,0,0,0.65);padding:24px;">' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #0f172a;padding-bottom:12px;margin-bottom:16px;">' +
+                '<div><div style="font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;">Papeles y Conversiones de México • Planta Guadalupe</div><div style="font-size:20px;font-weight:900;color:#0f172a;">VALE DE SALIDA DE ALMACÉN MRO</div></div>' +
+                '<div style="text-align:right;"><div style="font-family:monospace;font-size:18px;font-weight:900;color:#b91c1c;">' + g.folio + '</div><div style="font-size:12px;color:#475569;font-weight:700;">Hora: ' + g.hora + '</div></div>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:16px;font-size:13px;">' +
+                '<div><span style="color:#64748b;font-weight:700;">ORDEN DE TRABAJO:</span><br><strong style="color:#0f172a;">' + g.ot + '</strong></div>' +
+                '<div><span style="color:#64748b;font-weight:700;">SOLICITANTE:</span><br><strong style="color:#0f172a;">' + g.op + '</strong></div>' +
+                '<div><span style="color:#64748b;font-weight:700;">DEPARTAMENTO:</span><br><strong style="color:#0f172a;">' + g.depto + '</strong></div>' +
+            '</div>' +
+            '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:24px;">' +
+                '<thead><tr style="background:#0f172a;color:#ffffff;"><th style="border:1px solid #0f172a;padding:8px;width:45px;">#</th><th style="border:1px solid #0f172a;padding:8px;width:140px;text-align:left;">SKU ALMACÉN</th><th style="border:1px solid #0f172a;padding:8px;text-align:left;">DESCRIPCIÓN DEL MATERIAL</th><th style="border:1px solid #0f172a;padding:8px;width:90px;">CANT.</th></tr></thead>' +
+                '<tbody>' + filasHtml + '</tbody>' +
+            '</table>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px;padding-top:12px;text-align:center;font-size:12px;color:#475569;">' +
+                '<div><div style="border-top:1.5px solid #0f172a;padding-top:6px;font-weight:800;color:#0f172a;">FIRMA SOLICITANTE (' + g.op + ')</div></div>' +
+                '<div><div style="border-top:1.5px solid #0f172a;padding-top:6px;font-weight:800;color:#0f172a;">ENTREGA ALMACÉN GENERAL PCM</div></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0;">' +
+                '<button type="button" id="pcm-btn-imprimir-vale-tv" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>' +
+                '<button type="button" id="pcm-btn-cerrar-vale-tv" style="background:#334155;color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;">Cerrar</button>' +
+            '</div>' +
+        '</div>';
+        document.body.appendChild(mod);
+
+        mod.querySelector('#pcm-btn-cerrar-vale-tv').onclick = function() { mod.remove(); };
+        mod.querySelector('#pcm-btn-imprimir-vale-tv').onclick = function() {
+            var w = window.open('', '_blank', 'width=900,height=700');
+            if (!w) return;
+            w.document.write('<html><head><title>' + g.folio + '</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#0f172a;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #94a3b8;padding:8px;}th{background:#0f172a;color:#fff;}</style></head><body>' + mod.firstChild.innerHTML.replace(/<div style="display:flex;justify-content:flex-end[\s\S]*?<\/div>\s*$/, '') + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+            w.document.close();
+        };
+    }
+
     return {
         foliosConocidos: foliosConocidos,
         esPrimera: function() { return primeraCarga; },
         marcarCargada: function() { primeraCarga = false; },
         tocarTimbre: tocarTimbre,
-        crearOverlay: crearOverlay
+        crearOverlay: crearOverlay,
+        abrirModalFormatoVale: abrirModalFormatoVale
     };
 })();
 </script>
 <script id="pcm-tv-vales-almacen-sync">
 (function() {
+    var _cacheFoliosTv = new Map();
+
     async function cargarValesTv() {
         var client = window.pcmSb || window.pcmsb || window.supabaseClient || window.sb;
         if (!client || !window.PCM_TV_ALM) return;
@@ -15134,6 +15194,7 @@ window.PCM_TV_ALM = (function() {
                 });
             });
 
+            _cacheFoliosTv = grupos;
             var lista = Array.from(grupos.values());
             var b = document.getElementById('pcm-tv-alm-badge'), t = document.getElementById('pcm-tv-alm-total');
             if (b) b.textContent = String(lista.length);
@@ -15148,39 +15209,73 @@ window.PCM_TV_ALM = (function() {
             });
             window.PCM_TV_ALM.marcarCargada();
             if (nuevo) window.PCM_TV_ALM.tocarTimbre();
-            pintarTarjetasTv(lista, client);
+            pintarTablaFilasTv(lista, client);
         } catch (e) {}
     }
 
-    function pintarTarjetasTv(lista, client) {
-        var grid = document.getElementById('pcm-tv-alm-grid');
-        if (!grid) return;
+    function pintarTablaFilasTv(lista, client) {
+        var cont = document.getElementById('pcm-tv-alm-grid');
+        if (!cont) return;
+        cont.style.display = 'block';
+
         if (!lista.length) {
-            grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:80px 20px;color:#64748b;"><div style="font-size:60px;">✅</div><div style="font-size:24px;font-weight:900;color:#cbd5e1;margin-top:10px;">SIN VALES PENDIENTES POR SURTIR</div></div>';
+            cont.innerHTML = '<div style="text-align:center;padding:80px 20px;color:#64748b;"><div style="font-size:60px;">✅</div><div style="font-size:24px;font-weight:900;color:#cbd5e1;margin-top:10px;">SIN VALES PENDIENTES POR SURTIR</div></div>';
             return;
         }
-        grid.innerHTML = lista.map(function(g) {
-            var rows = g.items.map(function(it) {
-                return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#0f172a;border-radius:8px;border:1px solid #1e293b;"><div style="min-width:0;"><div style="font-family:monospace;font-size:12px;color:#38bdf8;font-weight:800;">' + it.sku + '</div><div style="font-size:13px;color:#f1f5f9;font-weight:700;">' + it.desc + '</div></div><span style="background:#facc15;color:#0f172a;font-weight:900;padding:3px 9px;border-radius:7px;font-size:14px;">x' + it.cant + '</span></div>';
-            }).join('');
-            return '<div style="background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,0.4);">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:8px;"><div><span style="font-size:11px;color:#facc15;font-weight:800;">POR SURTIR • ' + g.hora + '</span><div style="font-family:monospace;font-size:20px;font-weight:900;color:#fff;">' + g.folio + '</div></div><span style="background:#0284c7;color:#fff;padding:4px 10px;border-radius:8px;font-weight:800;font-size:12px;">' + g.ot + '</span></div>' +
-                '<div style="font-size:12px;color:#cbd5e1;">👤 <strong>' + g.op + '</strong> • ' + g.depto + '</div>' +
-                '<div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">' + rows + '</div>' +
-                '<button type="button" class="pcm-btn-surtido-tv" data-folio="' + g.folio + '" data-ids="' + g.ids.join(',') + '" style="margin-top:auto;min-height:44px;border-radius:10px;border:1.5px solid #6ee7b7;background:linear-gradient(135deg,#047857,#10b981);color:#fff;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 0 #064e3b;">✅ SURTIDO Y ENTREGADO</button></div>';
+
+        var filas = lista.map(function(g, idx) {
+            var resumenArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
+            if (g.items.length > 2) resumenArt += ' <span style="color:#facc15;font-weight:800;">+' + (g.items.length - 2) + ' más...</span>';
+
+            return '<tr style="background:' + (idx % 2 === 0 ? '#0f172a' : '#131c31') + ';border-bottom:1px solid #1e293b;">' +
+                '<td style="padding:12px 10px;text-align:center;font-weight:900;color:#94a3b8;">' + (idx + 1) + '</td>' +
+                '<td style="padding:12px 10px;font-family:monospace;font-size:16px;font-weight:900;color:#facc15;white-space:nowrap;">' + g.folio + '</td>' +
+                '<td style="padding:12px 10px;font-size:13px;color:#cbd5e1;white-space:nowrap;">' + g.hora + '</td>' +
+                '<td style="padding:12px 10px;white-space:nowrap;"><span style="background:#0284c7;color:#fff;padding:4px 10px;border-radius:7px;font-weight:800;font-size:12.5px;">' + g.ot + '</span></td>' +
+                '<td style="padding:12px 10px;font-size:13px;color:#f1f5f9;"><strong>' + g.op + '</strong><br><span style="font-size:11.5px;color:#94a3b8;">' + g.depto + '</span></td>' +
+                '<td style="padding:12px 10px;font-size:13px;color:#e2e8f0;"><span style="background:#1e293b;border:1px solid #334155;color:#38bdf8;font-weight:900;padding:2px 8px;border-radius:6px;margin-right:6px;">' + g.items.length + ' art.</span>' + resumenArt + '</td>' +
+                '<td style="padding:12px 10px;white-space:nowrap;text-align:right;">' +
+                    '<button type="button" class="pcm-btn-ver-vale-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;margin-right:8px;border-radius:10px;border:1.5px solid #93c5fd;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #1e3a8a;">👁️ Ver Artículos</button>' +
+                    '<button type="button" class="pcm-btn-surtido-tv" data-folio="' + g.folio + '" data-ids="' + g.ids.join(',') + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #6ee7b7;background:linear-gradient(135deg,#047857,#10b981);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 0 #064e3b;">✅ Surtido</button>' +
+                '</td>' +
+            '</tr>';
         }).join('');
 
-        grid.querySelectorAll('.pcm-btn-surtido-tv').forEach(function(btn) {
+        cont.innerHTML = '<div style="overflow-x:auto;border:1.5px solid #334155;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.45);">' +
+            '<table style="width:100%;border-collapse:collapse;text-align:left;">' +
+                '<thead><tr style="background:#1e293b;color:#94a3b8;font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;border-bottom:2px solid #334155;">' +
+                    '<th style="padding:12px 10px;text-align:center;width:44px;">#</th>' +
+                    '<th style="padding:12px 10px;">Folio Vale</th>' +
+                    '<th style="padding:12px 10px;">Hora</th>' +
+                    '<th style="padding:12px 10px;">Orden Trabajo</th>' +
+                    '<th style="padding:12px 10px;">Solicitante / Depto</th>' +
+                    '<th style="padding:12px 10px;">Detalle Rápido de Artículos</th>' +
+                    '<th style="padding:12px 10px;text-align:right;">Acciones</th>' +
+                '</tr></thead>' +
+                '<tbody>' + filas + '</tbody>' +
+            '</table>' +
+        '</div>';
+
+        cont.querySelectorAll('.pcm-btn-ver-vale-tv').forEach(function(btn) {
+            btn.onclick = function() {
+                var g = _cacheFoliosTv.get(btn.dataset.folio);
+                if (g && window.PCM_TV_ALM.abrirModalFormatoVale) {
+                    window.PCM_TV_ALM.abrirModalFormatoVale(g);
+                }
+            };
+        });
+
+        cont.querySelectorAll('.pcm-btn-surtido-tv').forEach(function(btn) {
             btn.onclick = async function() {
                 var folio = btn.dataset.folio, ids = (btn.dataset.ids || '').split(',').filter(Boolean);
-                btn.disabled = true; btn.textContent = '⏳ Registrando...';
+                btn.disabled = true; btn.textContent = '⏳ Surtiendo...';
                 for (var i = 0; i < ids.length; i++) {
                     var r = await client.from('historial_busquedas').select('orden_trabajo').eq('id', ids[i]).single();
                     var txt = (r.data && r.data.orden_trabajo) ? r.data.orden_trabajo : '';
                     if (txt.indexOf('SURTIDO_ALM') === -1) await client.from('historial_busquedas').update({ orden_trabajo: txt + ' | SURTIDO_ALM' }).eq('id', ids[i]);
                 }
                 if (window.pcmRegistrarAuditoria) {
-                    await window.pcmRegistrarAuditoria({ modulo: 'TV_ALMACEN_VALES', accion: 'VALE_OT_SURTIDO_ALMACEN', referencia_codigo: folio, descripcion_item: 'Vale surtido en Almacen (' + ids.length + ' partidas)', motivo: 'Entrega confirmada en Monitor TV Almacen' });
+                    await window.pcmRegistrarAuditoria({ modulo: 'TV_ALMACEN_VALES', accion: 'VALE_OT_SURTIDO_ALMACEN', referencia_codigo: folio, descripcion_item: 'Vale surtido en Almacen (' + ids.length + ' partidas)', motivo: 'Entrega confirmada desde Monitor TV Almacen' });
                 }
                 await cargarValesTv();
             };
