@@ -15324,10 +15324,19 @@ window.PCM_TV_TABLA = (function() {
         if (!lista.length) { cont.innerHTML = '<div style="text-align:center;padding:80px 20px;color:#64748b;"><div style="font-size:60px;">✅</div><div style="font-size:24px;font-weight:900;color:#cbd5e1;margin-top:10px;">SIN VALES PENDIENTES POR SURTIR</div></div>'; return; }
         var filas = lista.map(function(g, idx) {
             var esCad = g.estatus === 'CADUCADO';
-            var tagCad = esCad ? '<span style="background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px;margin-left:6px;">⌛ CADUCADO &gt;24h</span>' : '';
-            var resArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
-            var btnAct = esCad ? '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:#b91c1c;color:#fff;font-weight:900;font-size:13px;cursor:pointer;">🗑️ Depurar</button>' : '<button type="button" class="pcm-btn-surtido-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #6ee7b7;background:linear-gradient(135deg,#047857,#10b981);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">✅ Surtido</button>';
-            return '<tr style="background:' + (esCad ? '#2a1215' : (idx % 2 === 0 ? '#0f172a' : '#131c31')) + ';border-bottom:1px solid #1e293b;"><td style="padding:12px 10px;text-align:center;font-weight:900;color:#94a3b8;">' + (idx + 1) + '</td><td style="padding:12px 10px;font-family:monospace;font-size:15px;font-weight:900;color:#facc15;white-space:nowrap;">' + g.folio + tagCad + '</td><td style="padding:12px 10px;font-size:12px;color:#cbd5e1;white-space:nowrap;">' + g.fechaCorta + '<br>' + g.hora + '</td><td style="padding:12px 10px;white-space:nowrap;"><span style="background:#0284c7;color:#fff;padding:4px 10px;border-radius:7px;font-weight:800;font-size:12px;">' + g.ot + '</span></td><td style="padding:12px 10px;font-size:13px;color:#f1f5f9;"><strong>' + g.op + '</strong><br><span style="font-size:11px;color:#94a3b8;">' + g.depto + '</span></td><td style="padding:12px 10px;font-size:13px;color:#e2e8f0;"><span style="background:#1e293b;border:1px solid #334155;color:#38bdf8;font-weight:900;padding:2px 8px;border-radius:6px;margin-right:6px;">' + g.items.length + ' art.</span>' + resArt + '</td><td style="padding:12px 10px;white-space:nowrap;text-align:right;"><button type="button" class="pcm-btn-ver-vale-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;margin-right:8px;border-radius:10px;border:1.5px solid #93c5fd;background:#1d4ed8;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">👁️ Ver Artículos</button>' + btnAct + '</td></tr>';
+            var hrsTrans = g.ts ? ((Date.now() - new Date(g.ts).getTime()) / 3600000) : (esCad ? 25 : 0);
+                    esCad = (esCad || hrsTrans >= 24);
+                    var hrsRest = Math.max(0, 24 - hrsTrans);
+                    var hInt = Math.floor(hrsRest);
+                    var mInt = Math.floor((hrsRest - hInt) * 60);
+                    var tagCad = esCad
+                        ? '<span style="background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);">&#128308; CADUCADO (+24h)</span>'
+                        : '<span style="background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;margin-left:6px;">&#128994; VIGENTE (' + hInt + 'h ' + mInt + 'm)</span>';
+                    var resArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
+            var btnAct = esCad
+                        ? '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>'
+                        : '<button type="button" class="pcm-btn-surtido-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #6ee7b7;background:linear-gradient(135deg,#047857,#10b981);color:#fff;font-weight:900;font-size:13px;cursor:pointer;margin-right:6px;">&#9989; Surtido</button><button type="button" disabled title="Candado: No se puede depurar ni cerrar hasta cumplir 24 horas" style="min-height:40px;padding:0 11px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#64748b;font-weight:800;font-size:12px;cursor:not-allowed;opacity:0.8;">&#128274; Vigente</button>';
+                    return '<tr style="background:' + (esCad ? '#2a1215' : (idx % 2 === 0 ? '#0f172a' : '#131c31')) + ';border-bottom:1px solid #1e293b;"><td style="padding:12px 10px;text-align:center;font-weight:900;color:#94a3b8;">' + (idx + 1) + '</td><td style="padding:12px 10px;font-family:monospace;font-size:15px;font-weight:900;color:#facc15;white-space:nowrap;">' + g.folio + tagCad + '</td><td style="padding:12px 10px;font-size:12px;color:#cbd5e1;white-space:nowrap;">' + g.fechaCorta + '<br>' + g.hora + '</td><td style="padding:12px 10px;white-space:nowrap;"><span style="background:#0284c7;color:#fff;padding:4px 10px;border-radius:7px;font-weight:800;font-size:12px;">' + g.ot + '</span></td><td style="padding:12px 10px;font-size:13px;color:#f1f5f9;"><strong>' + g.op + '</strong><br><span style="font-size:11px;color:#94a3b8;">' + g.depto + '</span></td><td style="padding:12px 10px;font-size:13px;color:#e2e8f0;"><span style="background:#1e293b;border:1px solid #334155;color:#38bdf8;font-weight:900;padding:2px 8px;border-radius:6px;margin-right:6px;">' + g.items.length + ' art.</span>' + resArt + '</td><td style="padding:12px 10px;white-space:nowrap;text-align:right;"><button type="button" class="pcm-btn-ver-vale-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;margin-right:8px;border-radius:10px;border:1.5px solid #93c5fd;background:#1d4ed8;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">👁️ Ver Artículos</button>' + btnAct + '</td></tr>';
         }).join('');
         cont.innerHTML = '<div style="overflow-x:auto;border:1.5px solid #334155;border-radius:12px;"><table style="width:100%;border-collapse:collapse;text-align:left;"><thead><tr style="background:#1e293b;color:#94a3b8;font-size:11.5px;text-transform:uppercase;border-bottom:2px solid #334155;"><th style="padding:12px 10px;text-align:center;">#</th><th style="padding:12px 10px;">Folio</th><th style="padding:12px 10px;">Fecha/Hora</th><th style="padding:12px 10px;">OT</th><th style="padding:12px 10px;">Solicitante</th><th style="padding:12px 10px;">Artículos</th><th style="padding:12px 10px;text-align:right;">Acciones</th></tr></thead><tbody>' + filas + '</tbody></table></div>';
 
@@ -15350,17 +15359,40 @@ window.PCM_TV_TABLA = (function() {
             };
         });
         cont.querySelectorAll('.pcm-btn-depurar-tv').forEach(function(b) {
-            b.onclick = async function() {
-                var g = window.PCM_TV_SYNC.getActivo(b.dataset.folio); if (!g) return;
-                for (var i = 0; i < g.ids.length; i++) {
-                    var r = await client.from('historial_busquedas').select('orden_trabajo').eq('id', g.ids[i]).single();
-                    var txt = (r.data && r.data.orden_trabajo) ? r.data.orden_trabajo : '';
-                    await client.from('historial_busquedas').update({ orden_trabajo: txt + ' | SURTIDO_ALM | RECIBE:CADUCADO_DEPURADO' }).eq('id', g.ids[i]);
-                }
-                if (window.pcmRegistrarAuditoria) await window.pcmRegistrarAuditoria({ modulo: 'TV_ALMACEN_VALES', accion: 'VALE_OT_CADUCADO_DEPURADO', referencia_codigo: g.folio, descripcion_item: 'Vale caducado (>24h) depurado', motivo: 'Caducidad >24h' });
-                await cargar();
-            };
-        });
+                        b.onclick = async function() {
+                            var g = window.PCM_TV_SYNC.getActivo(b.dataset.folio); if (!g) return;
+                            var hrsTrans = g.ts ? ((Date.now() - new Date(g.ts).getTime()) / 3600000) : (g.estatus === 'CADUCADO' ? 25 : 0);
+                            if (hrsTrans < 24 && g.estatus !== 'CADUCADO') {
+                                alert('CANDADO OPERATIVO: El vale ' + g.folio + ' aun esta VIGENTE (' + hrsTrans.toFixed(1) + ' hrs). No se permite cerrar ni depurar hasta cumplir las 24 horas.');
+                                return;
+                            }
+                            var ses = (window.appState && window.appState.session) ? window.appState.session : {};
+                            var nomDep = ses.nomina || 'ALM';
+                            var nombreDep = ses.nombre || 'Almacenista';
+                            var selloDep = '#' + nomDep + ' (' + nombreDep + ')';
+                            var fechaAhora = new Date().toLocaleString('es-MX', { hour12: false });
+                            if (!confirm('¿Confirmar depuracion del vale CADUCADO ' + g.folio + '?\n\nQuedara registrado en auditoria bajo tu usuario: ' + selloDep)) return;
+                            for (var i = 0; i < g.ids.length; i++) {
+                                var r = await client.from('historial_busquedas').select('orden_trabajo').eq('id', g.ids[i]).single();
+                                var txt = (r.data && r.data.orden_trabajo) ? r.data.orden_trabajo : '';
+                                await client.from('historial_busquedas').update({
+                                    orden_trabajo: txt + ' | SURTIDO_ALM | RECIBE:CADUCADO_DEPURADO | DEPURADO_POR:' + selloDep + ' | FECHA_DEP:' + fechaAhora
+                                }).eq('id', g.ids[i]);
+                            }
+                            if (window.pcmRegistrarAuditoria) {
+                                await window.pcmRegistrarAuditoria({
+                                    modulo: 'TV_ALMACEN_VALES',
+                                    accion: 'VALE_OT_CADUCADO_DEPURADO',
+                                    referencia_codigo: g.folio,
+                                    descripcion_item: 'Vale caducado (+24h) depurado por ' + selloDep,
+                                    motivo: 'Caducidad superada (' + hrsTrans.toFixed(1) + ' hrs)',
+                                    datos_anteriores: { estatus: 'PENDIENTE_VIGENTE', folio: g.folio, ot: g.ot, solicitante: g.op },
+                                    datos_nuevos: { estatus: 'CADUCADO_DEPURADO', depurado_por_nomina: nomDep, depurado_por_nombre: nombreDep, fecha_depuracion: fechaAhora, horas_transcurridas: Number(hrsTrans.toFixed(2)) }
+                                });
+                            }
+                            await cargar();
+                        };
+                    });
     }
 
     document.addEventListener('click', function(e) { if (e.target && e.target.closest && e.target.closest('#pcm-btn-tv-vales-almacen')) { window.PCM_TV_ALM.crearOverlay().style.display = 'flex'; cargar(); } });
