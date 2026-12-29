@@ -15419,7 +15419,7 @@ window.PCM_TV_TABLA = (function() {
                             await cargar();
                         };
                     });
-                    if (!window._pcmValeTimerStarted) {
+                    if (false && !window._pcmValeTimerStarted) {
                         window._pcmValeTimerStarted = true;
                         setInterval(function() {
                             document.querySelectorAll('.pcm-vale-countdown').forEach(function(el) {
@@ -15575,7 +15575,7 @@ window.PCM_TV_TABLA = (function() {
         el.style.color = '#fde68a';
         el.style.borderColor = '#f59e0b';
       }
-      el.style.display = 'inline-block'; el.style.minWidth = '126px'; el.style.textAlign = 'center'; el.style.fontVariantNumeric = 'tabular-nums'; el.style.whiteSpace = 'nowrap'; el.innerHTML = '&#9203; ' + h + 'h ' + m + 'm ' + s + 's';
+      el.style.display = 'inline-block'; el.style.minWidth = '126px'; el.style.textAlign = 'center'; el.style.fontVariantNumeric = 'tabular-nums'; el.style.whiteSpace = 'nowrap'; var nxtTxt = "⏳ " + h + "h " + m + "m " + s + "s"; if (el.textContent !== nxtTxt) el.textContent = nxtTxt;
     });
   }, 1000);
 })();
