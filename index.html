@@ -1698,26 +1698,6 @@
     }
 }
 </style>
-<style id="pcm-fix-btn-tv50-movil">
-@media (max-width: 640px) {
-    #btn-abrir-tv-compras,
-    button[onclick*="abrirTvCompras"],
-    button[onclick*="tv-compras-overlay"] {
-        padding: 8px 12px !important;
-        font-size: 11.5px !important;
-        line-height: 1.2 !important;
-        min-height: 44px !important;
-        display: inline-flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 3px !important;
-        border-radius: 10px !important;
-        white-space: nowrap !important;
-        box-sizing: border-box !important;
-    }
-}
-</style>
 </head>
 <body>
 <script>
@@ -14424,91 +14404,128 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 };
 </script>
 <style id="pcm-conjunto-botones-req-tv">
-.pcm-req-toolbar-group {
-    display: flex !important;
-    flex-wrap: wrap !important;
+.pcm-req-grid-v2 {
+    display: grid !important;
+    grid-template-columns: repeat(3, auto) !important;
     gap: 10px !important;
-    align-items: stretch !important;
+    align-items: center !important;
     width: 100% !important;
-    margin: 10px 0 14px !important;
+    margin: 12px 0 16px !important;
+    box-sizing: border-box !important;
 }
 
-.pcm-req-btn-elevated {
+.pcm-req-grid-v2 > div {
+    width: 100% !important;
+    display: flex !important;
+}
+
+.pcm-tactile-btn {
+    width: 100% !important;
     min-height: 46px !important;
     padding: 10px 16px !important;
-    border-radius: 11px !important;
+    border-radius: 12px !important;
     font-weight: 800 !important;
-    font-size: 13px !important;
-    letter-spacing: 0.2px !important;
+    font-size: 13.5px !important;
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 8px !important;
     cursor: pointer !important;
-    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+    user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
     box-sizing: border-box !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
-.pcm-req-btn-elevated:active {
-    transform: translateY(1px) scale(0.99) !important;
-}
-
-.pcm-req-btn-light {
-    background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%) !important;
+.pcm-tactile-light {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
     color: #0f172a !important;
-    border: 1px solid #cbd5e1 !important;
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    box-shadow: 0 4px 0 #cbd5e1, 0 6px 12px rgba(15, 23, 42, 0.08) !important;
 }
 
-.pcm-req-btn-tv {
+.pcm-tactile-light:active {
+    transform: translateY(3px) !important;
+    box-shadow: 0 1px 0 #cbd5e1, 0 2px 4px rgba(15, 23, 42, 0.1) !important;
+    filter: brightness(0.96) !important;
+}
+
+.pcm-tactile-tv {
     background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
     color: #ffffff !important;
-    border: 1px solid #3b82f6 !important;
-    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    border: 1.5px solid #2563eb !important;
+    box-shadow: 0 4px 0 #090e1a, 0 8px 16px rgba(15, 23, 42, 0.3) !important;
+}
+
+.pcm-tactile-tv:active {
+    transform: translateY(3px) !important;
+    box-shadow: 0 1px 0 #090e1a, 0 3px 6px rgba(15, 23, 42, 0.35) !important;
+    filter: brightness(1.08) !important;
 }
 
 @media (max-width: 640px) {
-    .pcm-req-toolbar-group .pcm-req-btn-light {
-        flex: 1 1 calc(50% - 5px) !important;
-        width: calc(50% - 5px) !important;
-        font-size: 12.5px !important;
+    .pcm-req-grid-v2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    .pcm-req-grid-v2 .pcm-tactile-btn {
+        font-size: 13px !important;
         padding: 10px 10px !important;
     }
-    .pcm-req-toolbar-group .pcm-req-btn-tv {
-        flex: 1 1 100% !important;
+    .pcm-req-grid-v2 .pcm-tactile-tv {
+        grid-column: 1 / -1 !important;
         width: 100% !important;
         font-size: 14px !important;
-        letter-spacing: 0.6px !important;
+        letter-spacing: 0.5px !important;
     }
 }
 </style>
 <script id="pcm-conjunto-botones-req-tv-js">
 (function() {
-    function armonizarBotonesReqTv() {
+    function ordenarBarraReqTv() {
         var btnTv = document.getElementById('btn-abrir-tv-compras') ||
                     Array.from(document.querySelectorAll('button')).find(function(b) {
                         return /PANTALLA\s*TV/i.test(b.textContent || '');
                     });
-        if (!btnTv || !btnTv.parentElement) return;
+        if (!btnTv) return;
 
-        var contenedor = btnTv.parentElement;
-        contenedor.classList.add('pcm-req-toolbar-group');
+        // Subir hasta encontrar el contenedor que tiene los 3 botones (Config, Actualizar y TV)
+        var barra = btnTv.parentElement;
+        while (barra && barra.parentElement && barra.querySelectorAll('button').length < 3) {
+            barra = barra.parentElement;
+        }
+        if (!barra) return;
 
-        contenedor.querySelectorAll('button').forEach(function(btn) {
-            btn.classList.add('pcm-req-btn-elevated');
-            if (btn === btnTv || /PANTALLA\s*TV/i.test(btn.textContent || '')) {
-                btn.classList.add('pcm-req-btn-tv');
+        barra.removeAttribute('style');
+        barra.classList.add('pcm-req-grid-v2');
+
+        // Limpiar estilos en línea viejos que apretaban los botones
+        barra.querySelectorAll('button').forEach(function(btn) {
+            var txt = (btn.textContent || '').trim();
+            if (!/Config|Actualizar|PANTALLA\s*TV/i.test(txt)) return;
+
+            btn.style.removeProperty('width');
+            btn.style.removeProperty('max-width');
+            btn.style.removeProperty('min-width');
+            btn.style.removeProperty('height');
+            btn.style.removeProperty('padding');
+            btn.classList.add('pcm-tactile-btn');
+
+            if (btn === btnTv || /PANTALLA\s*TV/i.test(txt)) {
+                btn.classList.add('pcm-tactile-tv');
                 btn.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
             } else {
-                btn.classList.add('pcm-req-btn-light');
+                btn.classList.add('pcm-tactile-light');
             }
         });
     }
-    window.addEventListener('DOMContentLoaded', armonizarBotonesReqTv);
-    setTimeout(armonizarBotonesReqTv, 600);
-    setTimeout(armonizarBotonesReqTv, 1800);
+    window.addEventListener('DOMContentLoaded', ordenarBarraReqTv);
+    setTimeout(ordenarBarraReqTv, 500);
+    setTimeout(ordenarBarraReqTv, 1500);
 })();
 </script>
 </body>
