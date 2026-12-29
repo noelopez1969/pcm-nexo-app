@@ -769,57 +769,147 @@ setInterval(() => {
       overflow-x: hidden !important;
       z-index: 99999 !important;
     }
+    /* Encabezado superior compacto en una sola linea */
+    .pcm-tv-rotado-portrait > div:first-child,
+    .pcm-tv-rotado-portrait header {
+      padding: 8px 16px !important;
+      margin-bottom: 8px !important;
+    }
+    /* Expandir contenedor central y las 4 tarjetas al maximo ancho como en la imagen 1 */
+    .pcm-tv-rotado-portrait > div,
+    .pcm-tv-rotado-portrait [style*="max-width"] {
+      max-width: 98% !important;
+      width: 98% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 14px !important;
+      width: 100% !important;
+    }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div {
+      padding: 16px 18px !important;
+      min-height: 120px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div div,
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div span {
+      font-size: 1.05rem !important;
+    }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 2"],
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:2"],
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 3"],
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:3"] {
+      font-size: 3.1rem !important;
+      line-height: 1.05 !important;
+      margin: 4px 0 8px 0 !important;
+    }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div button {
+      font-size: 0.92rem !important;
+      padding: 7px 16px !important;
+      width: 85% !important;
+    }
+    /* Ocultar tabla residual inferior de la pantalla principal TV */
+    .pcm-tv-rotado-portrait table,
+    .pcm-tv-rotado-portrait div[style*="overflow-x"] {
+      display: none !important;
+    }
+    /* Subpantallas de cada tarjeta (Exportar CSV / PDF) tambien giradas en panoramico */
+    .pcm-subtv-rotado-portrait {
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform-origin: center center !important;
+      z-index: 100010 !important;
+      overflow: auto !important;
+    }
+    .pcm-subtv-rotado-portrait > div {
+      max-width: 98% !important;
+      width: 98% !important;
+      max-height: 94% !important;
+      overflow: auto !important;
+    }
   `;
   document.head.appendChild(stTv);
 
   function ajustarPantallaTvMovil() {
     if (window.innerWidth > 950) return;
-    // Localizar cualquier pantalla TV abierta buscando el boton SALIR TV o Modo TV
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isPortrait = vh > vw;
+
+    // 1. Pantalla principal TV (buscando boton SALIR TV)
     const btnSalir = Array.from(document.querySelectorAll('button')).find(b => /SALIR TV|Salir TV/i.test(b.textContent || '') && b.offsetParent !== null);
-    if (!btnSalir) {
+    if (btnSalir) {
+      let tv = btnSalir.parentElement;
+      while (tv && tv !== document.body && getComputedStyle(tv).position !== 'fixed') {
+        tv = tv.parentElement;
+      }
+      if (tv && tv !== document.body) {
+        const baseW = 880;
+        if (isPortrait) {
+          const escala = vh / baseW;
+          tv.classList.add('pcm-tv-rotado-portrait');
+          tv.style.width = baseW + 'px';
+          tv.style.height = (vw / escala) + 'px';
+          tv.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${escala})`;
+        } else {
+          const escala = vw / baseW;
+          tv.classList.remove('pcm-tv-rotado-portrait');
+          tv.style.width = baseW + 'px';
+          tv.style.height = (vh / escala) + 'px';
+          tv.style.transformOrigin = 'top left';
+          tv.style.transform = `scale(${escala})`;
+        }
+      }
+    } else {
       document.querySelectorAll('.pcm-tv-rotado-portrait').forEach(el => {
         el.classList.remove('pcm-tv-rotado-portrait');
         el.style.width = '';
         el.style.height = '';
         el.style.transform = '';
       });
-      return;
     }
-    let tv = btnSalir.parentElement;
-    while (tv && tv !== document.body && getComputedStyle(tv).position !== 'fixed') {
-      tv = tv.parentElement;
-    }
-    if (!tv || tv === document.body) return;
 
-    // Ocultar el boton falso "Cerrar Aviso" si aparecio sobre la TV
-    const btnAviso = document.getElementById('pcm-btn-cerrar-rapido');
-    if (btnAviso) btnAviso.remove();
-
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const isPortrait = vh > vw;
-
-    if (isPortrait) {
-      // Escalar el lienzo de 1280px de TV para que quepa completo en el alto del telefono girado
-      const baseW = 920;
-      const escala = vh / baseW;
-      const altoEscalado = vw / escala;
-      tv.classList.add('pcm-tv-rotado-portrait');
-      tv.style.width = baseW + 'px';
-      tv.style.height = altoEscalado + 'px';
-      tv.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${escala})`;
+    // 2. Subpantallas abiertas al tocar una tarjeta (contienen "Exportar CSV" o "Exportar PDF")
+    const btnCsv = Array.from(document.querySelectorAll('button')).find(b => /Exportar CSV/i.test(b.textContent || '') && b.offsetParent !== null);
+    if (btnCsv) {
+      let subModal = btnCsv.parentElement;
+      while (subModal && subModal !== document.body && getComputedStyle(subModal).position !== 'fixed') {
+        subModal = subModal.parentElement;
+      }
+      if (subModal && subModal !== document.body) {
+        const baseSubW = 880;
+        if (isPortrait) {
+          const escala = vh / baseSubW;
+          subModal.classList.add('pcm-subtv-rotado-portrait');
+          subModal.style.width = baseSubW + 'px';
+          subModal.style.height = (vw / escala) + 'px';
+          subModal.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${escala})`;
+        } else {
+          const escala = vw / baseSubW;
+          subModal.classList.remove('pcm-subtv-rotado-portrait');
+          subModal.style.width = baseSubW + 'px';
+          subModal.style.height = (vh / escala) + 'px';
+          subModal.style.transformOrigin = 'top left';
+          subModal.style.transform = `scale(${escala})`;
+        }
+      }
     } else {
-      // Si el usuario ya giro fisicamente el telefono a horizontal
-      const baseW = 920;
-      const escala = vw / baseW;
-      tv.classList.remove('pcm-tv-rotado-portrait');
-      tv.style.width = baseW + 'px';
-      tv.style.height = (vh / escala) + 'px';
-      tv.style.transformOrigin = 'top left';
-      tv.style.transform = `scale(${escala})`;
+      document.querySelectorAll('.pcm-subtv-rotado-portrait').forEach(el => {
+        el.classList.remove('pcm-subtv-rotado-portrait');
+        el.style.width = '';
+        el.style.height = '';
+        el.style.transform = '';
+      });
     }
   }
 
-  setInterval(ajustarPantallaTvMovil, 500);
+  setInterval(ajustarPantallaTvMovil, 400);
   window.addEventListener('resize', ajustarPantallaTvMovil);
 })();
