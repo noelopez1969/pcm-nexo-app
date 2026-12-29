@@ -14192,7 +14192,7 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 })();
 </script>
 
-  <script src="permisos_v2.js?v=2026-12-29_085036"></script>
+  <script src="permisos_v2.js?v=2026-12-29_085440"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var inputBuscador = document.getElementById('pcm-input-buscador-almacen');
@@ -14386,6 +14386,22 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     window.addEventListener('resize', expandirTvPc);
 })();
+</script>
+<script id="pcm-pdf-movil-bridge">
+window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
+    // Buscar botón Exportar PDF visible en el modal activo y disparar nuestro modal ejecutivo sin popups
+    var modales = Array.from(document.querySelectorAll('div[style*="fixed"]'));
+    for (var i = modales.length - 1; i >= 0; i--) {
+        var btns = modales[i].querySelectorAll('button');
+        for (var j = 0; j < btns.length; j++) {
+            if (/Exportar\s*PDF/i.test(btns[j].textContent || '')) {
+                // Evitar recursión infinita usando evento directo hacia permisos_v2.js
+                btns[j].dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+                return;
+            }
+        }
+    }
+};
 </script>
 </body>
 </html>

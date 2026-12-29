@@ -1009,3 +1009,21 @@ setInterval(() => {
         }
   }, true);
 })();
+// === SOPORTE TACTIL MOVIL PARA EXPORTAR CSV / PDF ===
+(function() {
+    var _ultimoToqueExport = 0;
+    function manejarToqueExport(e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (!btn) return;
+        var txt = (btn.textContent || '').trim();
+        if (!/Exportar\s*(CSV|PDF)/i.test(txt)) return;
+        var ahora = Date.now();
+        if (ahora - _ultimoToqueExport < 400) return;
+        _ultimoToqueExport = ahora;
+        if (e.type === 'touchend') {
+            e.preventDefault();
+            btn.click();
+        }
+    }
+    document.addEventListener('touchend', manejarToqueExport, { passive: false, capture: true });
+})();
