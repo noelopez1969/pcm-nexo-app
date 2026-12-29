@@ -15357,7 +15357,7 @@ window.PCM_TV_TABLA = (function() {
                     var mInt = Math.floor((hrsRest - hInt) * 60);
                     var tagCad = esCad
                         ? '<span style="background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);">&#128308; CADUCADO (+24h)</span>'
-                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || '') + '" data-folio="' + g.folio + '" style="background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:6px;">&#9203; ' + String(hInt).padStart(2,'0') + 'h ' + String(mInt).padStart(2,'0') + 'm 00s</span>';
+                        : '<span class="pcm-vale-countdown" data-ts="' + (g.ts || '') + '" data-folio="' + g.folio + '" style="display:inline-block;min-width:126px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;background:#065f46;color:#a7f3d0;border:1px solid #10b981;font-size:11px;font-weight:800;font-family:monospace;padding:2px 8px;border-radius:4px;margin-left:8px;">&#9203; ' + String(Math.floor(Math.max(0,86400-hrsTrans*3600)/3600)).padStart(2,'0') + 'h ' + String(Math.floor((Math.max(0,86400-hrsTrans*3600)%3600)/60)).padStart(2,'0') + 'm ' + String(Math.floor(Math.max(0,86400-hrsTrans*3600)%60)).padStart(2,'0') + 's</span>';
                     var resArt = g.items.slice(0, 2).map(function(i) { return '<strong>' + i.sku + '</strong> (' + i.desc + ' x' + i.cant + ')'; }).join(' • ');
             var btnAct = esCad
                         ? '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + g.folio + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>'
@@ -15575,7 +15575,7 @@ window.PCM_TV_TABLA = (function() {
         el.style.color = '#fde68a';
         el.style.borderColor = '#f59e0b';
       }
-      el.innerHTML = '&#9203; ' + h + 'h ' + m + 'm ' + s + 's';
+      el.style.display = 'inline-block'; el.style.minWidth = '126px'; el.style.textAlign = 'center'; el.style.fontVariantNumeric = 'tabular-nums'; el.style.whiteSpace = 'nowrap'; el.innerHTML = '&#9203; ' + h + 'h ' + m + 'm ' + s + 's';
     });
   }, 1000);
 })();
