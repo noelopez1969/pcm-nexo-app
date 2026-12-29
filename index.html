@@ -14414,13 +14414,15 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     box-sizing: border-box !important;
 }
 
-.pcm-req-grid-v2 > div {
+.pcm-req-grid-v2 > * {
     width: 100% !important;
+    min-width: 0 !important;
     display: flex !important;
 }
 
 .pcm-tactile-btn {
     width: 100% !important;
+    min-width: 0 !important;
     height: 48px !important;
     min-height: 48px !important;
     max-height: 48px !important;
@@ -14439,15 +14441,17 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease !important;
     box-sizing: border-box !important;
     white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
     color: #ffffff !important;
+}
+
+.pcm-tactile-btn * {
+    color: inherit !important;
 }
 
 .pcm-tactile-slate {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
     border: 1.5px solid #475569 !important;
-    box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(15, 23, 42, 0.16) !important;
+    box-shadow: 0 4px 0 #0f172a, 0 6px 12px rgba(15, 23, 42, 0.18) !important;
 }
 
 .pcm-tactile-blue {
@@ -14477,9 +14481,10 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
         gap: 10px !important;
     }
     .pcm-req-grid-v2 .pcm-tactile-btn {
-        font-size: 13px !important;
-        padding: 0 10px !important;
+        font-size: 12.5px !important;
+        padding: 0 8px !important;
     }
+    .pcm-req-grid-v2 > *:has(.pcm-tactile-tv),
     .pcm-req-grid-v2 .pcm-tactile-tv {
         grid-column: 1 / -1 !important;
         width: 100% !important;
@@ -14496,11 +14501,11 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     }
 
     function aplicarEstiloBotonesReq() {
-        var todos = document.querySelectorAll('button');
+        var controles = document.querySelectorAll('button, label[for]');
         var btnTv = null;
-        for (var i = 0; i < todos.length; i++) {
-            if (/PANTALLA\s*TV/i.test(todos[i].textContent || '')) {
-                btnTv = todos[i];
+        for (var i = 0; i < controles.length; i++) {
+            if (/PANTALLA\s*TV/i.test(controles[i].textContent || '')) {
+                btnTv = controles[i];
                 break;
             }
         }
@@ -14509,34 +14514,34 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
             while (barra && barra.parentElement && barra.querySelectorAll('button').length < 3) {
                 barra = barra.parentElement;
             }
-            if (barra && !barra.classList.contains('pcm-req-grid-v2')) {
-                barra.removeAttribute('style');
+            if (barra) {
+                barra.style.cssText = '';
                 barra.classList.add('pcm-req-grid-v2');
             }
         }
 
-        for (var j = 0; j < todos.length; j++) {
-            var btn = todos[j];
-            var txt = (btn.textContent || '').trim();
+        for (var j = 0; j < controles.length; j++) {
+            var el = controles[j];
+            var txt = (el.textContent || '').trim();
             if (!/Config\. Avanzada|Actualizar|PANTALLA\s*TV|Alta Rápida OT|Cargar CSV Material|Plantilla CSV/i.test(txt)) continue;
 
-            if (!btn.classList.contains('pcm-tactile-btn')) {
-                btn.removeAttribute('style');
-                btn.classList.add('pcm-tactile-btn');
-                if (btn === btnTv || /PANTALLA\s*TV/i.test(txt)) {
-                    btn.classList.add('pcm-tactile-tv');
-                    btn.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
+            if (!el.classList.contains('pcm-tactile-btn')) {
+                el.style.cssText = '';
+                el.classList.add('pcm-tactile-btn');
+                if (el === btnTv || /PANTALLA\s*TV/i.test(txt)) {
+                    el.classList.add('pcm-tactile-tv');
+                    el.innerHTML = '📺 <span>PANTALLA TV 50"</span>';
                 } else if (/Alta Rápida OT/i.test(txt)) {
-                    btn.classList.add('pcm-tactile-blue');
+                    el.classList.add('pcm-tactile-blue');
                 } else {
-                    btn.classList.add('pcm-tactile-slate');
+                    el.classList.add('pcm-tactile-slate');
                 }
             }
 
-            if (!btn.dataset.pcmPressBound) {
-                btn.dataset.pcmPressBound = '1';
-                btn.addEventListener('pointerdown', function() { flashPress(this); });
-                btn.addEventListener('touchstart', function() { flashPress(this); }, { passive: true });
+            if (!el.dataset.pcmPressBound) {
+                el.dataset.pcmPressBound = '1';
+                el.addEventListener('pointerdown', function() { flashPress(this); });
+                el.addEventListener('touchstart', function() { flashPress(this); }, { passive: true });
             }
         }
     }
