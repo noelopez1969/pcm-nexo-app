@@ -15520,5 +15520,65 @@ window.PCM_TV_TABLA = (function() {
     document.addEventListener('click', function(e) { if (e.target && e.target.closest && e.target.closest('#pcm-btn-reportes-tv-alm')) abrirModalRep(); });
 })();
 </script>rn
+<script id="pcm-tv-countdown-global">
+(function() {
+  if (window._pcmGlobalCountdownActive) return;
+  window._pcmGlobalCountdownActive = true;
+  function parseTs(raw) {
+    if (!raw) return NaN;
+    if (/^\d+$/.test(String(raw))) return Number(raw);
+    var d = new Date(raw);
+    if (!isNaN(d.getTime())) return d.getTime();
+    var m = String(raw).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]), Number(m[6] || 0)).getTime();
+    return NaN;
+  }
+  setInterval(function() {
+    document.querySelectorAll('.pcm-vale-countdown').forEach(function(el) {
+      var tsRaw = el.getAttribute('data-ts');
+      var t0 = parseTs(tsRaw);
+      if (isNaN(t0)) {
+        var tr = el.closest('tr');
+        var txtFecha = tr ? tr.innerText : '';
+        var mf = txtFecha.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}):(\d{2})\s*(a\.?\s*m\.?|p\.?\s*m\.?)?/i);
+        if (mf) {
+          var parts = mf[1].split('/');
+          var hh = parseInt(mf[2], 10);
+          var mm = parseInt(mf[3], 10);
+          var ampm = (mf[4] || '').toLowerCase();
+          if (ampm.indexOf('p') !== -1 && hh < 12) hh += 12;
+          if (ampm.indexOf('a') !== -1 && hh === 12) hh = 0;
+          t0 = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]), hh, mm, 0).getTime();
+          el.setAttribute('data-ts', String(t0));
+        }
+      }
+      if (isNaN(t0)) return;
+      var msRest = (t0 + 86400000) - Date.now();
+      if (msRest <= 0) {
+        el.className = '';
+        el.style.cssText = 'background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;margin-left:6px;box-shadow:0 0 8px rgba(220,38,38,0.65);';
+        el.innerHTML = '&#128308; CADUCADO (+24h)';
+        var tr2 = el.closest('tr');
+        var btnSurt = tr2 ? tr2.querySelector('.pcm-btn-surtido-tv') : null;
+        if (btnSurt) {
+          var fol = el.getAttribute('data-folio') || btnSurt.dataset.folio || '';
+          btnSurt.outerHTML = '<button type="button" class="pcm-btn-depurar-tv" data-folio="' + fol + '" style="min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #fca5a5;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(220,38,38,0.45);">&#128465; Depurar Caducado</button>';
+        }
+        return;
+      }
+      var totSeg = Math.floor(msRest / 1000);
+      var h = String(Math.floor(totSeg / 3600)).padStart(2, '0');
+      var m = String(Math.floor((totSeg % 3600) / 60)).padStart(2, '0');
+      var s = String(totSeg % 60).padStart(2, '0');
+      if (totSeg < 3600) {
+        el.style.background = '#78350f';
+        el.style.color = '#fde68a';
+        el.style.borderColor = '#f59e0b';
+      }
+      el.innerHTML = '&#9203; ' + h + 'h ' + m + 'm ' + s + 's';
+    });
+  }, 1000);
+})();
+</script>
 </body>
 </html>
