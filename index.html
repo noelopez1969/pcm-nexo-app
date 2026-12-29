@@ -5349,9 +5349,9 @@ body:has(#portadaSplash:not(.hidden)) main {
         <span id="req-sesion-badge" style="background:#dbeafe; color:#1e40af; padding:0.2rem 0.65rem; border-radius:999px; font-weight:800;">Detectando sesión...</span>
       </div>
     </div>
-    <div class="req-top-btns" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+    <div class="req-top-btns">
       <details class="pcm-adv-menu" style="position:relative;">
-        <summary class="req-btn" style="list-style:none; background:#ffffff; color:#334155; border:1px solid #cbd5e1; display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer;">⚙️ Config. Avanzada ▾</summary>
+        <summary class="req-btn pcm-tactile-btn pcm-tactile-slate">⚙️ Config. Avanzada ▾</summary>
         <div style="position:absolute; right:0; top:calc(100% + 6px); background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; box-shadow:0 12px 28px rgba(15,23,42,0.12); padding:0.55rem; display:flex; flex-direction:column; gap:0.45rem; min-width:245px; z-index:999;">
           <button type="button" class="req-btn" onclick="reqAbrirModalFamilias()" style="background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; text-align:left; width:100%;">👥 Familias / Compradores</button>
           <button type="button" class="req-btn" onclick="reqAbrirModalFolioConfig()" style="background:#f0f9ff; color:#0369a1; border:1px solid #bae6fd; text-align:left; width:100%;">🔢 Folio Inicial</button>
@@ -5393,7 +5393,7 @@ body:has(#portadaSplash:not(.hidden)) main {
       <h3 style="margin:0; font-size:1.05rem; color:#1e293b;">➕ Nueva Requisición por OT / Proyecto</h3>
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
         <button type="button" class="req-btn" onclick="reqToggleAltaOT()" style="background:#f1f5f9; color:#0369a1; border:1px solid #bae6fd; font-size:0.82rem; padding:0.45rem 0.75rem;">➕ Alta Rápida OT / Proyecto</button>
-        <label class="req-btn" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:0.82rem; padding:0.45rem 0.75rem; margin:0; cursor:pointer;">
+        <label class="req-btn" class="pcm-tactile-btn pcm-tactile-slate">
           📥 Cargar CSV Material
           <input type="file" id="req-csv-input" accept=".csv,.txt" onchange="reqImportarCSV(event)" style="display:none;">
         </label>
