@@ -758,112 +758,51 @@ setInterval(() => {
 
 (function() {
   const stTv = document.createElement('style');
-  stTv.id = 'pcm-tv-landscape-fit';
+  stTv.id = 'pcm-tv-pro-all';
   stTv.textContent = `
+    @media (min-width: 951px) {
+      #tv-compras-overlay > div, #tv-compras-overlay [style*="max-width"] {
+        max-width: 95vw !important;
+        width: 95vw !important;
+      }
+      #tv-compras-overlay [style*="grid-template-columns"] { gap: 18px !important; }
+      #tv-compras-overlay [style*="grid-template-columns"] > div { padding: 20px 18px !important; border-radius: 16px !important; }
+      #tv-compras-overlay ~ div[style*="fixed"] > div, #tv-compras-overlay div[style*="fixed"] > div {
+        max-width: 92vw !important;
+        width: 92vw !important;
+        max-height: 90vh !important;
+      }
+    }
     .pcm-tv-rotado-portrait {
-      position: fixed !important;
-      top: 50% !important;
-      left: 50% !important;
-      transform-origin: center center !important;
-      overflow: hidden !important; z-index: 99999 !important;
+      position: fixed !important; top: 50% !important; left: 50% !important;
+      transform-origin: center center !important; overflow: hidden !important; z-index: 99999 !important;
     }
-    .pcm-tv-rotado-portrait > div:first-child,
-    .pcm-tv-rotado-portrait header {
-      padding: 8px 16px !important;
-      margin-bottom: 8px !important;
-    }
-    .pcm-tv-rotado-portrait > div,
-    .pcm-tv-rotado-portrait [style*="max-width"] {
-      max-width: 98% !important;
-      width: 98% !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
-    }
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 10px !important;
-      width: 100% !important;
-    }
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div {
-      padding: 10px 14px !important;
-      min-height: 86px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div div,
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div span {
-      font-size: 1.05rem !important;
-    }
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 2"],
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:2"],
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 3"],
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:3"] {
-      font-size: 2.5rem !important;
-      line-height: 1.05 !important;
-      margin: 4px 0 8px 0 !important;
-    }
-    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div button {
-      font-size: 0.92rem !important;
-      padding: 7px 16px !important;
-      width: 85% !important;
-    }
-    /* Ocultar tabla residual solo en el fondo principal de TV, NO dentro de las subpantallas */
-    .pcm-tv-rotado-portrait table, .pcm-tv-rotado-portrait div[style*="overflow-x"], .pcm-tv-rotado-portrait div[style*="background:#fff"], .pcm-tv-rotado-portrait div[style*="background: #fff"], .pcm-tv-rotado-portrait div[style*="background: white"] {
-      display: none !important;
-    }
-    /* Subpantallas de tarjetas (Requisiciones Autorizadas, Por Autorizar, En Compras, Surtidas) en horizontal 100% ancho */
+    .pcm-tv-rotado-portrait > div:first-child, .pcm-tv-rotado-portrait header { padding: 8px 16px !important; margin-bottom: 8px !important; }
+    .pcm-tv-rotado-portrait > div, .pcm-tv-rotado-portrait [style*="max-width"] { max-width: 98% !important; width: 98% !important; margin: 0 auto !important; }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; width: 100% !important; }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div { padding: 10px 14px !important; min-height: 86px !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 2"], .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:2"], .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size: 3"], .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div [style*="font-size:3"] { font-size: 2.5rem !important; line-height: 1.05 !important; margin: 4px 0 6px 0 !important; }
+    .pcm-tv-rotado-portrait [style*="grid-template-columns"] > div button { font-size: 0.9rem !important; padding: 6px 14px !important; width: 85% !important; }
+    .pcm-tv-rotado-portrait table, .pcm-tv-rotado-portrait div[style*="overflow-x"], .pcm-tv-rotado-portrait div[style*="background:#fff"], .pcm-tv-rotado-portrait div[style*="background: #fff"], .pcm-tv-rotado-portrait div[style*="background: white"] { display: none !important; }
     .pcm-subtv-rotado-portrait {
-      position: fixed !important;
-      top: 50% !important;
-      left: 50% !important;
-      transform-origin: center center !important;
-      z-index: 100020 !important;
-      background: rgba(2, 6, 23, 0.96) !important;
-      display: flex !important;
-      align-items: flex-start !important;
-      justify-content: center !important;
-      padding: 10px !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      box-sizing: border-box !important;
+      position: fixed !important; top: 50% !important; left: 50% !important; transform-origin: center center !important;
+      z-index: 100020 !important; background: rgba(2, 6, 23, 0.97) !important; display: block !important; padding: 12px !important;
+      overflow-y: scroll !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; box-sizing: border-box !important;
     }
-    .pcm-subtv-rotado-portrait > div {
-      width: 98% !important;
-      max-width: 98% !important;
-      max-height: none !important;
-      margin: 0 auto !important;
-      overflow-y: visible !important;
-      overflow-x: hidden !important;
-      box-sizing: border-box !important;
-    }
-    .pcm-subtv-rotado-portrait table {
-      display: table !important;
-      width: 100% !important;
-      min-width: 0 !important;
-      table-layout: auto !important;
-      font-size: 0.85rem !important;
-    }
-    .pcm-subtv-rotado-portrait th,
-    .pcm-subtv-rotado-portrait td {
-      padding: 8px 6px !important;
-      white-space: normal !important;
-    }
+    .pcm-subtv-rotado-portrait > div { width: 98% !important; max-width: 98% !important; height: auto !important; max-height: none !important; margin: 0 auto 30px auto !important; overflow: visible !important; }
+    .pcm-subtv-rotado-portrait table { display: table !important; width: 100% !important; min-width: 0 !important; font-size: 0.85rem !important; }
+    .pcm-subtv-rotado-portrait th, .pcm-subtv-rotado-portrait td { padding: 8px 6px !important; white-space: normal !important; }
   `;
   document.head.appendChild(stTv);
 
-  function ajustarPantallaTvMovil() { const bAv = document.getElementById("pcm-btn-cerrar-rapido"); if (bAv) bAv.remove();
+  function ajustarPantallaTvMovil() {
+    const bAv = document.getElementById('pcm-btn-cerrar-rapido');
+    if (bAv) bAv.remove();
     if (window.innerWidth > 950) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const isPortrait = vh > vw;
+    const vw = window.innerWidth, vh = window.innerHeight, isPortrait = vh > vw;
 
-    // 1. Subpantallas abiertas al tocar una tarjeta (buscando boton Exportar CSV visible)
     const btnCsv = Array.from(document.querySelectorAll('button')).find(b => /Exportar CSV/i.test(b.textContent || '') && b.offsetParent !== null);
     if (btnCsv) {
-      // Subir hasta el overlay oscuro de ese modal (justo antes de body o de la TV)
       let cardBox = btnCsv.closest('div[style*="border-radius"]');
       let subOverlay = cardBox ? cardBox.parentElement : null;
       if (subOverlay && subOverlay !== document.body) {
@@ -886,20 +825,14 @@ setInterval(() => {
       return;
     } else {
       document.querySelectorAll('.pcm-subtv-rotado-portrait').forEach(el => {
-        el.classList.remove('pcm-subtv-rotado-portrait');
-        el.style.width = '';
-        el.style.height = '';
-        el.style.transform = '';
+        el.classList.remove('pcm-subtv-rotado-portrait'); el.style.width = ''; el.style.height = ''; el.style.transform = '';
       });
     }
 
-    // 2. Pantalla principal TV (buscando boton SALIR TV)
     const btnSalir = Array.from(document.querySelectorAll('button')).find(b => /SALIR TV|Salir TV/i.test(b.textContent || '') && b.offsetParent !== null);
     if (btnSalir) {
       let tv = btnSalir.parentElement;
-      while (tv && tv !== document.body && getComputedStyle(tv).position !== 'fixed') {
-        tv = tv.parentElement;
-      }
+      while (tv && tv !== document.body && getComputedStyle(tv).position !== 'fixed') tv = tv.parentElement;
       if (tv && tv !== document.body) {
         const baseW = 940;
         if (isPortrait) {
@@ -919,14 +852,160 @@ setInterval(() => {
       }
     } else {
       document.querySelectorAll('.pcm-tv-rotado-portrait').forEach(el => {
-        el.classList.remove('pcm-tv-rotado-portrait');
-        el.style.width = '';
-        el.style.height = '';
-        el.style.transform = '';
+        el.classList.remove('pcm-tv-rotado-portrait'); el.style.width = ''; el.style.height = ''; el.style.transform = '';
       });
     }
   }
-
   setInterval(ajustarPantallaTvMovil, 350);
   window.addEventListener('resize', ajustarPantallaTvMovil);
+})();
+
+(function() {
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    const txt = btn.textContent || '';
+    if (!/Exportar CSV|Exportar PDF/i.test(txt)) return;
+
+    const modal = btn.closest('div[style*="border-radius"]') || btn.parentElement?.parentElement;
+    const tabla = modal ? modal.querySelector('table') : null;
+    if (!tabla) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const tituloEl = modal.querySelector('h2, h3, div');
+    const titulo = (tituloEl ? tituloEl.textContent.trim() : 'Reporte_PCM').replace(/[^\w\s-]/g, '').trim() || 'Reporte_PCM';
+    const filas = Array.from(tabla.querySelectorAll('tr'));
+
+    if (/Exportar CSV/i.test(txt)) {
+      const csvRows = filas.map(tr => {
+        const celdas = Array.from(tr.querySelectorAll('th, td'));
+        const utiles = celdas.length > 1 ? celdas.slice(0, -1) : celdas;
+        return utiles.map(td => '"' + td.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"').join(',');
+      });
+      const blob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = titulo.replace(/\s+/g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+                    } else if (/Exportar PDF/i.test(txt)) {
+            const prevPrint = document.getElementById('pcm-pdf-preview-modal');
+            if (prevPrint) prevPrint.remove();
+            const tituloLimpio = (titulo || 'REPORTE OPERATIVO').replace(/Exportar\s*CSV/gi, '').replace(/Exportar\s*PDF/gi, '').replace(/\s+/g, ' ').trim();
+            const fechaImp = new Date().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+            const logoSvg = '<svg width="175" height="115" viewBox="0 0 360 240" xmlns="http://w3.org" shape-rendering="geometricPrecision" style="display:block;"><path d="M52,96 C50,62 84,26 146,16 C204,7 268,26 306,56 C276,42 238,35 198,38 C236,48 258,72 250,96 C241,122 194,136 142,126 C125,123 111,117 101,111 C138,119 188,112 206,92 C219,77 206,57 172,50 C136,43 96,57 90,78 C87,88 92,96 102,101 L52,96 Z" fill="#D51F26"/><ellipse cx="160" cy="80" rx="28" ry="17" transform="rotate(-4 160 80)" fill="#181818"/><g fill="#181818"><path d="M22,226 L44,142 L112,142 C136,142 148,154 143,174 C138,194 121,206 96,206 L64,206 L59,226 Z M71,182 L92,182 C102,182 108,178 110,171 C111,165 107,162 98,162 L76,162 Z"/><path d="M214,168 C208,163 200,160 190,160 C172,160 160,170 157,184 C154,198 164,208 182,208 C192,208 201,205 208,200 L203,222 C194,226 183,228 171,228 C136,228 116,210 122,184 C128,158 156,140 192,140 C205,140 216,142 224,146 Z"/><path d="M212,226 L232,142 L268,142 L276,188 L304,142 L340,142 L320,226 L290,226 L302,175 L273,222 L256,222 L249,175 L237,226 Z"/></g></svg>';
+
+            const tablaClon = tabla.cloneNode(true);
+            tablaClon.querySelectorAll('tr').forEach(tr => {
+                if (tr.lastElementChild && /Ver|Detalle|Acci|Contenido/i.test(tr.lastElementChild.textContent.trim())) tr.lastElementChild.remove();
+            });
+            tablaClon.removeAttribute('style');
+            tablaClon.querySelectorAll('th, td, tr, thead, tbody').forEach(el => el.removeAttribute('style'));
+            tablaClon.className = 'pcm-exec-table';
+            const totalFilas = tablaClon.querySelectorAll('tbody tr').length || Math.max(0, tablaClon.querySelectorAll('tr').length - 1);
+
+            const printOverlay = document.createElement('div');
+            printOverlay.id = 'pcm-pdf-preview-modal';
+            printOverlay.style.cssText = 'position:fixed;inset:0;z-index:200000;background:#e2e8f0;color:#0f172a;overflow-y:auto;padding:24px 16px;font-family:"Segoe UI",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;';
+            printOverlay.innerHTML = `
+                <style id="pcm-official-print-css">
+                    @page { size: landscape; margin: 9mm; }
+                    @media print {
+                        body > *:not(#pcm-pdf-preview-modal) { display: none !important; }
+                        #pcm-pdf-preview-modal { position: static !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
+                        .pcm-no-print { display: none !important; }
+                        .pcm-exec-sheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+                    }
+                    .pcm-exec-sheet { max-width: 1160px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 20px 50px rgba(15,23,42,0.18); overflow: hidden; border: 1px solid #cbd5e1; }
+                    .pcm-ribbon-top { height: 9px; background: linear-gradient(90deg, #D51F26 0%, #991b1b 32%, #1e293b 68%, #0f172a 100%); }
+                    .pcm-exec-body { padding: 22px 28px 26px; }
+                    .pcm-exec-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 16px; border-bottom: 2px solid #e2e8f0; }
+                    .pcm-exec-center { flex: 1; text-align: center; }
+                    .pcm-badge-doc { display: inline-block; background: #fef2f2; color: #D51F26; border: 1px solid #fecaca; font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; margin-bottom: 6px; }
+                    .pcm-exec-center h2 { margin: 0; font-size: 22px; font-weight: 900; color: #0f172a; text-transform: uppercase; }
+                    .pcm-exec-center p { margin: 5px 0 0; font-size: 12px; color: #475569; font-weight: 600; }
+                    .pcm-infor-card { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; }
+                    .pcm-logo-infor { width: 72px; height: 72px; background: linear-gradient(135deg, #D51F26, #b91c1c); color: #fff; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; border-radius: 10px; box-shadow: 0 6px 14px rgba(213,31,38,0.28); }
+                    .pcm-infor-tag { font-size: 9.5px; font-weight: 800; color: #64748b; letter-spacing: 0.8px; text-transform: uppercase; }
+                    .pcm-kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0 18px; }
+                    .pcm-kpi-pill { background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); border: 1px solid #cbd5e1; border-left: 4px solid #0f172a; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+                    .pcm-kpi-pill.accent-red { border-left-color: #D51F26; }
+                    .pcm-kpi-pill.accent-blue { border-left-color: #0f172a; }
+                    .pcm-kpi-lbl { font-size: 10.5px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+                    .pcm-kpi-val { font-size: 15px; font-weight: 900; color: #0f172a; }
+                    .pcm-exec-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+                    .pcm-exec-table th { background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%) !important; color: #fff !important; font-weight: 800; font-size: 11px; padding: 11px 12px; text-align: left; border-bottom: 3px solid #D51F26; text-transform: uppercase; }
+                    .pcm-exec-table td { border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; padding: 10px 12px; font-size: 12px; font-weight: 600; color: #1e293b; background: #fff; vertical-align: middle; }
+                    .pcm-exec-table tr:nth-child(even) td { background: #f8fafc !important; }
+                    .pcm-exec-table td:first-child { font-weight: 800; color: #64748b; text-align: center; width: 42px; }
+                    .pcm-exec-table td:nth-child(2) { font-family: Arial, Helvetica, sans-serif !important; font-size: 13px !important; font-weight: 700 !important; color: #0f172a !important; letter-spacing: 0.5px !important; white-space: nowrap !important; }
+                    .pcm-sign-grid { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+                    .pcm-sign-card { border: 1.5px solid #cbd5e1; border-top: 3.5px solid #0f172a; border-radius: 10px; padding: 12px 16px 14px; background: linear-gradient(180deg, #fff 0%, #f8fafc 100%); }
+                    .pcm-sign-card.gerencia { border-top-color: #D51F26; }
+                    .pcm-sign-role { font-size: 10px; font-weight: 900; color: #0f172a; text-transform: uppercase; display: flex; justify-content: space-between; }
+                    .pcm-sign-card.gerencia .pcm-sign-role { color: #D51F26; }
+                    .pcm-sign-space { height: 54px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; letter-spacing: 3px; color: rgba(148,163,184,0.28); }
+                    .pcm-sign-line { border-top: 1.5px solid #334155; padding-top: 6px; display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: #475569; }
+                    .pcm-exec-footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #64748b; }
+                </style>
+                <div class="pcm-no-print" style="max-width:1160px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 20px rgba(15,23,42,0.25);">
+                    <div style="font-size:13px;font-weight:700;">📄 Vista Previa Ejecutiva PCM · Lista para firmar o exportar en horizontal</div>
+                    <div style="display:flex;gap:10px;">
+                        <button type="button" onclick="window.print()" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;padding:10px 18px;border-radius:9px;font-weight:800;cursor:pointer;">🖨️ Guardar PDF / Imprimir</button>
+                        <button type="button" onclick="document.getElementById('pcm-pdf-preview-modal').remove()" style="background:linear-gradient(135deg,#b91c1c,#dc2626);color:#fff;border:none;padding:10px 18px;border-radius:9px;font-weight:800;cursor:pointer;">✕ Cerrar</button>
+                    </div>
+                </div>
+                <div class="pcm-exec-sheet">
+                    <div class="pcm-ribbon-top"></div>
+                    <div class="pcm-exec-body">
+                        <div class="pcm-exec-header">
+                            <div>${logoSvg}</div>
+                            <div class="pcm-exec-center">
+                                <div class="pcm-badge-doc">Control Operativo y Suministros · PCMNEXO</div>
+                                <h2>${tituloLimpio}</h2>
+                                <p>Papeles y Conversiones de México S.A. de C.V. &nbsp;•&nbsp; Planta Papel Guadalupe, N.L.</p>
+                            </div>
+                            <div class="pcm-infor-card">
+                                <div class="pcm-logo-infor">infor</div>
+                                <div class="pcm-infor-tag">ERP EAM / MRO</div>
+                            </div>
+                        </div>
+                        <div class="pcm-kpi-strip">
+                            <div class="pcm-kpi-pill accent-blue"><span class="pcm-kpi-lbl">Registros en Reporte</span><span class="pcm-kpi-val">${totalFilas} Folios</span></div>
+                            <div class="pcm-kpi-pill"><span class="pcm-kpi-lbl">Fecha y Hora de Emisión</span><span class="pcm-kpi-val">${fechaImp}</span></div>
+                            <div class="pcm-kpi-pill accent-red"><span class="pcm-kpi-lbl">Estatus de Documento</span><span class="pcm-kpi-val">PARA AUTORIZACIÓN</span></div>
+                        </div>
+                        <div id="pcm-pdf-table-slot"></div>
+                        <div class="pcm-sign-grid">
+                            <div class="pcm-sign-card">
+                                <div class="pcm-sign-role"><span>1. Elaboró / Solicitante</span><span>✎</span></div>
+                                <div class="pcm-sign-space">FIRMA</div>
+                                <div class="pcm-sign-line"><span>Nombre y Firma</span><span>Fecha: ___/___/26</span></div>
+                            </div>
+                            <div class="pcm-sign-card gerencia">
+                                <div class="pcm-sign-role"><span>2. Autorizó / Gerencia</span><span>★</span></div>
+                                <div class="pcm-sign-space">AUTORIZADO</div>
+                                <div class="pcm-sign-line"><span>Firma Gerencia de Planta</span><span>Fecha: ___/___/26</span></div>
+                            </div>
+                            <div class="pcm-sign-card">
+                                <div class="pcm-sign-role"><span>3. Validó / Compras y Almacén</span><span>✓</span></div>
+                                <div class="pcm-sign-space">SELLO / FIRMA</div>
+                                <div class="pcm-sign-line"><span>Nombre y Firma</span><span>Fecha: ___/___/26</span></div>
+                            </div>
+                        </div>
+                        <div class="pcm-exec-footer">
+                            <span>DOCUMENTO CONTROLADO · PAPELES Y CONVERSIONES DE MÉXICO S.A. DE C.V.</span>
+                            <span>SISTEMA INTEGRAL PCMNEXO v20.0</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            printOverlay.querySelector('#pcm-pdf-table-slot').appendChild(tablaClon);
+            document.body.appendChild(printOverlay);
+        }
+  }, true);
 })();

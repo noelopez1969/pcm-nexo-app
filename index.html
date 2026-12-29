@@ -14107,7 +14107,7 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
     clon.querySelectorAll('*').forEach(el => el.removeAttribute('style'));
     tablaHtml = clon.outerHTML;
   }
-  const logoSvg = '<svg width="110" height="68" viewBox="0 0 220 145" xmlns="http://w3.org" style="background:#fff;display:block;"><path d="M58,64 C40,65 36,45 55,30 C82,11 142,10 175,30 C186,37 192,45 194,50 C182,40 164,33 142,32 C158,39 167,50 163,62 C158,77 125,88 86,82 C76,80 68,77 63,74 C88,78 126,74 139,60 C148,50 140,37 117,33 C92,29 66,37 61,50 C59,56 62,61 67,63 Z" fill="#D31E29"/><ellipse cx="106" cy="54" rx="18" ry="11" fill="#1A1A1A"/><text x="110" y="132" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="56" letter-spacing="-1.5" fill="#1A1A1A">PCM</text></svg>';
+  const logoSvg = '<svg width="175" height="115" viewBox="0 0 360 240" xmlns="http://w3.org" shape-rendering="geometricPrecision" style="background:#fff;display:block;"><path d="M52,96 C50,62 84,26 146,16 C204,7 268,26 306,56 C276,42 238,35 198,38 C236,48 258,72 250,96 C241,122 194,136 142,126 C125,123 111,117 101,111 C138,119 188,112 206,92 C219,77 206,57 172,50 C136,43 96,57 90,78 C87,88 92,96 102,101 L52,96 Z" fill="#D51F26"/><ellipse cx="160" cy="80" rx="28" ry="17" transform="rotate(-4 160 80)" fill="#181818"/><g fill="#181818"><path d="M22,226 L44,142 L112,142 C136,142 148,154 143,174 C138,194 121,206 96,206 L64,206 L59,226 Z M71,182 L92,182 C102,182 108,178 110,171 C111,165 107,162 98,162 L76,162 Z"/><path d="M214,168 C208,163 200,160 190,160 C172,160 160,170 157,184 C154,198 164,208 182,208 C192,208 201,205 208,200 L203,222 C194,226 183,228 171,228 C136,228 116,210 122,184 C128,158 156,140 192,140 C205,140 216,142 224,146 Z"/><path d="M212,226 L232,142 L268,142 L276,188 L304,142 L340,142 L320,226 L290,226 L302,175 L273,222 L256,222 L249,175 L237,226 Z"/></g></svg>';
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>PCM — ' + tituloPantalla + '</title><style>'
     + '@page{size:landscape;margin:10mm;}'
     + '*{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;box-sizing:border-box;}'
@@ -14192,7 +14192,7 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 })();
 </script>
 
-  <script src="permisos_v2.js?v=20261228tvpro"></script>
+  <script src="permisos_v2.js?v=2026-12-29_085036"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var inputBuscador = document.getElementById('pcm-input-buscador-almacen');
@@ -14269,6 +14269,122 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('resize', ajustarBuscadorMovil);
     setTimeout(ajustarBuscadorMovil, 800);
     setTimeout(ajustarBuscadorMovil, 2000);
+})();
+</script>
+<style id="pcm-tv50-pc-fullwidth">
+@media (min-width: 769px) {
+    /* 1. Contenedor principal de TV 50" a pantalla completa sin márgenes negros */
+    #tv-compras-overlay {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        left: 0 !important;
+        right: 0 !important;
+        padding: 18px 28px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Expandir cualquier contenedor interno que limite el ancho (max-width) */
+    #tv-compras-overlay > div,
+    #tv-compras-overlay .tv-container,
+    #tv-compras-overlay .tv-inner,
+    #tv-compras-overlay [class*="container"],
+    #tv-compras-overlay [class*="wrapper"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 2. Cuadrícula de los 4 KPIs ocupando el 100% del ancho */
+    #tv-compras-overlay .tv-kpi-grid,
+    #tv-compras-overlay .req-kpi-grid,
+    #tv-compras-overlay [id*="kpi"],
+    #tv-compras-overlay [class*="kpi-grid"] {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 18px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    #tv-compras-overlay .tv-kpi-card,
+    #tv-compras-overlay .req-kpi-card,
+    #tv-compras-overlay [class*="kpi-card"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 3. Barra de AVANCE GLOBAL al 100% de ancho */
+    #tv-compras-overlay [id*="avance"],
+    #tv-compras-overlay [class*="avance"],
+    #tv-compras-overlay [class*="progress"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 4. Tabla inferior alineada de extremo a extremo */
+    #tv-compras-overlay table {
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+
+    #tv-compras-overlay thead th,
+    #tv-compras-overlay tbody td {
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Proporciones de columnas para 6 columnas estándar de TV Compras */
+    #tv-compras-overlay table th:nth-child(1),
+    #tv-compras-overlay table td:nth-child(1) { width: 16% !important; text-align: left !important; }
+    #tv-compras-overlay table th:nth-child(2),
+    #tv-compras-overlay table td:nth-child(2) { width: 24% !important; text-align: left !important; }
+    #tv-compras-overlay table th:nth-child(3),
+    #tv-compras-overlay table td:nth-child(3) { width: 20% !important; text-align: left !important; }
+    #tv-compras-overlay table th:nth-child(4),
+    #tv-compras-overlay table td:nth-child(4) { width: 10% !important; text-align: center !important; }
+    #tv-compras-overlay table th:nth-child(5),
+    #tv-compras-overlay table td:nth-child(5) { width: 16% !important; text-align: center !important; }
+    #tv-compras-overlay table th:nth-child(6),
+    #tv-compras-overlay table td:nth-child(6) { width: 14% !important; text-align: right !important; }
+}
+</style>
+<script id="pcm-tv50-pc-js">
+(function() {
+    function expandirTvPc() {
+        var tv = document.getElementById('tv-compras-overlay');
+        if (!tv || window.innerWidth <= 768) return;
+
+        // Quitar cualquier maxWidth en línea dentro del overlay de TV en PC
+        tv.style.setProperty('width', '100vw', 'important');
+        tv.style.setProperty('max-width', '100vw', 'important');
+        tv.querySelectorAll('div, section, header, table').forEach(function(el) {
+            if (el.style && el.style.maxWidth && el.style.maxWidth !== '100%') {
+                el.style.setProperty('max-width', '100%', 'important');
+                el.style.setProperty('width', '100%', 'important');
+            }
+        });
+    }
+
+    // Observar cuando se abre o actualiza el contenido dinámico de #tv-compras-overlay
+    var obs = new MutationObserver(function() { expandirTvPc(); });
+    window.addEventListener('DOMContentLoaded', function() {
+        var tv = document.getElementById('tv-compras-overlay');
+        if (tv) {
+            obs.observe(tv, { attributes: true, childList: true, subtree: true });
+            expandirTvPc();
+        }
+    });
+    window.addEventListener('resize', expandirTvPc);
 })();
 </script>
 </body>
