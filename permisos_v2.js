@@ -769,13 +769,11 @@ setInterval(() => {
       overflow-x: hidden !important;
       z-index: 99999 !important;
     }
-    /* Encabezado superior compacto en una sola linea */
     .pcm-tv-rotado-portrait > div:first-child,
     .pcm-tv-rotado-portrait header {
       padding: 8px 16px !important;
       margin-bottom: 8px !important;
     }
-    /* Expandir contenedor central y las 4 tarjetas al maximo ancho como en la imagen 1 */
     .pcm-tv-rotado-portrait > div,
     .pcm-tv-rotado-portrait [style*="max-width"] {
       max-width: 98% !important;
@@ -814,25 +812,47 @@ setInterval(() => {
       padding: 7px 16px !important;
       width: 85% !important;
     }
-    /* Ocultar tabla residual inferior de la pantalla principal TV */
-    .pcm-tv-rotado-portrait table,
-    .pcm-tv-rotado-portrait div[style*="overflow-x"] {
+    /* Ocultar tabla residual solo en el fondo principal de TV, NO dentro de las subpantallas */
+    .pcm-tv-rotado-portrait > div > div > table,
+    .pcm-tv-rotado-portrait > div > div > div[style*="overflow-x"] {
       display: none !important;
     }
-    /* Subpantallas de cada tarjeta (Exportar CSV / PDF) tambien giradas en panoramico */
+    /* Subpantallas de tarjetas (Requisiciones Autorizadas, Por Autorizar, En Compras, Surtidas) en horizontal 100% ancho */
     .pcm-subtv-rotado-portrait {
       position: fixed !important;
       top: 50% !important;
       left: 50% !important;
       transform-origin: center center !important;
-      z-index: 100010 !important;
-      overflow: auto !important;
+      z-index: 100020 !important;
+      background: rgba(2, 6, 23, 0.96) !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      padding: 10px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      box-sizing: border-box !important;
     }
     .pcm-subtv-rotado-portrait > div {
-      max-width: 98% !important;
       width: 98% !important;
-      max-height: 94% !important;
-      overflow: auto !important;
+      max-width: 98% !important;
+      max-height: none !important;
+      margin: 0 auto !important;
+      overflow-y: visible !important;
+      overflow-x: hidden !important;
+      box-sizing: border-box !important;
+    }
+    .pcm-subtv-rotado-portrait table {
+      display: table !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      table-layout: auto !important;
+      font-size: 0.85rem !important;
+    }
+    .pcm-subtv-rotado-portrait th,
+    .pcm-subtv-rotado-portrait td {
+      padding: 8px 6px !important;
+      white-space: normal !important;
     }
   `;
   document.head.appendChild(stTv);
@@ -843,7 +863,40 @@ setInterval(() => {
     const vh = window.innerHeight;
     const isPortrait = vh > vw;
 
-    // 1. Pantalla principal TV (buscando boton SALIR TV)
+    // 1. Subpantallas abiertas al tocar una tarjeta (buscando boton Exportar CSV visible)
+    const btnCsv = Array.from(document.querySelectorAll('button')).find(b => /Exportar CSV/i.test(b.textContent || '') && b.offsetParent !== null);
+    if (btnCsv) {
+      // Subir hasta el overlay oscuro de ese modal (justo antes de body o de la TV)
+      let cardBox = btnCsv.closest('div[style*="border-radius"]');
+      let subOverlay = cardBox ? cardBox.parentElement : null;
+      if (subOverlay && subOverlay !== document.body) {
+        const baseSubW = 900;
+        if (isPortrait) {
+          const escala = vh / baseSubW;
+          subOverlay.classList.add('pcm-subtv-rotado-portrait');
+          subOverlay.style.width = baseSubW + 'px';
+          subOverlay.style.height = (vw / escala) + 'px';
+          subOverlay.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${escala})`;
+        } else {
+          const escala = vw / baseSubW;
+          subOverlay.classList.remove('pcm-subtv-rotado-portrait');
+          subOverlay.style.width = baseSubW + 'px';
+          subOverlay.style.height = (vh / escala) + 'px';
+          subOverlay.style.transformOrigin = 'top left';
+          subOverlay.style.transform = `scale(${escala})`;
+        }
+      }
+      return;
+    } else {
+      document.querySelectorAll('.pcm-subtv-rotado-portrait').forEach(el => {
+        el.classList.remove('pcm-subtv-rotado-portrait');
+        el.style.width = '';
+        el.style.height = '';
+        el.style.transform = '';
+      });
+    }
+
+    // 2. Pantalla principal TV (buscando boton SALIR TV)
     const btnSalir = Array.from(document.querySelectorAll('button')).find(b => /SALIR TV|Salir TV/i.test(b.textContent || '') && b.offsetParent !== null);
     if (btnSalir) {
       let tv = btnSalir.parentElement;
@@ -875,41 +928,8 @@ setInterval(() => {
         el.style.transform = '';
       });
     }
-
-    // 2. Subpantallas abiertas al tocar una tarjeta (contienen "Exportar CSV" o "Exportar PDF")
-    const btnCsv = Array.from(document.querySelectorAll('button')).find(b => /Exportar CSV/i.test(b.textContent || '') && b.offsetParent !== null);
-    if (btnCsv) {
-      let subModal = btnCsv.parentElement;
-      while (subModal && subModal !== document.body && getComputedStyle(subModal).position !== 'fixed') {
-        subModal = subModal.parentElement;
-      }
-      if (subModal && subModal !== document.body) {
-        const baseSubW = 880;
-        if (isPortrait) {
-          const escala = vh / baseSubW;
-          subModal.classList.add('pcm-subtv-rotado-portrait');
-          subModal.style.width = baseSubW + 'px';
-          subModal.style.height = (vw / escala) + 'px';
-          subModal.style.transform = `translate(-50%, -50%) rotate(90deg) scale(${escala})`;
-        } else {
-          const escala = vw / baseSubW;
-          subModal.classList.remove('pcm-subtv-rotado-portrait');
-          subModal.style.width = baseSubW + 'px';
-          subModal.style.height = (vh / escala) + 'px';
-          subModal.style.transformOrigin = 'top left';
-          subModal.style.transform = `scale(${escala})`;
-        }
-      }
-    } else {
-      document.querySelectorAll('.pcm-subtv-rotado-portrait').forEach(el => {
-        el.classList.remove('pcm-subtv-rotado-portrait');
-        el.style.width = '';
-        el.style.height = '';
-        el.style.transform = '';
-      });
-    }
   }
 
-  setInterval(ajustarPantallaTvMovil, 400);
+  setInterval(ajustarPantallaTvMovil, 350);
   window.addEventListener('resize', ajustarPantallaTvMovil);
 })();
