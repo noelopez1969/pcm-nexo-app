@@ -1638,6 +1638,66 @@
   }
   .pcm-demo-accordion summary::-webkit-details-marker { display: none; }
 </style>
+<style id="pcm-fix-buscador-movil">
+@media (max-width: 640px) {
+    /* Contenedor padre del input de búsqueda */
+    #pcm-input-buscador-almacen {
+        flex: 1 1 calc(100% - 56px) !important;
+        min-width: 0 !important;
+        width: auto !important;
+        height: 46px !important;
+        font-size: 16px !important;
+        padding: 10px 14px !important;
+        border-radius: 10px !important;
+    }
+
+    /* Permitir que los elementos de esa fila se acomoden en 2 niveles */
+    #pcm-input-buscador-almacen:parent,
+    div:has(> #pcm-input-buscador-almacen) {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        align-items: center !important;
+    }
+
+    /* Botón micrófono cuadrado y cómodo a la derecha del input */
+    #pcm-btn-voz-almacen,
+    div:has(> #pcm-input-buscador-almacen) > button:first-of-type {
+        flex: 0 0 46px !important;
+        width: 46px !important;
+        height: 46px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 10px !important;
+    }
+
+    /* Botón "Pantalla Búsqueda" abajo al 100% de ancho */
+    #pcm-btn-pantalla-completa-busqueda {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        height: 44px !important;
+        margin-top: 2px !important;
+        justify-content: center !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    }
+
+    /* Botones de selección de almacén equilibrados */
+    #pcm-btn-almacen-general,
+    #pcm-btn-almacen-alterno {
+        min-height: 48px !important;
+        font-size: 13.5px !important;
+        line-height: 1.2 !important;
+        padding: 8px 10px !important;
+        border-radius: 10px !important;
+    }
+}
+</style>
 </head>
 <body>
 <script>
@@ -14133,6 +14193,34 @@ window.pcmImprimirSolicitudPDF = function(listaFolios, subtitulo, tablaRef) {
 </script>
 
   <script src="permisos_v2.js?v=20261228tvpro"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var inputBuscador = document.getElementById('pcm-input-buscador-almacen');
+    var btnGeneral = document.getElementById('pcm-btn-almacen-general');
+
+    if (inputBuscador) {
+        inputBuscador.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                setTimeout(function() { inputBuscador.value = ''; }, 400);
+            }
+        });
+    }
+
+    document.querySelectorAll('button').forEach(function(btn) {
+        if (btn.textContent && btn.textContent.indexOf('Buscador Maestro') !== -1) {
+            btn.addEventListener('click', function() {
+                window.PCM_ALMACEN_ACTIVO = 'GENERAL';
+                if (btnGeneral) btnGeneral.click();
+                if (inputBuscador) {
+                    inputBuscador.value = '';
+                    inputBuscador.focus();
+                    inputBuscador.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        }
+    });
+});
+</script>
 </body>
 </html>
 
