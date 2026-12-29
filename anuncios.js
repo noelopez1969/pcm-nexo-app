@@ -1,3 +1,34 @@
+// === CONTROL BLINDADO DE AVISOS VISTOS (UNA SOLA VEZ POR DISPOSITIVO) ===
+const PCM_AVISOS_KEY = 'pcm_anuncios_vistos_ids_v1';
+function _pcmGetVistosSet() {
+    const s = new Set();
+    try {
+        const a = JSON.parse(localStorage.getItem(PCM_AVISOS_KEY) || '[]');
+        if (Array.isArray(a)) a.forEach(x => s.add(String(x)));
+    } catch (e) {}
+    try {
+        const b = JSON.parse(sessionStorage.getItem(PCM_AVISOS_KEY) || '[]');
+        if (Array.isArray(b)) b.forEach(x => s.add(String(x)));
+    } catch (e) {}
+    try {
+        const m = document.cookie.match(new RegExp('(^| )' + PCM_AVISOS_KEY + '=([^;]+)'));
+        if (m) decodeURIComponent(m[2]).split(',').filter(Boolean).forEach(x => s.add(String(x)));
+    } catch (e) {}
+    return s;
+}
+function _pcmSaveVistoId(id) {
+    if (id === undefined || id === null) return;
+    const s = _pcmGetVistosSet();
+    s.add(String(id));
+    const arr = Array.from(s);
+    const json = JSON.stringify(arr);
+    try { localStorage.setItem(PCM_AVISOS_KEY, json); } catch (e) {}
+    try { sessionStorage.setItem(PCM_AVISOS_KEY, json); } catch (e) {}
+    try {
+        const exp = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+        document.cookie = `${PCM_AVISOS_KEY}=${encodeURIComponent(arr.join(','))}; expires=${exp}; path=/; SameSite=Lax`;
+    } catch (e) {}
+}
 (function() {
   if (window.__pcmAnunciosIniciado) return;
   window.__pcmAnunciosIniciado = true;
@@ -98,201 +129,7 @@
   }
 
   function getVistosIds() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-    catch (e) { return window.__pcmVistosMem || []; }
-  }
-
-  function marcarVisto(id) {
-    try {
-      const vistos = getVistosIds();
-      if (!vistos.includes(id)) {
-        vistos.push(id);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(vistos));
-      }
-    } catch (e) {
-      window.__pcmVistosMem = window.__pcmVistosMem || [];
-      if (!window.__pcmVistosMem.includes(id)) window.__pcmVistosMem.push(id);
-    }
-  }
-  function generarWavAlertaUrl() {
-    if (window.__pcmWavAlertUrl) return window.__pcmWavAlertUrl;
-    const sampleRate = 22050;
-    const duration = 0.55;
-    const numSamples = Math.floor(sampleRate * duration);
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-    writeStr(0, 'RIFF');
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeStr(8, 'WAVE');
-    writeStr(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, 'data');
-    view.setUint32(40, numSamples * 2, true);
-    for (let i = 0; i < numSamples; i++) {
-      const t = i / sampleRate;
-      const freq = t < 0.18 ? 987.77 : (t < 0.36 ? 1318.51 : 987.77);
-      const env = Math.sin(Math.PI * ((t % 0.18) / 0.18));
-      const sample = Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * freq * t) * env * 0.85));
-      view.setInt16(44 + i * 2, sample * 32767, true);
-    }
-    window.__pcmWavAlertUrl = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-    return window.__pcmWavAlertUrl;
-  }
-
-  function tocarAlertaMovil() {
-    if (_sonidoSilenciado || !_avisoActivo) return;
-    try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
-    try {
-      const wavUrl = generarWavAlertaUrl();
-      if (!window.__pcmHtmlAudio) {
-        window.__pcmHtmlAudio = new Audio(wavUrl);
-        window.__pcmHtmlAudio.volume = 1.0;
-      }
-      window.__pcmHtmlAudio.currentTime = 0;
-      window.__pcmHtmlAudio.play().catch(() => {});
-    } catch (e) {}
-  }
-
-  function iniciarAlertaSonora() {
-    _sonidoSilenciado = false;
-    tocarAlertaMovil();
-    clearInterval(_beepTimer);
-    _beepTimer = setInterval(tocarAlertaMovil, 1500);
-  }
-
-  function detenerAlertaSonora() {
-    _sonidoSilenciado = true;
-    clearInterval(_beepTimer);
-    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
-  }
-
-  function mostrarSecuenciaAnuncios(cola, indice) {
-    const prev = document.getElementById('pcm-aviso-overlay-fullscreen');
-    if (prev) prev.remove();
-
-    if (!cola || indice >= cola.length) {
-      _avisoActivo = false;
-      detenerAlertaSonora();
-      liberarYReiniciarJumbo();
-      return;
-    }
-
-    _avisoActivo = true;
-    const aviso = cola[indice];
-    const segundosTotal = Math.max(1, Number(aviso.segundos_obligatorios) || 8);
-
-    const overlay = document.createElement('div');
-    overlay.id = 'pcm-aviso-overlay-fullscreen';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#0f172a;display:flex;align-items: flex-start; overflow-y: auto; padding-top: 24px; padding-bottom: 40px;justify-content:center;padding:16px;';
-
-    let mediaHtml = '';
-    if (aviso.media_url && aviso.media_tipo === 'video') {
-      mediaHtml = '<video src="' + aviso.media_url + '" autoplay loop playsinline controls style="max-width:100%;max-height:300px;border-radius:12px;margin:12px auto;display:block;"></video>';
-    } else if (aviso.media_url && aviso.media_tipo === 'imagen') {
-      mediaHtml = '<img src="' + aviso.media_url + '" style="max-width:100%;max-height:300px;border-radius:12px;margin:12px auto;display:block;object-fit:contain;">';
-    }
-
-    const card = document.createElement('div');
-    card.style.cssText = 'background:#ffffff;color:#0f172a;max-width:760px;width:100%;border-radius:20px;padding:24px;box-shadow:0 25px 60px rgba(0,0,0,0.6);text-align:center;border-top:6px solid #dc2626;';
-    card.innerHTML =
-      '<div style="display:inline-block;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:0.78rem;padding:4px 12px;border-radius:999px;">&#128226; Comunicado Oficial PCM (' + (indice + 1) + ' de ' + cola.length + ')</div>' +
-      '<h1 style="margin:12px 0 8px;font-size:1.5rem;font-weight:900;color:#0f172a;">' + (aviso.titulo || 'Aviso Oficial') + '</h1>' +
-      mediaHtml +
-      '<div style="font-size:1rem;line-height:1.55;white-space:pre-line;margin:12px 0 18px;text-align:left;background:#f8fafc;padding:14px 16px;border-radius:12px;border:1px solid #e2e8f0;max-height: 135px; overflow-y: auto;">' + (aviso.mensaje || '') + '</div>' +
-      '<div id="pcm-aviso-sound-bar" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef3c7;color:#92400e;font-weight:700;font-size:0.85rem;cursor:pointer;">&#128276; Alerta sonora activa — Toca aquí para silenciar</div>' +
-      '<button id="pcm-aviso-btn-continuar" type="button" disabled style="background:#94a3b8;color:#fff;border:none;border-radius:12px;padding:12px 24px;font-size:1rem;font-weight:800;cursor:not-allowed;width:100%;max-width:340px;">Espera ' + segundosTotal + 's para continuar...</button>';
-
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-    iniciarAlertaSonora();
-
-    overlay.addEventListener('pointerdown', function() {
-      preDesbloquearAudioMovil();
-      if (!_sonidoSilenciado) tocarAlertaMovil();
-    });
-
-    const sBar = document.getElementById('pcm-aviso-sound-bar');
-    if (sBar) {
-      sBar.addEventListener('click', function(ev) {
-        ev.stopPropagation();
-        detenerAlertaSonora();
-        sBar.style.background = '#dcfce7';
-        sBar.style.color = '#166534';
-        sBar.textContent = 'Alerta silenciada — Espera a que concluya el tiempo de lectura';
-      });
-    }
-
-    let restantes = segundosTotal;
-    const btnCont = document.getElementById('pcm-aviso-btn-continuar');
-
-    const timer = setInterval(function() {
-      restantes -= 1;
-      if (restantes > 0) {
-        btnCont.textContent = 'Espera ' + restantes + 's para continuar...';
-      } else {
-        clearInterval(timer);
-        detenerAlertaSonora();
-        btnCont.disabled = false;
-        btnCont.style.background = 'linear-gradient(135deg,#15803d,#16a34a)';
-        btnCont.style.cursor = 'pointer';
-        btnCont.textContent = (indice + 1 < cola.length) ? 'Siguiente comunicado →' : 'Entendido, continuar a PCMNEXO ✓';
-        btnCont.onclick = function(ev) {
-          ev.stopPropagation();
-          marcarVisto(aviso.id);
-          overlay.remove();
-          mostrarSecuenciaAnuncios(cola, indice + 1);
-        };
-      }
-    }, 1000);
-  }
-
-  async function revisarAnunciosEnVivo() {
-    if (!document.body) { setTimeout(revisarAnunciosEnVivo, 30); return; }
-    if (_avisoActivo) return;
-
-    try {
-      const ahora = Date.now();
-      const url = SUPABASE_URL + '/rest/v1/anuncios_globales?select=*&activo=eq.true&order=fecha_inicio.asc';
-      const resp = await fetch(url, {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
-      });
-
-      if (!resp.ok) { if (_esCargaInicial) liberarYReiniciarJumbo(); return; }
-      const data = await resp.json();
-      if (!Array.isArray(data) || !data.length) { if (_esCargaInicial) liberarYReiniciarJumbo(); return; }
-
-      const vistos = getVistosIds();
-      const pendientes = data.filter(a => {
-        if (vistos.includes(a.id)) return false;
-        const ini = a.fecha_inicio ? new Date(a.fecha_inicio).getTime() : 0;
-        const fin = a.fecha_fin ? new Date(a.fecha_fin).getTime() : Infinity;
-        return ahora >= ini && ahora <= fin;
-      });
-
-      if (pendientes.length > 0) {
-        mostrarSecuenciaAnuncios(pendientes, 0);
-      } else if (_esCargaInicial) {
-        liberarYReiniciarJumbo();
-      }
-    } catch (e) {
-      if (_esCargaInicial) liberarYReiniciarJumbo();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', revisarAnunciosEnVivo);
-  } else {
-    revisarAnunciosEnVivo();
-  }
-
-  setInterval(revisarAnunciosEnVivo, 6000);
+    return Array.from(_pcmGetVistosSet());
 })();
 
 (function() {
@@ -361,60 +198,3 @@
   });
 })();
 
-(function() {
-  // Limpiar vistos masivos (1..500) si se guardaron por error
-  try {
-    const v = JSON.parse(localStorage.getItem('pcm_anuncios_vistos_v1') || '[]');
-    if (Array.isArray(v) && v.length > 100) {
-      localStorage.removeItem('pcm_anuncios_vistos_v1');
-    }
-  } catch (e) {}
-
-  const stAl = document.createElement('style');
-  stAl.id = 'pcm-alerta-movil-fix';
-  stAl.textContent = `
-    #pcm-aviso-overlay,
-    div[style*="z-index: 99999"],
-    div[style*="z-index:99999"] {
-      align-items: flex-start !important;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch !important;
-      padding: 20px 10px 60px 10px !important;
-    }
-    #pcm-aviso-overlay > div,
-    div[style*="z-index: 99999"] > div,
-    div[style*="z-index:99999"] > div {
-      margin: 0 auto 30px auto !important;
-      max-height: none !important;
-    }
-  `;
-  document.head.appendChild(stAl);
-
-  // Boton flotante rojo arriba a la derecha SOLO mientras haya un aviso visible
-  setInterval(() => {
-    const ov = document.getElementById('pcm-aviso-overlay') || Array.from(document.querySelectorAll('div')).find(d => getComputedStyle(d).position === 'fixed' && Number(getComputedStyle(d).zIndex) >= 9999 && d.offsetHeight > 200);
-    let btnX = document.getElementById('pcm-btn-cerrar-rapido');
-    if (ov && ov.style.display !== 'none') {
-      if (!btnX) {
-        btnX = document.createElement('button');
-        btnX.id = 'pcm-btn-cerrar-rapido';
-        btnX.textContent = '✕ Cerrar Aviso';
-        btnX.style.cssText = 'position:fixed;top:12px;right:12px;z-index:100005;background:#dc2626;color:#fff;border:2px solid #fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.5);cursor:pointer;';
-        btnX.onclick = () => {
-          const btnInterno = ov.querySelector('button');
-          if (btnInterno && /entendido|cerrar|aceptar|continuar/i.test(btnInterno.textContent || '')) {
-            btnInterno.click();
-          } else {
-            ov.style.display = 'none';
-            ov.remove();
-          }
-          if (window.__pcmHtmlAudio) { try { window.__pcmHtmlAudio.pause(); } catch(e){} }
-          btnX.remove();
-        };
-        document.body.appendChild(btnX);
-      }
-    } else if (btnX) {
-      btnX.remove();
-    }
-  }, 800);
-})();
