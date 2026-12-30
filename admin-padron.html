@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS OPS — Padrón y Auditoría</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#050b18;color:#f8fafc;min-height:100vh;padding:16px;}
+  .wrap{max-width:1440px;margin:0 auto;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:14px 20px;}
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-top:16px;}
+  @media(max-width:960px){.grid{grid-template-columns:1fr;}}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:18px;}
+  .inp{width:100%;padding:9px 12px;background:#050b18;border:1px solid #334155;border-radius:8px;color:#fff;font-size:13.5px;margin-top:4px;}
+  .btn{border:none;border-radius:9px;padding:9px 14px;font-weight:800;font-size:12.5px;cursor:pointer;color:#fff;transition:transform .12s,filter .15s;}.btn:hover{filter:brightness(1.12);}.btn:active{transform:scale(0.96);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px;background:#1e293b;color:#93c5fd;font-size:11.5px;text-transform:uppercase;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;"><div id="pdLogo"></div><div><h1 style="margin:0;font-size:19px;">Padrón Operativo, Privilegios y PIN</h1><div id="lblTotalPadron" style="font-size:12px;color:#38bdf8;font-weight:700;">Cargando...</div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" style="background:#059669;" onclick="window.descargarPlantillaPadronCSV()">📥 Descargar Plantilla RRHH (CSV)</button>
+      <label class="btn" style="background:#2563eb;display:inline-flex;align-items:center;">📤 Subir Plantilla RRHH<input type="file" accept=".csv" style="display:none;" onchange="subirCsvPadron(this)"></label>
+      <a href="inicio.html" class="btn" style="background:#334155;text-decoration:none;">⬅ Índice</a>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><strong style="color:#38bdf8;">Alta / Edición Individual</strong><button class="btn" style="background:#334155;padding:5px 10px;" onclick="window.limpiarFormPadron()">+ Nuevo</button></div>
+      <label style="font-size:11.5px;color:#94a3b8;">Nómina (PIN inicial = Nómina)</label><input id="fNomina" class="inp" placeholder="Ej. 20111">
+      <label style="display:block;margin-top:8px;font-size:11.5px;color:#94a3b8;">Nombre Completo</label><input id="fNombre" class="inp" placeholder="Nombre y Apellidos">
+      <label style="display:block;margin-top:8px;font-size:11.5px;color:#94a3b8;">Departamento</label><input id="fDepto" class="inp" placeholder="Ej. PRODUCCION MOLINO">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <div><label style="font-size:11.5px;color:#94a3b8;">Rol</label><select id="fRol" class="inp"><option>OPERADOR</option><option>TECNICO</option><option>SUPERVISOR</option><option>ALMACENISTA</option><option>COMPRADOR</option><option>RRHH</option><option>EHS</option><option>COMEDOR</option><option>INGENIERO</option><option>ADMIN</option></select></div>
+        <div><label style="font-size:11.5px;color:#94a3b8;">Turno</label><select id="fTurno" class="inp"><option>1ER TURNO</option><option>2DO TURNO</option><option>3ER TURNO</option><option>MIXTO</option></select></div>
+      </div>
+      <div style="margin-top:10px;font-size:11.5px;color:#94a3b8;">Privilegios por Módulo:</div>
+      <div id="boxPrivs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;font-size:12px;"></div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;"><input id="fActivo" type="checkbox" checked> Colaborador Activo</label>
+      <button class="btn" style="width:100%;margin-top:14px;background:#1d4ed8;padding:11px;" id="btnSavePadron" onclick="guardarColaborador(this)">💾 Guardar en Padrón</button>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <input id="busqPadron" class="inp" style="margin-bottom:12px;max-width:360px;" placeholder="🔍 Buscar por nómina, nombre o departamento..." oninput="window.cargarTablaPadron()">
+      <table><thead><tr><th>Nómina</th><th>Colaborador</th><th>Departamento</th><th>Rol</th><th>Privilegios</th><th>Seguridad PIN</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tbPadron"></tbody></table>
+    </div>
+  </div>
+</div>
+<script src="supabase-sdk.js"></script><script src="brand-config.js"></script><script src="supabase-core.js"></script><script src="operations-registry.js"></script><script src="modulos/op-padron.js"></script><script src="modulos/ui-padron.js"></script>
+<script>
+  document.getElementById('pdLogo').innerHTML = window.getBrandLogoHtml ? window.getBrandLogoHtml(88, 56) : '';
+  document.getElementById('boxPrivs').innerHTML = window.MODULOS_DISPONIBLES.map(m => `<label style="cursor:pointer;"><input type="checkbox" class="chk-priv" value="${m}" ${m==='COMEDOR'?'checked':''}> ${m}</label>`).join('');
+  ['fNomina','fNombre','fDepto'].forEach(id => { const el=document.getElementById(id); if(el) el.addEventListener('keydown', e => { if(e.key==='Enter'){ e.preventDefault(); guardarColaborador(document.getElementById('btnSavePadron')); } }); });
+  setTimeout(() => { if (!window.sb && window.supabase && window.SUPABASE_URL) window.sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); if (!window.sb) document.getElementById('lblTotalPadron').textContent = '⚠️ Sin conexión Supabase (verifica supabase-core.js)'; else window.cargarTablaPadron(); }, 150);
+  async function guardarColaborador(btn) {
+    const orig = btn.textContent; btn.textContent = '⏳ Guardando...'; btn.disabled = true;
+    try {
+      const privs = [...document.querySelectorAll('.chk-priv:checked')].map(c => c.value);
+      await window.guardarColaboradorDirecto({ esNuevo: !document.getElementById('fNomina').readOnly, nomina: document.getElementById('fNomina').value, nombre: document.getElementById('fNombre').value, departamento: document.getElementById('fDepto').value, rol: document.getElementById('fRol').value, turno: document.getElementById('fTurno').value, activo: document.getElementById('fActivo').checked, privilegios: privs });
+      window.limpiarFormPadron(); await window.cargarTablaPadron(); btn.textContent = '✅ Guardado'; setTimeout(() => { btn.textContent = orig; }, 1200);
+    } catch (e) { alert('⚠️ ' + e.message); btn.textContent = orig; } finally { btn.disabled = false; }
+  }
+  async function subirCsvPadron(inp) {
+    const f = inp.files[0]; if (!f) return;
+    try { const res = await window.importarCsvDirecto(await f.text()); alert(`✅ Se importaron/actualizaron ${res.total} colaboradores con PIN = Nómina.`); await window.cargarTablaPadron(); } catch (e) { alert('⚠️ ' + e.message); } finally { inp.value = ''; }
+  }
+  async function resetPinUsuario(nomina, modo, btn) {
+    const orig = btn.textContent; btn.textContent = '⏳...'; btn.disabled = true;
+    try { const res = await window.resetPinDirecto(nomina, modo); alert(`🔑 Nuevo PIN para #${nomina}: ${res.nuevoPin}`); await window.cargarTablaPadron(); } catch (e) { alert('⚠️ ' + e.message); } finally { btn.textContent = orig; btn.disabled = false; }
+  }
+</script></body></html>
