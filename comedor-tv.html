@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS OPS — Tablero en Vivo Comedor ANNA</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#050b18;color:#f8fafc;min-height:100vh;padding:14px;}
+  .wrap{max-width:1540px;margin:0 auto;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px 18px;}
+  .banner{margin-top:14px;background:linear-gradient(90deg,#064e3b,#0f172a);border:2px solid #10b981;border-radius:14px;padding:14px 20px;box-shadow:0 8px 24px rgba(16,185,129,0.18);}
+  .board{display:grid;grid-template-columns:4fr 6fr;gap:16px;margin-top:14px;}
+  @media(max-width:860px){.board{grid-template-columns:1fr;}}
+  .panel{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px;}
+  .grid-listos{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:12px;}
+  .inp{padding:9px 12px;background:#050b18;border:1px solid #334155;border-radius:9px;color:#fff;font-size:13.5px;min-width:210px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;"><div id="tvLogo"></div><div><h1 style="margin:0;font-size:clamp(17px,2.2vw,21px);">Comedor ANNA — Tablero de Turnos en Vivo</h1><div id="tvEstado" style="font-size:12px;color:#38bdf8;font-weight:700;">Conectando en tiempo real...</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <input id="tvFiltro" class="inp" placeholder="🔍 Filtrar nómina, folio o nombre..." oninput="window.renderTableroTv()">
+      <button id="btnLimpiarTv" type="button" style="display:none;align-items:center;justify-content:center;height:38px;padding:0 12px;background:#dc2626;color:#fff;border:none;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer;" onclick="document.getElementById('tvFiltro').value='';window.renderTableroTv();">✖ Limpiar</button>
+      <div id="tvReloj" style="font-size:18px;font-weight:900;color:#38bdf8;background:#050b18;padding:7px 13px;border-radius:10px;border:1px solid #1e3a8a;">--:--:--</div>
+      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#0f172a;color:#f8fafc;border:2px solid #94a3b8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="history.length>1?history.back():location.href='inicio.html'">⬅ Anterior</button><button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#1e293b;color:#ffffff;border:2px solid #38bdf8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="location.href='inicio.html'">🏠 Índice</button>
+    </div>
+  </div>
+  <div id="bannerLlamado" class="banner"></div>
+  <div class="board">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><strong style="color:#fbbf24;font-size:16px;">🔥 En Cocina / Cola</strong><span id="cntCocina" style="background:#92400e;color:#fde68a;padding:3px 10px;border-radius:99px;font-weight:900;font-size:13px;">0</span></div>
+      <div id="colCocina"></div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#34d399;font-size:16px;">✅ Listos en Ventanilla (Pasar a Recoger)</strong><span id="cntListos" style="background:#065f46;color:#a7f3d0;padding:3px 10px;border-radius:99px;font-weight:900;font-size:13px;">0</span></div>
+      <div id="colListos" class="grid-listos"></div>
+    </div>
+  </div>
+</div>
+<script src="supabase-sdk.js"></script><script src="brand-config.js"></script><script src="supabase-core.js"></script><script src="modulos/fx-comedor-alertas.js"></script><script src="modulos/ui-comedor-tv.js"></script>
+<script>
+  document.getElementById('tvLogo').innerHTML = window.getBrandLogoHtml(88, 56);
+  window.actualizarRelojTv(); setInterval(window.actualizarRelojTv, 1000);
+  window.renderTableroTv(); setInterval(window.renderTableroTv, 5000);
+</script></body></html>
