@@ -1,0 +1,48 @@
+================================================================================
+BITACORA MAESTRA ACUMULATIVA DE CONTINUIDAD — NEXUS OPS CORE (PCM)
+Ultima actualizacion: 2026-12-30 15:09 (Guadalupe, Nuevo Leon, Mexico)
+Carpeta raiz: C:\Users\Proyectos.PCMMTY\Downloads\nexo-industrial-core
+================================================================================
+
+[1. ARQUITECTURA Y FIRMAS EXACTAS — NO PEDIR INSPECCION DE ARCHIVOS]
+- Supabase Client: window.sb (alias de window.initNexoSupabase() en supabase-core.js)
+- Logos Oficiales (brand-config.js):
+  * Cabeceras (todas las pantallas): window.getBrandLogoHtml(88, 56) -> usa 'logo-pcm.png' dentro de capsula blanca #ffffff (Regla 10).
+  * Portada rollo jumbo (index.html): window.getSelloFlotanteHtml() -> usa 'logo-inicio-pcm.png' transparente.
+- Navegacion Uniforme (Regla 8 — esquina superior derecha de toda pantalla secundaria):
+  * Boton 1: '<- Anterior' (128x42px, background:#0f172a, color:#f8fafc, border:2px solid #94a3b8)
+  * Boton 2: 'Indice' (128x42px, background:#1e293b, color:#ffffff, border:2px solid #38bdf8, onclick="location.href='inicio.html'")
+
+[2. ESQUEMA DE BASE DE DATOS ACTIVO EN SUPABASE (nexus-ops-core)]
+- padron_usuarios: nomina (PK/text), nombre, departamento, rol, turno, activo (bool), baja_definitiva (bool), pin (text), pin_inicial (bool), privilegios (jsonb array). [11 usuarios activos; #12333 Admin Maestro PCM].
+- auditoria_pcm_eventos: modulo, accion, referencia_codigo, descripcion_item, creado_en. Helper: window.pcmRegistrarAuditoria({...}).
+- comedor_menu_dia: id (uuid), fecha, dia_semana ('Lunes'..'Domingo'), turno, categoria, platillo, descripcion, calorias_aprox, precio (numeric), disponible (bool). [55 platillos reales ANNA Cafeterias cargados].
+- comedor_pedidos: id (uuid), folio ('ANNA-XXXX'), fecha, turno, nomina, nombre_colaborador, departamento, platillo, items_json (jsonb), total_precio (numeric), mensajero_nomina, mensajero_nombre, notas, estado ('PENDIENTE'|'PREPARANDO'|'ENTREGADO'), creado_en.
+
+[3. FUNCIONES JS YA DISPONIBLES EN MODULOS]
+- modulos/op-padron.js: window.guardarColaboradorDirecto(), window.importarCsvDirecto(), window.resetPinDirecto(), window.descargarPlantillaPadronCSV().
+- modulos/op-comedor.js: window.cargarDatosComedor(), window.actualizarPrecioPlatillo(id, precio), window.enviarPedidoComedor(payload), window.cambiarEstadoPedido(id, estado), window.exportarConsumosComedorCSV(pedidos).
+- modulos/ui-comedor.js & modulos/ui-comedor-tv.js: Renderizado de usuario y tablero TV/Movil.
+
+[4. REGLAS MAESTRAS OBLIGATORIAS (1 A 13)]
+1. Entregas en partes cortas y limpias via PowerShell (sin abrir pestanas automaticamente).
+2. Estetica industrial #050b18 / #0f172a panoramica sin huecos vacios.
+3. Codigo modular con etiquetas // === [ANCHOR: ...] === en modulos/op-*.js y modulos/ui-*.js.
+4. Enlaces directos desde inicio.html y botones de navegacion uniformes (128x42px).
+5. Tecla Enter activa en todos los formularios y feedback visual inmediato en cada boton.
+6. Identidad visual especializada por modulo (Regla 12): no repetir plantillas genericas.
+7. Botones contextuales bajo demanda (Regla 13): mostrar acciones secundarias/destructivas solo cuando el estado operativo lo requiera.
+
+[5. AVANCE DE PANTALLAS]
+[OK] index.html (Portada animada rollo jumbo + Login Nomina/PIN + Enter)
+[OK] inicio.html (Portal Central / Indice Ejecutivo)
+[OK] admin-padron.html (Padron colaboradores + CSV RRHH + Reset PIN)
+[OK] comedor.html (Comedor Usuario: Menu semanal L-D, carrito +/-, precio editable, mensajero)
+[OK] comedor-tv.html (Tablero Digital TV 50 y Movil: Banner ultimo llamado + En Cocina vs Listos)
+[OK] inventario-operaciones.html (Catalogo maestro 32 operaciones OP-xxx)
+[OK] comedor-cocina.html + modulos/ui-historial-comedor.js (Consola Kanban Cocina ANNA + buscador compartido Desde-Hasta integrado en comedor.html y comedor-cocina.html).
+[SIGUIENTE] almacen-mro.html -> Almacen MRO, Semaforo Stock Critico y Vales OT.
+[PENDIENTE] almacen-mro.html -> Almacen MRO, Semaforo Stock Critico y Vales OT.
+[PENDIENTE] requisiciones.html -> Requisiciones Proyecto, Compras y Tablero Andon TV 50.
+[PENDIENTE] bitacoras-ehs.html -> Bitacoras Produccion, Rollos Jumbo y Seguridad EHS.
+================================================================================
