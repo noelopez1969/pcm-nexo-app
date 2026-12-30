@@ -1,0 +1,24 @@
+=== MAPA_SISTEMA (NEXO INDUSTRIAL CORE) ===
+[ARCHIVO: brand-config.js]            -> Identidad White-Label, Logo, Empresa, Formato PDF
+[ARCHIVO: theme-engine.js]            -> Reaccion tactil botones, Temas Festivos, Banner Prefabricado
+[ARCHIVO: operations-registry.js]     -> Inventario 29 Operaciones (OP-*) + Conector data-op + Auditoria
+[ARCHIVO: inventario-operaciones.html]-> Pantalla Maestra Inventario, Asignador Ubicaciones y Config Marca[ARCHIVO: supabase-core.js]           -> Cliente Supabase (window.nexoSb) + Auditoria Inmutable
+
+=== REGLAS TECNICAS OBLIGATORIAS ===
+1. Usar SIEMPRE (Join-Path (Get-Location) 'archivo') en [System.IO.File], nunca Add-Content ni rutas relativas.
+2. Guardar librerias externas localmente en carpeta /lib para evitar cortes de URL.
+3. Maximo 150-250 lineas por archivo con etiquetas // === [ANCHOR: NOMBRE] ===.
+
+5. [NAVEGADOR]: No ejecutar Start-Process en actualizaciones; recargar pestana abierta con F5.
+
+6. [SEGURIDAD PIN]: Fase inicial PIN = Nomina (pin_inicial=true). En padron definitivo se exige PIN personal unico; solo Admin puede regenerar PIN con auditoria.
+
+7. [ESTANDAR VISUAL E INVESTIGACION WEB]: Mantener linea industrial oscura (#050b18) con aprovechamiento panoramico equilibrado en toda la app y consultar en web referencias tecnicas/normativas cuando se requiera.
+
+9. [TECLA ENTER Y FEEDBACK DE BOTONES]: Todos los formularios deben responder a la tecla Enter y todo boton debe mostrar reaccion visual inmediata y estado en vivo.
+
+11. [CONTROL UNICO DE IMAGENES]: Todas las imagenes oficiales se centralizan en window.BRAND_ASSETS (brand-config.js) con versionado automatico para evitar archivos rezagados en cualquier pantalla.
+
+12. [IDENTIDAD VISUAL UNICA POR MODULO]: Cada pantalla debe tener un layout especializado segun su flujo operativo real (kiosco, despacho, tablero Andon, consola telemetrica), evitando plantillas repetidas y manteniendo el header PCM blanco y boton Indice uniforme.
+
+13. [BOTONES CONTEXTUALES BAJO DEMANDA]: Mostrar botones de accion secundaria o ajuste (ej. restar '-', cancelar, liberar) unicamente cuando el estado operativo activo lo requiera, evitando ruido visual y toques accidentales.
