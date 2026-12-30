@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Inventario Operacional & Marca Blanca</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#0f172a;color:#f8fafc;padding:16px;}
+  .wrap{max-width:1380px;margin:0 auto;}
+  .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;background:#fff;color:#0f172a;padding:14px 20px;border-radius:14px;border-bottom:4px solid #d71920;}
+  .panel{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-top:14px;}
+  .grid-cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+  input,select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:13px;}
+  .grid-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;margin-top:14px;}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .nexo-op-btn{width:100%;min-height:46px;max-height:46px;padding:0 14px;border:2px solid #60a5fa;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.85);transition:transform .12s,box-shadow .18s,filter .18s;}
+  .nexo-op-btn:active{transform:scale(0.95) translateY(1px);}
+  .nexo-btn-pressed{background:#16a34a !important;background-image:linear-gradient(135deg,#16a34a,#15803d) !important;border-color:#86efac !important;box-shadow:0 0 18px rgba(34,197,94,.75) !important;}
+  .badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#0f172a;color:#38bdf8;border:1px solid #334155;}
+  .spec-box{background:rgba(15,23,42,.7);border:1px dashed #38bdf8;border-radius:10px;padding:10px;font-size:12px;color:#cbd5e1;margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;"><div id="brandLogoSlot"></div><div><h1 id="uiAppName" style="margin:0;font-size:20px;font-weight:900;"></h1><div id="uiCompanyInfo" style="font-size:12px;color:#475569;font-weight:700;"></div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="toggleBox('boxBrand')" style="background:#0f172a;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:700;cursor:pointer;">🏢 Configurar Empresa / Logo</button>
+      <button onclick="toggleBox('boxTheme')" style="background:#d71920;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:700;cursor:pointer;">🎨 Apariencia Botones / Festivos</button>
+      <button onclick="exportarMapaAsignaciones()" style="background:#059669;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-weight:700;cursor:pointer;">⬇ Exportar Inventario JSON</button>
+    </div>
+  </div>  <div id="boxBrand" class="panel" style="display:none;">
+    <h3 style="margin:0 0 10px;color:#38bdf8;">🏢 Identidad Corporativa Parametrizable (White-Label)</h3>
+    <div class="grid-cfg">
+      <div><label>Nombre App</label><input id="cfgAppName"></div>
+      <div><label>Subtítulo</label><input id="cfgAppSub"></div>
+      <div><label>Razón Social Empresa</label><input id="cfgCompName"></div>
+      <div><label>Planta / Sucursal</label><input id="cfgPlantName"></div>
+      <div><label>Código Formato PDF</label><input id="cfgDocCode"></div>
+      <div><label>Subir Logo Personalizado (PNG/SVG)</label><input type="file" id="cfgLogoFile" accept="image/*"></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;"><button onclick="guardarMarca()" style="background:#16a34a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;">💾 Guardar Marca</button><button onclick="restaurarPCM()" style="background:#475569;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;">Restaurar Oficial PCM</button></div>
+  </div>
+  <div id="boxTheme" class="panel" style="display:none;">
+    <h3 style="margin:0 0 10px;color:#fbbf24;">🎨 Apariencia Global de Botones (Fechas Festivas o Banner Prefabricado)</h3>
+    <div class="grid-cfg">
+      <div><label>Tema Predefinido</label><select id="selTemaFestivo" onchange="cambiarTemaSelect(this.value)"><option value="corporativo">Corporativo Oficial (Azul)</option><option value="navidad">Navidad / Fin de Año (Rojo-Verde)</option><option value="patrio">Fiestas Patrias MX (Verde-Rojo)</option><option value="seguridad">Semana Seguridad EHS (Ámbar)</option></select></div>
+      <div><label>O Subir Banner Prefabricado para Botones</label><input type="file" id="inpBannerBtn" accept="image/png,image/jpeg,image/webp"></div>
+    </div>
+    <div class="spec-box"><b>📐 Especificaciones Obligatorias del Banner antes de subirlo:</b><br>• <b>Medidas exactas recomendadas:</b> <code>1200 × 240 px</code> (proporción 5:1) o <code>600 × 150 px</code> (4:1).<br>• <b>Peso máximo:</b> <code>350 KB</code> (PNG, JPG o WEBP) para carga instantánea en móvil.<br>• <b>Zona Segura:</b> Deja el 60% central libre de texto/íconos cargados; los botones tienen altura fija (<code>46px</code>) y recorte automático (<code>ellipsis</code>) para evitar cualquier desbordamiento.</div>
+  </div>
+  <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input id="inpFiltroOps" placeholder="🔍 Buscar operación por ID, nombre o módulo..." oninput="renderGridOps()" style="max-width:360px;">
+    <select id="selModOps" onchange="renderGridOps()" style="max-width:240px;"><option value="">Todos los Módulos (32)</option></select>
+    <span id="lblEstadoOp" style="font-size:12px;color:#4ade80;font-weight:700;">Listo: presiona cualquier botón para probar reacción y auditoría.</span>
+  </div>
+  <div id="gridOpsContainer" class="grid-ops"></div>
+</div>
+<script src="supabase-sdk.js"></script><script src="brand-config.js"></script><script src="supabase-core.js"></script><script src="theme-engine.js"></script><script src="operations-registry.js"></script>
+<script>
+const toggleBox = id => { const el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; };
+function pintarMarca() {
+  const b = window.APP_BRAND;
+  document.getElementById('brandLogoSlot').innerHTML = window.getBrandLogoHtml(115, 74);
+  document.getElementById('uiAppName').textContent = `${b.appName} — Inventario Operacional de Botones`;
+  document.getElementById('uiCompanyInfo').textContent = `${b.companyName} • ${b.plantName} • Formato: ${b.docHeaderCode}`;
+  document.getElementById('cfgAppName').value = b.appName; document.getElementById('cfgAppSub').value = b.appSubtitle;
+  document.getElementById('cfgCompName').value = b.companyName; document.getElementById('cfgPlantName').value = b.plantName;
+  document.getElementById('cfgDocCode').value = b.docHeaderCode;
+}
+document.getElementById('cfgLogoFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { window.APP_BRAND.logoMode = 'CUSTOM'; window.APP_BRAND.logoCustomUrl = r.result; }; r.readAsDataURL(f);
+};
+function guardarMarca() {
+  Object.assign(window.APP_BRAND, { appName: cfgAppName.value, appSubtitle: cfgAppSub.value, companyName: cfgCompName.value, plantName: cfgPlantName.value, docHeaderCode: cfgDocCode.value });
+  localStorage.setItem('NEXO_BRAND_CFG_V1', JSON.stringify(window.APP_BRAND)); pintarMarca(); alert('✅ Identidad corporativa actualizada.');
+}
+function restaurarPCM() { localStorage.removeItem('NEXO_BRAND_CFG_V1'); location.reload(); }
+function cambiarTemaSelect(val) { window.aplicarTemaBotones(val, ''); }
+document.getElementById('inpBannerBtn').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 350 * 1024) { alert('⛔ El archivo supera los 350 KB permitidos.'); e.target.value = ''; return; }
+  const img = new Image(), r = new FileReader();
+  r.onload = () => {
+    img.onload = () => {
+      const ratio = img.width / img.height;
+      if (ratio < 3.2 || ratio > 6.5) { alert(`⛔ Proporción inválida (${img.width}x${img.height}px). Usa proporción panorámica 4:1 o 5:1 (ej. 1200x240px) para evitar desbordamientos.`); e.target.value = ''; return; }
+      window.aplicarTemaBotones('banner', r.result); alert(`✅ Banner aplicado (${img.width}x${img.height}px).`);
+    }; img.src = r.result;
+  }; r.readAsDataURL(f);
+};
+function renderGridOps() {
+  const q = (document.getElementById('inpFiltroOps').value || '').toLowerCase();
+  const mod = document.getElementById('selModOps').value;
+  const lista = window.NEXO_OPERATIONS_CATALOG.filter(o => (!mod || o.mod === mod) && (!q || `${o.id} ${o.label} ${o.mod} ${o.desc}`.toLowerCase().includes(q)));
+  document.getElementById('gridOpsContainer').innerHTML = lista.map(o => {
+    const ubic = window.NEXO_OP_LOCATIONS[o.id] || '';
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="badge">${o.id}</span><span style="font-size:11px;color:#94a3b8;font-weight:700;">${o.mod}</span></div>
+    <button type="button" class="nexo-op-btn" data-op="${o.id}" onclick="probarBoton('${o.id}',this)">${o.label}</button>
+    <div style="font-size:12px;color:#cbd5e1;">${o.desc}</div>
+    <div style="font-size:11px;color:#38bdf8;">🗄️ Supabase: <code>${o.tablas}</code></div>
+    <div style="display:flex;gap:6px;margin-top:auto;"><input placeholder="Asignar página destino (ej. almacen.html)" value="${ubic}" onchange="window.asignarUbicacionOperacion('${o.id}',this.value)"></div></div>`;
+  }).join('');
+  const savedTheme = JSON.parse(localStorage.getItem('NEXO_BTN_THEME_V1') || 'null');
+  if (savedTheme) window.aplicarTemaBotones(savedTheme.temaKey, savedTheme.bannerDataUrl);
+}
+async function probarBoton(id, btn) {
+  const res = await window.ejecutarOperacion(id, btn);
+  document.getElementById('lblEstadoOp').textContent = `✅ Ejecutado [${res.opId}] (${res.meta.label}) • Destino: ${res.audit.ubicacion_asignada} • Auditado: ${res.audit.fecha_hora}`;
+}
+function exportarMapaAsignaciones() {
+  const data = window.NEXO_OPERATIONS_CATALOG.map(o => ({ ...o, pagina_asignada: window.NEXO_OP_LOCATIONS[o.id] || 'PENDIENTE' }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'Inventario_Operaciones_Asignadas.json'; a.click();
+}
+(function init() {
+  pintarMarca();
+  const mods = [...new Set(window.NEXO_OPERATIONS_CATALOG.map(o => o.mod))];
+  const sel = document.getElementById('selModOps');
+  mods.forEach(m => { const opt = document.createElement('option'); opt.value = m; opt.textContent = m; sel.appendChild(opt); });
+  renderGridOps();
+})();
+</script></body></html>
