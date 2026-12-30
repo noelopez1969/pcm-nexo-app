@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS OPS — Comedor ANNA</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#050b18;color:#f8fafc;min-height:100vh;padding:16px;}
+  .wrap{max-width:1460px;margin:0 auto;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px 18px;}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:16px;margin-top:16px;}
+  @media(max-width:980px){.grid{grid-template-columns:1fr;}}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px;}
+  .inp{width:100%;padding:9px 11px;background:#050b18;border:1px solid #334155;border-radius:8px;color:#fff;font-size:13.5px;margin-top:4px;}
+  .btn{border:none;border-radius:8px;padding:9px 13px;font-weight:800;font-size:12.5px;cursor:pointer;color:#fff;transition:transform .12s,filter .15s;}
+  .btn:hover{filter:brightness(1.12);}.btn:active{transform:scale(0.96);}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;margin-top:12px;}
+  .plat-card{background:#050b18;border:2px solid #1e293b;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;}
+  .plat-card.sel{border-color:#38bdf8;background:#0c2344;}
+  .mi-ped{background:#050b18;border:1px solid #1e3a8a;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;"><div id="cmLogo"></div><div><h1 style="margin:0;font-size:19px;">Comedor Industrial ANNA — Menú Semanal</h1><div id="cmResumen" style="font-size:12px;color:#38bdf8;font-weight:700;">Cargando menú...</div></div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><a href="comedor-tv.html" class="btn" style="background:#059669;text-decoration:none;height:42px;display:inline-flex;align-items:center;">📺 Tablero TV / Móvil</a><button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#0f172a;color:#f8fafc;border:2px solid #94a3b8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="history.length>1?history.back():location.href='inicio.html'">⬅ Anterior</button><button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#1e293b;color:#ffffff;border:2px solid #38bdf8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="location.href='inicio.html'">🏠 Índice</button></div>
+  </div>
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:#38bdf8;font-size:15px;">🛒 Tu Comanda</strong><strong id="lblTotalComanda" style="color:#34d399;font-size:16px;">$0.00 MXN</strong></div>
+        <div id="boxCarrito" style="margin-top:6px;max-height:190px;overflow-y:auto;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <div><label style="font-size:11px;color:#94a3b8;">Turno</label><select id="cTurno" class="inp"><option>1ER TURNO</option><option>2DO TURNO</option><option>3ER TURNO</option></select></div>
+          <div><label style="font-size:11px;color:#94a3b8;">🛵 Nómina Mensajero (Opc.)</label><input id="cMensajero" class="inp" placeholder="Quién recoge"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div><label style="font-size:11px;color:#94a3b8;">Tu Nómina *</label><input id="cNomina" class="inp" placeholder="Ej. 20106" oninput="window.renderMisPedidos()"></div>
+          <div><label style="font-size:11px;color:#94a3b8;">Tu PIN *</label><input id="cPin" type="password" class="inp" placeholder="Ej. 20106"></div>
+        </div>
+        <label style="display:block;margin-top:8px;font-size:11px;color:#94a3b8;">Notas Cocina (Opcional)</label><input id="cNotas" class="inp" placeholder="Sin picante / Para llevar">
+        <button id="btnPedirAnna" class="btn" style="width:100%;margin-top:12px;background:#1d4ed8;padding:11px;font-size:13.5px;" onclick="procesarPedido(this)">✅ Confirmar Pedido</button>
+        <div id="cmMsg" style="margin-top:8px;font-size:12px;font-weight:700;text-align:center;"></div>
+      </div>
+      <div class="card"><strong style="color:#38bdf8;font-size:13.5px;">🧾 Mis Órdenes / Recolección Hoy</strong><div id="boxMisPedidos" style="margin-top:6px;"></div><hr style="border:0;border-top:1px solid #1e293b;margin:12px 0;"><strong style="color:#38bdf8;font-size:13px;">📅 Archivo de Pedidos Anteriores (Desde – Hasta)</strong><div id="histUsuario"></div></div>
+    </div>
+    <div class="card">
+      <div id="tabsDias" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <div id="boxMenu" class="menu-grid"></div>
+    </div>
+  </div>
+</div>
+<script src="supabase-sdk.js"></script><script src="brand-config.js"></script><script src="supabase-core.js"></script><script src="operations-registry.js"></script><script src="modulos/op-comedor.js"></script><script src="modulos/fx-comedor-alertas.js"></script><script src="modulos/ui-comedor.js"></script><script src="modulos/ui-historial-comedor.js"></script>
+<script>
+  document.getElementById('cmLogo').innerHTML = window.getBrandLogoHtml(88, 56);
+  ['cNomina','cPin','cNotas','cMensajero'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); procesarPedido(document.getElementById('btnPedirAnna')); } }));
+  async function initComedor() { try {
+    const d = await window.cargarDatosComedor(); window._menuSem = d.menu; window._pedHoy = d.pedidos;
+    document.getElementById('cmResumen').textContent = `Menú Semanal ANNA (${d.menu.length} artículos) • Hoy: ${window.getDiaHoyNombre()}`;
+    window.renderTabsDias(); window.renderVitrinaSemanal(); window.renderCarrito(); window.renderMisPedidos(); } catch(e) { document.getElementById('cmResumen').textContent = '⚠️ ' + e.message; } }
+  async function procesarPedido(btn) {
+    const msg = document.getElementById('cmMsg'), orig = btn.textContent; btn.textContent = '⏳ Enviando...'; btn.disabled = true;
+    try {
+      const r = await window.enviarPedidoComedor({ turno: document.getElementById('cTurno').value, items: window._carrito, mensajero_nomina: document.getElementById('cMensajero').value, nomina: document.getElementById('cNomina').value, pin: document.getElementById('cPin').value, notas: document.getElementById('cNotas').value });
+      msg.style.color = '#34d399'; msg.textContent = `✅ Orden ${r.folio} registrada ($${r.total_precio.toFixed(2)})`;
+      window._carrito = []; document.getElementById('cPin').value = ''; document.getElementById('cNotas').value = '';
+      await window.montarBuscadorHistorial("histUsuario", { modoAdmin: false, inputNominaId: "cNomina" }); const sNom = sessionStorage.getItem("pcm_nomina_activa") || ""; if(sNom && document.getElementById("cNomina")) document.getElementById("cNomina").value = sNom; document.getElementById("cNomina")?.addEventListener("input", e => sessionStorage.setItem("pcm_nomina_activa", e.target.value.trim())); initComedor(); setInterval(async()=>{ try{ const d=await window.cargarDatosComedor(); const nom=(document.getElementById("cNomina")?.value||"").trim(); window._estUsr=window._estUsr||{}; d.pedidos.forEach(p=>{ const prev=window._estUsr[p.id]; if(nom && (String(p.nomina)===nom || String(p.mensajero_nomina)===nom) && prev && prev!==p.estado){ if(p.estado==="PREPARANDO" && window.tocarAlertaComedor) window.tocarAlertaComedor("LISTO"); if(p.estado==="ENTREGADO" && window.mostrarExpansionComanda) window.mostrarExpansionComanda(p,"¡TU PEDIDO YA ESTÁ LISTO!"); } window._estUsr[p.id]=p.estado; }); window._pedHoy=d.pedidos; window.renderMisPedidos(); }catch{} }, 5000);
+    } catch (e) { msg.style.color = '#f87171'; msg.textContent = `⛔ ${e.message}`; } finally { btn.textContent = orig; btn.disabled = false; }
+  }
+  window.montarBuscadorHistorial("histUsuario", { modoAdmin: false, inputNominaId: "cNomina" }); const sNom = sessionStorage.getItem("pcm_nomina_activa") || ""; if(sNom && document.getElementById("cNomina")) document.getElementById("cNomina").value = sNom; document.getElementById("cNomina")?.addEventListener("input", e => sessionStorage.setItem("pcm_nomina_activa", e.target.value.trim())); initComedor(); setInterval(async()=>{ try{ const d=await window.cargarDatosComedor(); const nom=(document.getElementById("cNomina")?.value||"").trim(); window._estUsr=window._estUsr||{}; d.pedidos.forEach(p=>{ const prev=window._estUsr[p.id]; if(nom && (String(p.nomina)===nom || String(p.mensajero_nomina)===nom) && prev && prev!==p.estado){ if(p.estado==="PREPARANDO" && window.tocarAlertaComedor) window.tocarAlertaComedor("LISTO"); if(p.estado==="ENTREGADO" && window.mostrarExpansionComanda) window.mostrarExpansionComanda(p,"¡TU PEDIDO YA ESTÁ LISTO!"); } window._estUsr[p.id]=p.estado; }); window._pedHoy=d.pedidos; window.renderMisPedidos(); }catch{} }, 5000);
+</script>  <section style="max-width:1280px;margin:20px auto 36px;padding:0 16px;">
+    <h3 style="color:#f8fafc;margin-bottom:10px;font-size:1.1rem;">🗂️ Mi Archivo de Pedidos Anteriores</h3>
+    <div id="contenedor-historial-usuario"></div>
+  </section>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof window.montarBuscadorHistorialComedor === 'function') {
+        window.montarBuscadorHistorialComedor('contenedor-historial-usuario', { soloUsuarioActual: true });
+      }
+    });
+  </script>
+</body></html>
