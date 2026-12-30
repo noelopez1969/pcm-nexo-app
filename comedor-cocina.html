@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS OPS — Control Cocina ANNA</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#050b18;color:#f8fafc;min-height:100vh;padding:16px;}
+  .wrap{max-width:1520px;margin:0 auto;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px 18px;}
+  .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+  @media(max-width:980px){.kanban{grid-template-columns:1fr;}}
+  .col{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px;}
+  .card-cmd{background:#050b18;border:1px solid #334155;border-radius:11px;padding:12px;margin-top:10px;}
+  .btn{border:none;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer;color:#fff;transition:transform .12s,filter .15s;}
+  .btn:hover{filter:brightness(1.12);}.btn:active{transform:scale(0.96);}
+  .inp{padding:8px 10px;background:#050b18;border:1px solid #334155;border-radius:8px;color:#fff;font-size:13px;margin-top:4px;}
+  .mi-ped{background:#050b18;border:1px solid #1e3a8a;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;"><div id="ckLogo"></div><div><h1 style="margin:0;font-size:19px;">ANNA Cafeterías — Consola de Control y Cocina</h1><div id="ckInfo" style="font-size:12px;color:#38bdf8;font-weight:700;">Sincronizando comandas en vivo...</div></div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <a href="comedor-tv.html" class="btn" style="background:#059669;text-decoration:none;height:42px;display:inline-flex;align-items:center;">📺 Monitor TV</a>
+      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#0f172a;color:#f8fafc;border:2px solid #94a3b8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="history.length>1?history.back():location.href='inicio.html'">⬅ Anterior</button><button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#1e293b;color:#ffffff;border:2px solid #38bdf8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="location.href='inicio.html'">🏠 Índice</button>
+      
+    </div>
+  </div>
+  <div class="kanban">
+    <div class="col"><strong style="color:#60a5fa;">⏳ Por Preparar (<span id="nPend">0</span>)</strong><div id="kPend"></div></div>
+    <div class="col"><strong style="color:#fbbf24;">🔥 Preparando en Cocina (<span id="nPrep">0</span>)</strong><div id="kPrep"></div></div>
+    <div class="col"><strong style="color:#34d399;">✅ Listos / Entregados Hoy (<span id="nEnt">0</span>)</strong><div id="kEnt"></div></div>
+  </div>
+  <div class="col" style="margin-top:16px;"><strong style="color:#38bdf8;font-size:15px;">📅 Archivo Histórico de Consumos y Saldo Acumulado (Desde – Hasta)</strong><div id="histCocina"></div></div>
+</div>
+<script src="supabase-sdk.js"></script><script src="brand-config.js"></script><script src="supabase-core.js"></script><script src="modulos/fx-comedor-alertas.js"></script><script src="modulos/op-comedor.js"></script><script src="modulos/ui-historial-comedor.js"></script>
+<script>
+  document.getElementById('ckLogo').innerHTML = window.getBrandLogoHtml(88, 56);
+  window.montarBuscadorHistorial('histCocina', { modoAdmin: true });
+  async function cargarKanban() {
+    const d = await window.cargarDatosComedor();
+    const pend = d.pedidos.filter(p => p.estado === 'PENDIENTE'), prep = d.pedidos.filter(p => p.estado === 'PREPARANDO'), ent = d.pedidos.filter(p => p.estado === 'ENTREGADO');
+    document.getElementById('ckInfo').textContent = `Hoy: ${d.pedidos.length} órdenes • Actualización en vivo cada 6s`;
+    document.getElementById('nPend').textContent = pend.length; document.getElementById('nPrep').textContent = prep.length; document.getElementById('nEnt').textContent = ent.length;
+    const card = (p, btns) => `<div class="card-cmd"><div style="display:flex;justify-content:space-between;"><strong style="color:#38bdf8;font-size:15px;">${p.folio}</strong><strong style="color:#34d399;">$${Number(p.total_precio||0).toFixed(2)}</strong></div><div style="font-weight:800;margin-top:4px;">${p.nombre_colaborador} <span style="color:#94a3b8;font-size:12px;">(#${p.nomina} • ${p.turno})</span></div><div style="margin-top:6px;">${(Array.isArray(p.items_json)&&p.items_json.length)?p.items_json.map(it=>`<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#e2e8f0;margin-top:3px;cursor:pointer;"><input type="checkbox" ${p.estado==='ENTREGADO'?'checked':''}> <span><strong>${it.cant}x</strong> ${it.platillo}</span></label>`).join(''):`<div style="font-size:13px;color:#e2e8f0;">${p.platillo}</div>`}</div>${p.notas?`<div style="font-size:11.5px;color:#fca5a5;margin-top:4px;">📝 ${p.notas}</div>`:''}${p.mensajero_nombre?`<div style="font-size:11.5px;color:#fbbf24;font-weight:800;margin-top:4px;">🛵 Mensajero: ${p.mensajero_nombre}</div>`:''}<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${btns}</div></div>`;
+    document.getElementById('kPend').innerHTML = pend.map(p => card(p, `<button class="btn" style="background:#d97706;width:100%;" onclick="moverEst('${p.id}','PREPARANDO',this)">🔥 Pasar a Preparación</button>`)).join('') || '<div style="color:#64748b;padding:16px;text-align:center;">Sin órdenes en cola</div>';
+    document.getElementById('kPrep').innerHTML = prep.map(p => card(p, `<button class="btn" style="background:#059669;flex:1;" onclick="moverEst('${p.id}','ENTREGADO',this)">✅ Listo Ventanilla (TV)</button><button class="btn" style="background:#334155;" onclick="moverEst('${p.id}','PENDIENTE',this)">↩️</button>`)).join('') || '<div style="color:#64748b;padding:16px;text-align:center;">Sin órdenes preparando</div>';
+    document.getElementById('kEnt').innerHTML = ent.map(p => card(p, `<button class="btn" style="background:#334155;font-size:11px;" onclick="moverEst('${p.id}','PREPARANDO',this)">↩️ Reabrir</button>`)).join('') || '<div style="color:#64748b;padding:16px;text-align:center;">Sin entregas hoy</div>';
+  }
+  async function moverEst(id, st, btn) { btn.disabled = true; await window.cambiarEstadoPedido(id, st); if(window.tocarAlertaComedor) window.tocarAlertaComedor(st==='ENTREGADO'?'ENTREGADO':'LISTO'); await cargarKanban(); }
+  cargarKanban(); setInterval(cargarKanban, 6000);
+</script></body></html>
