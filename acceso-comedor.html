@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS OPS — Portal Exclusivo ANNA Cafeterías</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#050b18;color:#f8fafc;min-height:100vh;padding:18px;display:flex;flex-direction:column;}
+  .wrap{max-width:1100px;width:100%;margin:0 auto;}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;background:#0f172a;border:1px solid #1e3a8a;border-radius:14px;padding:12px 18px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:26px;}
+  .portal-card{background:#0f172a;border:2px solid #1e293b;border-radius:16px;padding:24px;text-decoration:none;color:#f8fafc;transition:all .18s;display:flex;flex-direction:column;justify-content:space-between;}
+  .portal-card:hover{border-color:#38bdf8;transform:translateY(-3px);box-shadow:0 12px 30px rgba(56,189,248,0.16);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:12px;"><div id="aaLogo"></div><div><h1 style="margin:0;font-size:20px;">Portal Exclusivo — Personal ANNA Cafeterías</h1><div style="font-size:12.5px;color:#38bdf8;font-weight:700;">Control de Comandas, Surtido, Pantalla TV y Cortes RRHH</div></div></div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#0f172a;color:#f8fafc;border:2px solid #94a3b8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="history.length>1?history.back():location.href='inicio.html'">⬅ Anterior</button><button type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;width:128px;height:42px;min-width:128px;max-width:128px;min-height:42px;max-height:42px;background:#1e293b;color:#ffffff;border:2px solid #38bdf8;border-radius:10px;font-weight:800;font-size:13.5px;cursor:pointer;flex-shrink:0;" onclick="location.href='inicio.html'">🏠 Índice</button>
+      
+    </div>
+  </div>
+  <div class="grid">
+    <a href="comedor-cocina.html" class="portal-card" style="border-color:#d97706;">
+      <div>
+        <span style="background:#92400e;color:#fde68a;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;">OPERACIÓN EN COCINA</span>
+        <h2 style="margin:12px 0 6px 0;font-size:21px;color:#fbbf24;">👨‍🍳 Control y Surtido de Comandas</h2>
+        <p style="margin:0;font-size:13.5px;color:#cbd5e1;line-height:1.5;">Recibe pedidos en vivo, marca artículos surtidos, libera entregas hacia la TV y consulta saldos/cortes CSV para RRHH.</p>
+      </div>
+      <div style="margin-top:18px;font-weight:800;color:#fbbf24;font-size:14px;">Entrar a Consola de Cocina ➔</div>
+    </a>
+    <a href="comedor-tv.html" class="portal-card" style="border-color:#059669;">
+      <div>
+        <span style="background:#065f46;color:#a7f3d0;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;">PANTALLA PÚBLICA TV 50"</span>
+        <h2 style="margin:12px 0 6px 0;font-size:21px;color:#34d399;">📺 Monitor TV Comedor en Vivo</h2>
+        <p style="margin:0;font-size:13.5px;color:#cbd5e1;line-height:1.5;">Tablero de turnos en tiempo real con sonido de alerta, expansión de llamado en ventanilla y agrupación por mensajero.</p>
+      </div>
+      <div style="margin-top:18px;font-weight:800;color:#34d399;font-size:14px;">Abrir Monitor TV Comedor ➔</div>
+    </a>
+  </div>
+</div>
+<script src="brand-config.js"></script><script>document.getElementById('aaLogo').innerHTML = window.getBrandLogoHtml(88, 56);</script>
+</body></html>
