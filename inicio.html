@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NEXUS OPS — Índice Operativo</title>
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
+  body{margin:0;background:#0f172a;color:#f8fafc;min-height:100vh;padding:16px;}
+  .wrap{max-width:1360px;margin:0 auto;}
+  .header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;background:#fff;color:#0f172a;padding:14px 20px;border-radius:14px;border-bottom:4px solid #d71920;}
+  .user-pill{background:#f1f5f9;border:1px solid #cbd5e1;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700;color:#1e293b;}
+  .banner-aviso{margin-top:14px;background:linear-gradient(90deg,#1e3a8a,#1d4ed8);border:1px solid #60a5fa;border-radius:12px;padding:12px 18px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:10px;}
+  .grid-modulos{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:18px;}
+  .mod-card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;transition:transform .15s,border-color .2s;}
+  .mod-card:hover{transform:translateY(-3px);border-color:#38bdf8;}
+  .nexo-op-btn{width:100%;min-height:46px;max-height:46px;padding:0 16px;border:2px solid #60a5fa;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nexo-op-btn:active{transform:scale(0.96);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div style="display:flex;align-items:center;gap:14px;"><div id="hmLogo"></div><div><h1 id="hmApp" style="margin:0;font-size:20px;font-weight:900;"></h1><div id="hmComp" style="font-size:12px;color:#475569;font-weight:700;"></div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div id="hmUser" class="user-pill"></div>
+      <a id="btnAdminInv" href="inventario-operaciones.html" style="display:none;background:#0f172a;color:#fff;text-decoration:none;padding:9px 14px;border-radius:9px;font-size:12.5px;font-weight:700;">⚙️ Inventario & Marca</a>
+      <button id="btnSalir" onclick="window.ejecutarOperacion('OP-AUTH-02',this)" style="background:#dc2626;color:#fff;border:none;padding:9px 14px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;">Salir</button>
+    </div>
+  </div>
+  <div class="banner-aviso"><span>📢</span><span id="hmAviso">Bienvenido a la plataforma operativa en tiempo real. Selecciona un módulo para comenzar.</span></div>
+  <div id="hmGrid" class="grid-modulos"></div>
+</div>
+<script src="supabase-sdk.js"></script><script src="brand-config.js"></script><script src="theme-engine.js"></script><script src="supabase-core.js"></script><script src="operations-registry.js"></script><script src="modulos/op-auth.js"></script><script src="modulos/menu-inicio.js"></script>
+<script>
+(function initHome() {
+  const ctx = window.cargarInicioOperativo(); if (!ctx) return;
+  const b = window.APP_BRAND;
+  document.getElementById('hmLogo').innerHTML = window.getBrandLogoHtml(105, 68);
+  document.getElementById('hmApp').textContent = b.appName;
+  document.getElementById('hmComp').textContent = `${b.companyName} • ${b.plantName}`;
+  document.getElementById('hmUser').textContent = `👤 #${ctx.ses.nomina} ${ctx.ses.nombre} (${ctx.ses.rol})`;
+  if (ctx.esAdmin) document.getElementById('btnAdminInv').style.display = 'inline-block';
+  document.getElementById('hmGrid').innerHTML = ctx.modulos.map(m => `<div class="mod-card"><div style="font-size:18px;font-weight:800;color:#f8fafc;">${m.titulo}</div><div style="font-size:13px;color:#94a3b8;line-height:1.4;">${m.desc}</div><button class="nexo-op-btn" style="margin-top:auto;" onclick="abrirModulo('${m.op}','${m.url}',this)">Ingresar ➔</button></div>`).join('');
+  const th = JSON.parse(localStorage.getItem('NEXO_BTN_THEME_V1') || 'null');
+  if (th) window.aplicarTemaBotones(th.temaKey, th.bannerDataUrl);
+})();
+async function abrirModulo(op, url, btn) { await window.ejecutarOperacion(op, btn, { destino: url }); location.href = url; }
+</script><script>
+// === [INJECT_ANNA_CARD] ===
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const tarjetas = Array.from(document.querySelectorAll('div,a')).filter(el => el.textContent.includes('Padrón y Auditoría') && el.textContent.includes('Ingresar'));
+    const ref = tarjetas[tarjetas.length - 1];
+    if (ref && ref.parentElement && !document.getElementById('cardPortalAnna')) {
+      const clon = ref.cloneNode(true);
+      clon.id = 'cardPortalAnna';
+      clon.innerHTML = clon.innerHTML.replace(/Padrón y Auditoría/g, 'Portal ANNA Cafeterías').replace(/Control de accesos[^<]*/g, 'Control de cocina, surtido, TV 50" y cortes RRHH').replace(/admin-padron\.html/g, 'acceso-comedor.html');
+      clon.onclick = () => { location.href = 'acceso-comedor.html'; };
+      clon.querySelectorAll('a,button').forEach(b => { if (b.tagName === 'A') b.href = 'acceso-comedor.html'; b.onclick = (e) => { e.stopPropagation(); location.href = 'acceso-comedor.html'; }; });
+      ref.parentElement.appendChild(clon);
+    }
+  }, 80);
+});
+</script>
+</body></html>
