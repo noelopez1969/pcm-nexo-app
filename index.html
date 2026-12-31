@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=1280, user-scalable=yes">
 <title>NEXUS OPS — Plataforma Integral</title>
 <style>
   *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;}
@@ -21,7 +21,8 @@
   .nexo-op-btn{width:100%;min-height:46px;max-height:46px;margin-top:16px;border:2px solid #60a5fa;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:15px;cursor:pointer;}
   .nexo-op-btn:active{transform:scale(0.96);}
 </style>
-</head>
+
+<script src="modulos/ui-vista-adaptable.js"></script><link rel="manifest" href="manifest.json"></head>
 <body>
   <div class="top-bar">
     <div class="brand-pill" id="spBrandPill" style="opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity 0.85s ease,transform 0.85s ease;">
@@ -132,6 +133,62 @@ window.iniciarVueloJumbo = function() {
       setTimeout(() => { try{ const nVal = document.querySelector("input[type=text],input:not([type])")?.value?.trim(); if(nVal) sessionStorage.setItem("pcm_nomina_activa", nVal); }catch{} location.href = 'inicio.html'; }, 500);
     } catch (e) { msg.style.color = '#dc2626'; msg.textContent = `⛔ ${e.message}`; }
   }
+</script>
+
+
+<style id="fixMobileTop">
+  @keyframes llenarDeColorGradual {
+    0%   { opacity: 0; filter: grayscale(100%) brightness(0.35) blur(3px); transform: translateY(10px) scale(0.97); }
+    45%  { opacity: 0.55; filter: grayscale(75%) brightness(0.7) blur(0px); transform: translateY(3px) scale(0.99); }
+    100% { opacity: 1; filter: grayscale(0%) brightness(1) blur(0px); transform: translateY(0) scale(1); }
+  }
+  .pcm-cine-oculto { opacity: 0 !important; pointer-events: none !important; filter: grayscale(100%) brightness(0.35); }
+  .pcm-cine-degradado {
+    animation: llenarDeColorGradual 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    pointer-events: auto !important;
+  }
+  img[src*="jumbo-cad-final"] {
+    width: min(92vw, 1180px) !important;
+    max-height: 76vh !important;
+    object-fit: contain !important;
+    transition: transform 0.9s ease;
+  }
+  @media (max-width: 920px) {
+    .pcm-lang-wrap { position: fixed !important; top: 10px !important; right: 12px !important; left: auto !important; margin: 0 !important; z-index: 99 !important; display: flex !important; gap: 6px !important; }
+    .pcm-lang-wrap button { padding: 4px 10px !important; font-size: 12px !important; }
+  }
+</style>
+<script>
+(function(){
+  const iniciarCine = () => {
+    const botonesLang = Array.from(document.querySelectorAll('button')).filter(b => /^(🇲🇽\s*ES|🇺🇸\s*EN|↻\s*Reiniciar|ES|EN|Reiniciar|Omitir)$/i.test(b.textContent.trim()));
+    const cajaLang = botonesLang[0]?.parentElement;
+    if (cajaLang) cajaLang.classList.add('pcm-lang-wrap');
+
+    const btnAcceso = Array.from(document.querySelectorAll('button,a')).find(el => /Continuar al Acceso|Entrar al Sistema/i.test(el.textContent));
+    const cajaKpi = Array.from(document.querySelectorAll('div,footer')).find(el => el.children.length >= 2 && el.children.length <= 4 && /Planta Activa/i.test(el.textContent));
+    const objetivos = [cajaLang, btnAcceso, cajaKpi].filter(Boolean);
+
+    objetivos.forEach(el => { el.classList.remove('pcm-cine-degradado'); el.classList.add('pcm-cine-oculto'); });
+
+    const activarHorizontal = () => {
+      if (window.activarHorizontalNexus) window.activarHorizontalNexus();
+    };
+    activarHorizontal();
+    window.addEventListener('pointerdown', activarHorizontal, { once: true });
+
+    // Dejar lucir el Jumbo CAD solo en pantalla unos segundos y luego degradar a todo color
+    setTimeout(() => {
+      objetivos.forEach(el => {
+        el.classList.remove('pcm-cine-oculto');
+        el.classList.add('pcm-cine-degradado');
+      });
+    }, 4600);
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarCine); else iniciarCine();
+  window.addEventListener('orientationchange', () => { setTimeout(iniciarCine, 250); });
+})();
 </script>
 </body>
 </html>
