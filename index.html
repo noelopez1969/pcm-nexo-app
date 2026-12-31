@@ -22,7 +22,7 @@
   .nexo-op-btn:active{transform:scale(0.96);}
 </style>
 
-<script src="modulos/ui-vista-adaptable.js"></script><link rel="manifest" href="manifest.json"></head>
+<script src="modulos/ui-vista-adaptable.js"></script><link rel="manifest" href="manifest.json"><script src="modulos/fx-animacion-portada.js"></script></head>
 <body>
   <div class="top-bar">
     <div class="brand-pill" id="spBrandPill" style="opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity 0.85s ease,transform 0.85s ease;">
@@ -40,7 +40,7 @@
     <div id="spJumboRoll">
       <img id="imgJumboVuelo" src="jumbo-vuelo.png?t=130227" style="width:100%;height:100%;object-fit:contain;display:block;">
       <img id="imgJumboFinal" src="jumbo-cad-final.png?t=132618" style="position:fixed;top:49%;left:50%;transform:translate(-50%,-50%);width:min(96vw,1260px);max-height:82vh;object-fit:contain;border-radius:28px;-webkit-mask-image:radial-gradient(ellipse 76% 74% at 50% 50%,#000 66%,transparent 99%);mask-image:radial-gradient(ellipse 76% 74% at 50% 50%,#000 66%,transparent 99%);opacity:0;pointer-events:none;z-index:4;">
-      <div id="spSelloPcm" style="position:absolute;top:53%;left:66.5%;width:34.1%;transform:translate(-50%,-50%) rotate(-3deg) scale(0.05);opacity:0;pointer-events:none;z-index:5;"></div>
+      <div id="spSelloPcm" style="mix-blend-mode:multiply;position:absolute;top:53%;left:66.5%;width:34.1%;transform:translate(-50%,-50%) rotate(-3deg) scale(0.05);opacity:0;pointer-events:none;z-index:5;"></div>
     </div>
     <div id="spRadarFloor"></div>
     <div class="badges">
@@ -122,7 +122,7 @@ window.iniciarVueloJumbo = function() {
     }
     document.getElementById('spAppName').textContent = b.appName;
   } catch (e) {}
-  window.iniciarVueloJumbo(); ['inpNomina','inpPin'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); procesarAcceso(document.getElementById('btnLoginSubmit')); } }); });
+  if(window.iniciarOrigenCarton){ document.getElementById("imgJumboVuelo").style.opacity="0"; window.iniciarOrigenCarton(()=>{ document.getElementById("imgJumboVuelo").style.opacity="1"; window.iniciarVueloJumbo(); }); } else { window.iniciarVueloJumbo(); } ['inpNomina','inpPin'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); procesarAcceso(document.getElementById('btnLoginSubmit')); } }); });
   function abrirLogin() { document.getElementById('modalLogin').style.display = 'flex'; document.getElementById('inpNomina').focus(); }
   function cerrarLogin() { document.getElementById('modalLogin').style.display = 'none'; }
   async function procesarAcceso(btn) {
@@ -183,7 +183,7 @@ window.iniciarVueloJumbo = function() {
         el.classList.remove('pcm-cine-oculto');
         el.classList.add('pcm-cine-degradado');
       });
-    }, 4600);
+    }, 11200);
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarCine); else iniciarCine();
