@@ -22,7 +22,8 @@
   .nexo-op-btn:active{transform:scale(0.96);}
 </style>
 
-<script src="modulos/ui-vista-adaptable.js"></script><link rel="manifest" href="manifest.json"><script src="modulos/fx-animacion-portada.js"></script></head>
+<script src="modulos/ui-vista-adaptable.js"></script><link rel="manifest" href="manifest.json"><script src="modulos/fx-animacion-portada.js"></script><style>#spSelloPcm, #spSelloPcm img { mix-blend-mode: multiply !important; background: transparent !important; box-shadow: none !important; filter: contrast(1.15) !important; }</style>
+</head>
 <body>
   <div class="top-bar">
     <div class="brand-pill" id="spBrandPill" style="opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity 0.85s ease,transform 0.85s ease;">
@@ -190,5 +191,7 @@ window.iniciarVueloJumbo = function() {
   window.addEventListener('orientationchange', () => { setTimeout(iniciarCine, 250); });
 })();
 </script>
+
+
 </body>
 </html>
